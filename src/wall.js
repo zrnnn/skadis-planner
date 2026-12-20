@@ -162,9 +162,8 @@ function boardImage(b, g, s) {
 }
 // Combine the printed parts for display only. Exports keep each clip separate.
 const assemblies = new WeakMap();
-function installed(body, item, g) {
-  const key = meshKey(newItem('clip'), g),
-    clip = meshCache.get(key);
+function installed(body, item, g, key = meshKey(newItem('clip'), g)) {
+  const clip = meshCache.get(key);
   if (!clip) {
     if (!jobs.has(key)) getMesh(newItem('clip'), g).then(refresh).catch(fail);
     return body;
@@ -196,6 +195,36 @@ function mountAt(body, clip, item, g, angle) {
 
   return model;
 }
+// A seamless plaster grain, generated once. CSS keeps it off the interactive canvas.
+let wallTile, lastWallColor;
+function paintWallSurface(color = '#eee9df') {
+  if (lastWallColor === color) return;
+  if (!wallTile) {
+    const cv = document.createElement('canvas'),
+      size = 192;
+    cv.width = cv.height = size;
+    const c = cv.getContext('2d'),
+      im = c.createImageData(size, size);
+    let seed = 42029;
+    const noise = Float32Array.from({ length: size * size }, () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296 - 0.5;
+    });
+    for (let i = 0; i < noise.length; i++) {
+      const n = noise[i] * 0.72 + noise[(i + size) % noise.length] * 0.28;
+      const tone = n > 0 ? 255 : 37;
+      im.data[4 * i] = im.data[4 * i + 1] = im.data[4 * i + 2] = tone;
+      im.data[4 * i + 3] = Math.abs(n) * (n > 0 ? 104 : 35);
+    }
+    c.putImageData(im, 0, 0);
+    wallTile = cv.toDataURL();
+  }
+  wall.style.backgroundColor = color;
+  wall.style.backgroundImage =
+    'url("' + wallTile + '"),linear-gradient(145deg,#ffffff22,transparent 58%,#463b2907)';
+  lastWallColor = color;
+}
+let zoomTimer;
 function paint() {
   const W = wall.clientWidth,
     H = wall.clientHeight,
@@ -205,6 +234,7 @@ function paint() {
     wall.width = Math.round(W * ratio);
     wall.height = Math.round(H * ratio);
   }
+  paintWallSurface(P.wall);
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   ctx.clearRect(0, 0, W, H);
   const e = extent(P),
@@ -264,6 +294,10 @@ function paint() {
     items = P.items.filter((i) => !moving || i.id !== moving.id);
   if (moving) items.push(moving);
   const projected = [];
+  const movingView = three && (drag?.type === 'orbit' || !!zoomTimer);
+  const clipItem = { kind: 'clip', p: {} };
+  const clipKey = meshKey(clipItem, g);
+  const frameImages = new Map();
   for (let i of items) {
     const b = rects.find((b) => b.id === i.b);
     if (!b) continue;
@@ -290,18 +324,31 @@ function paint() {
       if (i === moving) getMesh(i, g).then(refresh).catch(fail);
       continue;
     }
-    const img = renderPart(
-      installed(mesh, i, g),
-      i.color,
-      three ? cam.yaw : 0,
-      three ? cam.elev : 0,
-      three && drag?.type === 'orbit'
-        ? 160
-        : three
-          ? Math.min(850, Math.max(420, Math.ceil(r.w * zoom * ratio)))
-          : 420,
-      true,
-    );
+    const d = dims(i, g);
+    // Conservative bounds for backplate, clip and projecting tool faces.
+    const extra = Math.max(d.D, 12) * zoom,
+      halfW = (r.w * zoom) / 2;
+    if (
+      x + halfW + extra < -60 ||
+      x - halfW - extra > W + 60 ||
+      y + halfW + extra < -60 ||
+      y - halfW - extra - r.h * zoom > H + 60
+    )
+      continue;
+    const model = installed(mesh, i, g, clipKey);
+    const size = Math.max(r.w, r.h, d.D) * zoom * ratio;
+    const res = movingView
+      ? Math.min(190, Math.max(76, Math.ceil(size)))
+      : three
+        ? Math.min(850, Math.max(240, Math.ceil(size / 80) * 80))
+        : 420;
+    const id = model.code || (model.code = ++meshNo);
+    const tag = id + i.color;
+    let img = frameImages.get(tag);
+    if (!img) {
+      img = renderPart(model, i.color, three ? cam.yaw : 0, three ? cam.elev : 0, res, true, movingView);
+      frameImages.set(tag, img);
+    }
     const area = { x: x + img.x * zoom, y: y + img.y * zoom, w: img.w * zoom, h: img.h * zoom };
     projected.push({ i, b, x, y, img, area, z: (b.x + r.x) * v.s * v.t - (b.y + r.y) * v.u });
   }
@@ -323,7 +370,7 @@ function paint() {
     ctx.shadowOffsetY = Math.min(24, zoom * 11);
     ctx.shadowOffsetX = Math.min(12, zoom * 4);
     ctx.shadowBlur = Math.min(32, zoom * 13);
-    ctx.shadowColor = '#1a213b50';
+    if (!movingView) ctx.shadowColor = '#1a213b50';
     ctx.globalAlpha = moving === i ? 0.82 : 1;
     ctx.drawImage(img.canvas, r.x, r.y, r.w, r.h);
     ctx.restore();
@@ -359,6 +406,13 @@ function paint() {
 }
 function zoomBy(f, x = mapping?.centerX, y = mapping?.centerY) {
   if (!mapping) return;
+  if (cam.three) {
+    clearTimeout(zoomTimer);
+    zoomTimer = setTimeout(() => {
+      zoomTimer = 0;
+      refresh();
+    }, 130);
+  }
   let old = cam.zoom;
   cam.zoom = clamp(old * f, 0.25, 6);
   cam.dx += (x - mapping.centerX) * (1 - cam.zoom / old);

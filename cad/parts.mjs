@@ -1,5 +1,6 @@
 // Dimensions in mm. Board front at Y=0, positive Z up. Printable clip lies on Z=0.
 import { drawRoundedRectangle as rr, makeCylinder as cyl, makeBox, draw, measureVolume } from 'replicad';
+import { makerPlate, makerClip } from './watermark.mjs';
 import { crown, accent } from './styles.mjs';
 const along = [0, -1, 0];
 const disk = (x, y, z, r, h) => cyl(r, h, [x, y, z], along);
@@ -113,7 +114,7 @@ function key(g, mark) {
       .sketchOnPlane('XY', [0, g.flat ? -1.5 : -4.85, t - 0.5])
       .extrude(1),
   );
-  return grip.fuse(stem).fuse(tail);
+  return makerClip(grip, t).fuse(stem).fuse(tail);
 }
 function backplate({ W, H, span, anchor, kind }, g) {
   // Flat foot with 45 degree ends. Keep the two upper corners round.
@@ -178,7 +179,7 @@ function backplate({ W, H, span, anchor, kind }, g) {
       .extrude(span - 34);
     plate = plate.cut(relief);
   }
-  return plate;
+  return makerPlate(plate);
 }
 function body({ W, H, D, kind, hooks }, p) {
   const h = H - 28,
@@ -305,7 +306,7 @@ function body({ W, H, D, kind, hooks }, p) {
     const step = (W - t) / (p.dividers + 1);
     for (let n = 1; n <= p.dividers; n++) {
       const x = -W / 2 + t / 2 + step * n;
-      const thick = Math.min(t, 1.8);
+      const thick = Math.min(t, 1.6);
       const divider = box(
         x - thick / 2,
         -D + t - 0.35,

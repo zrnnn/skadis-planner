@@ -36,7 +36,7 @@ let P,
   previewRequest = 0,
   selectedAnchor = false;
 try {
-  P = validate(JSON.parse(localStorage.getItem(cacheId)));
+  P = readProject(localStorage.getItem(cacheId));
 } catch {
   P = example();
 }
@@ -78,7 +78,7 @@ function commit(next, sel = selected, fit = false) {
   undo.push({ P, selected });
   if (undo.length > 60) undo.shift();
   redo = [];
-  P = next;
+  P = cleanProgress(next);
   selected = sel;
   store();
   if (fit) resetView();
@@ -386,8 +386,8 @@ function barHint(d) {
     d.hooks.count +
     ' hooks · ' +
     (d.hooks.count > 1 ? fmt(d.hooks.spacing) + ' mm centers · ' : '') +
-    (d.W > 240
-      ? 'Over 240 mm. Use a larger bed or shorten the bar.'
+    (!bedFits(d, P.printer)
+      ? 'Outside the print area. Use a larger bed or shorten the bar.'
       : 'Spacing increases automatically for wide arms.')
   );
 }
@@ -417,6 +417,11 @@ function inspector() {
       ' · ' +
       fitName(P.grid) +
       ' ↗</button></div>' +
+      '<div id="itemFit" class="bedAlert" ' +
+      (bedFits(d, P.printer) ? 'hidden' : '') +
+      '>Too large for ' +
+      machine(P).name +
+      '. Reduce the size or change printer.</div>' +
       btn('designOne', 'blocks', 'Choose a design', 'designOne', 'Design · ' + (i.style || 'Plain')) +
       (d.hooks ? '<p class="hint" id="barInfo">' + barHint(d) + '</p>' : '') +
       (i.kind === 'plates'
@@ -437,7 +442,13 @@ function inspector() {
       ) +
       '<hr>' +
       Object.entries(types[i.kind].params)
-        .map(([k, [n, m, M, , s = 1, u = 'mm']]) => number(k, n, i.p[k], m, M, s, u, true))
+        .map(
+          ([k, [n, m, M, , s = 1, u = 'mm']]) =>
+            number(k, n, i.p[k], m, M, s, u, true) +
+            (k === 'wall'
+              ? '<small class="lineInfo">' + Math.round(i.p[k] / 0.4) + ' × 0.4 mm nominal lines</small>'
+              : ''),
+        )
         .join('') +
       '<div class="bottom"><details class="anchors" ' +
       (selectedAnchor ? 'open' : '') +
@@ -595,6 +606,7 @@ function sizeText() {
   return fmt(r.w / 10) + ' × ' + fmt(r.h / 10) + ' cm';
 }
 function render() {
+  machineStatus();
   if (renderedStyle !== P.style) renderLibrary();
   $('#projectName').textContent = P.title;
   document.title = P.title + ' · SKÅDIS Planner';

@@ -75,8 +75,77 @@ function make3mf(mesh, name) {
   });
 }
 
-// Row packing on 256 mm plates. Clips begin on a fresh plate except for the fit test.
-function makeProject(parts) {
+// Nominal sizes and tool limits from Bambu Studio's 0.4 mm BBL machine profiles.
+// "wrap" also reserves the nozzle-clumping detection area. Use tool 1 only.
+const printers = {
+  X1C: { name: 'X1 Carbon', w: 256, d: 256, h: 250, corner: true },
+  X1E: { name: 'X1E', w: 256, d: 256, h: 250, corner: true, process: 'X1C' },
+  P1P: { name: 'P1P', w: 256, d: 256, h: 250, corner: true },
+  P1S: { name: 'P1S', w: 256, d: 256, h: 250, corner: true, process: 'X1C' },
+  A1: { name: 'A1', w: 256, d: 256, h: 256 },
+  A1M: { name: 'A1 mini', w: 180, d: 180, h: 180 },
+  P2S: { name: 'P2S', w: 256, d: 256, h: 256, wrap: [153, 235, 216, 256] },
+  X2D: { name: 'X2D', w: 256, d: 256, h: 261, dual: ['20.5x0,256x0,256x256,20.5x256', 256] },
+  H2S: { name: 'H2S', w: 340, d: 320, h: 340, wrap: [172.3, 302, 232.5, 322] },
+  H2D: {
+    name: 'H2D',
+    w: 350,
+    d: 320,
+    h: 325,
+    toolW: 325,
+    toolH: 320,
+    wrap: [145, 310, 256, 326],
+    dual: ['25x0,350x0,350x320,25x320', 325],
+  },
+};
+function printerById(id) {
+  if (!Object.hasOwn(printers, id)) throw Error('Choose a supported printer.');
+  return printers[id];
+}
+function bedStart({ W, D, H }, p, items = [], gap = 6) {
+  const maxX = (p.toolW || p.w) - 4,
+    maxY = p.d - 4;
+  if (H > (p.toolH || p.h) + 1e-5) return null;
+  const blocks = items.map(({ x, y, w, d }) => [
+    x - w / 2 - gap,
+    y - d / 2 - gap,
+    x + w / 2 + gap,
+    y + d / 2 + gap,
+  ]);
+  if (p.corner) blocks.push([0, 0, 20, 30]);
+  if (p.wrap) blocks.push(p.wrap);
+  // Try the lowest available shelf, moving past keep-outs and placed parts.
+  blocks.sort((a, b) => a[0] - b[0]);
+  const ys = [...new Set([4, ...blocks.map((b) => b[3])])].sort((a, b) => a - b);
+  for (const rotated of [false, true]) {
+    const [w, d] = rotated ? [D, W] : [W, D];
+    if (w > maxX - 4 + 1e-5) continue;
+    for (const y of ys) {
+      if (y + d > maxY + 1e-5) break;
+      let x = 4;
+      for (const [a, b, c, e] of blocks) {
+        if (y < e - 1e-5 && y + d > b + 1e-5 && x + w > a + 1e-5 && x < c - 1e-5) x = c;
+      }
+      if (x + w <= maxX + 1e-5) return { x: x + w / 2, y: y + d / 2, w, d, rotated };
+    }
+  }
+  return null;
+}
+function bedFits(dims, printerId = 'X1C') {
+  return !!bedStart(dims, printerById(printerId));
+}
+function makeProject(parts, printerId = 'X1C') {
+  const printer = printerById(printerId);
+  const holderMeta =
+    '<metadata key="wall_loops" value="3"/><metadata key="sparse_infill_density" value="15%"/>';
+  const strongSettings = {
+    wall_loops: '4',
+    sparse_infill_density: '30%',
+    sparse_infill_pattern: 'gyroid',
+  };
+  const strongMeta = Object.entries(strongSettings)
+    .map(([k, v]) => '<metadata key="' + k + '" value="' + v + '"/>')
+    .join('');
   const { unzipSync, strFromU8, strToU8, zipSync } = fflate;
   const xml = '<?xml version="1.0" encoding="UTF-8"?>';
   const model =
@@ -90,11 +159,8 @@ function makeProject(parts) {
     objects = '',
     build = '',
     config = '',
-    x = 8,
-    y = 8,
-    row = 0,
     plates = [];
-  for (const [n, { name, mesh, group }] of parts.entries()) {
+  for (const [n, { name, mesh, group, clip }] of parts.entries()) {
     const id = 2 * (n + 1),
       part = id - 1;
     const xs = mesh.v.map((v) => v[0]),
@@ -103,27 +169,25 @@ function makeProject(parts) {
       bottom = Math.min(...ys);
     const w = Math.max(...xs) - left,
       d = Math.max(...ys) - bottom;
-    if (w > 240 || d > 240)
-      throw Error(
-        name +
-          ' exceeds the 240 mm usable area. Reduce the size or export separately for a larger printer.',
-      );
-    if (x + w > 248) {
-      x = 8;
-      y += row + 7;
-      row = 0;
-    }
-    if (plates.at(-1)?.group !== group || y + d > 248) {
-      plates.push({ group, items: [] });
-      x = y = 8;
-      row = 0;
-    }
     const cx = left + w / 2,
       cy = bottom + d / 2,
       cz = Math.max(...mesh.v.map((v) => v[2])) / 2;
-    plates.at(-1).items.push({ id, x: x + w / 2, y: y + d / 2, z: cz });
-    x += w + 7;
-    row = Math.max(row, d);
+    const size = { W: w, D: d, H: 2 * cz },
+      isClip = clip || group === 'Clips',
+      gap = group === 'Clips' ? 2.6 : 6;
+    let pos = plates.at(-1)?.group === group && bedStart(size, printer, plates.at(-1).items, gap);
+    if (!pos) {
+      pos = bedStart(size, printer);
+      if (!pos)
+        throw Error(
+          name +
+            ' exceeds the usable area of ' +
+            printer.name +
+            '. Reduce its size or choose a larger printer.',
+        );
+      plates.push({ group, items: [] });
+    }
+    plates.at(-1).items.push({ id, ...pos, z: cz });
     const path = '3D/Objects/object_' + (n + 1) + '.model';
     const centered = { v: mesh.v.map(([a, b, c]) => [a - cx, b - cy, c - cz]), f: mesh.f };
     files[path] = strToU8(
@@ -163,6 +227,7 @@ function makeProject(parts) {
       id +
       '">' +
       label +
+      (isClip ? strongMeta : group === 'Holders' ? holderMeta : '') +
       '<metadata key="extruder" value="1"/><metadata face_count="' +
       mesh.f.length +
       '"/><part id="' +
@@ -192,15 +257,18 @@ function makeProject(parts) {
       ' ' +
       (index + 1) +
       '"/>';
-    for (const { id, x, y, z } of items) {
-      const tx = x + (index % cols) * 307.2,
-        ty = y - Math.floor(index / cols) * 307.2;
+    config += '<metadata key="locked" value="' + (group === 'Clips') + '"/>';
+    for (const { id, x, y, z, rotated } of items) {
+      const tx = x + (index % cols) * printer.w * 1.2,
+        ty = y - Math.floor(index / cols) * printer.d * 1.2;
       build +=
         '<item objectid="' +
         id +
         '" p:UUID="' +
         uuid() +
-        '" transform="1 0 0 0 1 0 0 0 1 ' +
+        '" transform="' +
+        (rotated ? '0 1 0 -1 0 0' : '1 0 0 0 1 0') +
+        ' 0 0 1 ' +
         tx +
         ' ' +
         ty +
@@ -232,20 +300,67 @@ function makeProject(parts) {
   files['Metadata/project_settings.config'] = strToU8(
     JSON.stringify({
       version: '02.00.00.00',
-      printer_model: 'Bambu Lab X1 Carbon',
-      printer_settings_id: 'Bambu Lab X1 Carbon 0.4 nozzle',
-      print_settings_id: '0.20mm Standard @BBL X1C',
+      printer_model: 'Bambu Lab ' + printer.name,
+      printer_variant: '0.4',
+      printer_settings_id: 'Bambu Lab ' + printer.name + ' 0.4 nozzle',
+      print_settings_id: '0.20mm Standard @BBL ' + (printer.process || printerId),
       layer_height: '0.2',
       enable_support: '0',
-      wall_loops: '3',
+      ...strongSettings,
+      line_width: '0.4',
+      inner_wall_line_width: '0.4',
+      outer_wall_line_width: '0.4',
       print_sequence: 'by layer',
-      printable_area: ['0x0', '256x0', '256x256', '0x256'],
-      printable_height: '256',
-      nozzle_diameter: ['0.4'],
+      printable_area: ['0x0', printer.w + 'x0', printer.w + 'x' + printer.d, '0x' + printer.d],
+      printable_height: String(printer.h),
+      bed_exclude_area: printer.corner ? ['0x0', '18x0', '18x28', '0x28'] : [],
+      ...(printer.wrap
+        ? {
+            wrapping_exclude_area:
+              printerId === 'P2S'
+                ? ['153x256', '216x256', '216x235', '153x235']
+                : [
+                    printer.wrap[0] + 'x' + printer.wrap[1],
+                    printer.wrap[2] + 'x' + printer.wrap[1],
+                    printer.wrap[2] + 'x' + printer.wrap[3],
+                    printer.wrap[0] + 'x' + printer.wrap[3],
+                  ],
+          }
+        : {}),
+      nozzle_diameter: printer.dual ? ['0.4', '0.4'] : ['0.4'],
+      filament_map: ['1'],
+      ...(printer.dual
+        ? {
+            extruder_type: ['Direct Drive', 'Direct Drive'],
+            printer_extruder_id: ['1', '2'],
+            print_extruder_id: ['1', '2'],
+            printer_extruder_variant: ['Direct Drive Standard', 'Direct Drive Standard'],
+            print_extruder_variant: ['Direct Drive Standard', 'Direct Drive Standard'],
+            default_nozzle_volume_type: ['Standard', 'Standard'],
+            nozzle_volume_type: ['Standard', 'Standard'],
+            extruder_offset: ['0x0', '0x0'],
+            extruder_printable_area: [
+              '0x0,' +
+                (printer.toolW || printer.w) +
+                'x0,' +
+                (printer.toolW || printer.w) +
+                'x' +
+                printer.d +
+                ',0x' +
+                printer.d,
+              printer.dual[0],
+            ],
+            extruder_printable_height: [String(printer.toolH || printer.h), String(printer.dual[1])],
+          }
+        : {}),
       filament_colour: ['#B97855'],
       default_filament_colour: ['#B97855'],
       filament_type: ['PLA'],
-      filament_settings_id: ['Generic PLA'],
+      filament_settings_id: [
+        printer.corner
+          ? 'Generic PLA'
+          : 'Generic PLA @BBL ' + printerId + (printerId === 'X2D' ? ' 0.4 nozzle' : ''),
+      ],
       filament_ids: ['GFL99'],
       filament_vendor: ['Generic'],
       filament_self_index: ['1'],

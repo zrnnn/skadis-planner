@@ -17,7 +17,7 @@ const types = {
       width: ['Width', 2, 10, 4, 1, '×'],
       D: ['Depth', 42, 140, 80],
       height: ['Total height', 2, 4, 2, 1, '×'],
-      wall: ['Wall thickness', 2, 5, 3, 0.2],
+      wall: ['Wall thickness', 1.2, 4.8, 2.4, 0.4],
       dividers: ['Dividers', 0, 8, 2, 1, ''],
     },
   },
@@ -30,7 +30,7 @@ const types = {
       height: ['Total height', 2, 4, 2, 1, '×'],
       dividers: ['Dividers', 0, 6, 1, 1, ''],
       rim: ['Rim height', 9, 35, 16],
-      wall: ['Thickness', 3, 5, 4, 0.2],
+      wall: ['Thickness', 3.2, 4.8, 4, 0.4],
     },
   },
   cup: {
@@ -39,7 +39,7 @@ const types = {
     params: {
       width: ['Diameter', 2, 3, 2, 1, '×'],
       height: ['Total height', 2, 4, 2, 1, '×'],
-      wall: ['Wall thickness', 2, 5, 3, 0.2],
+      wall: ['Wall thickness', 1.2, 4.8, 2.4, 0.4],
     },
   },
   rack: {
@@ -74,7 +74,7 @@ types.shelf = {
     width: ['Width', 2, 10, 5, 1, '×'],
     height: ['Total height', 1, 3, 1, 1, '×'],
     D: ['Depth', 35, 120, 65],
-    wall: ['Thickness', 3, 6, 4, 0.2],
+    wall: ['Thickness', 3.2, 6, 4, 0.4],
   },
 };
 types.driver = {
@@ -694,6 +694,36 @@ function example() {
   add('driver', 616, 318);
   return P;
 }
+// Only migrate previously supported values when reading an older saved wall.
+function readProject(raw) {
+  const p = JSON.parse(raw);
+  let adjusted = false;
+  if (Array.isArray(p?.items))
+    for (const i of p.items) {
+      const spec = types[i?.kind]?.params?.wall;
+      const w = i?.p?.wall;
+      if (
+        spec &&
+        Number.isFinite(w) &&
+        w >= (spec[1] === 1.2 ? 2 : 3) &&
+        w <= (spec[2] === 6 ? 6 : 5) &&
+        Number.isInteger(w * 5)
+      ) {
+        const next = round(clamp(Math.round(w * 2.5) * 0.4, spec[1], spec[2]));
+        if (w !== next) {
+          i.p.wall = next;
+          adjusted = true;
+        }
+      }
+    }
+  validate(p);
+  if (adjusted)
+    setTimeout(
+      () => toast('Previous wall thicknesses adjusted to 0.4 mm steps. Check before printing.'),
+      500,
+    );
+  return p;
+}
 function validate(P) {
   function check(ok, msg = 'Unknown project format') {
     if (!ok) throw new Error(msg);
@@ -702,6 +732,13 @@ function validate(P) {
   check(
     P &&
       P.version === 1 &&
+      (P.printer === undefined ||
+        (typeof P.printer === 'string' && Object.hasOwn(printers, P.printer))) &&
+      (P.wall === undefined || (typeof P.wall === 'string' && /^#[a-f0-9]{6}$/i.test(P.wall))) &&
+      (P.done === undefined ||
+        (Array.isArray(P.done) &&
+          P.done.length <= 480 &&
+          P.done.every((x) => typeof x === 'string' && x.length < 1800))) &&
       (P.style === undefined || designs.includes(P.style)) &&
       typeof P.title === 'string' &&
       P.title.length <= 65 &&

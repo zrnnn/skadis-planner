@@ -18,7 +18,9 @@ function partView(cv, mesh, i, state, fast = false) {
     i.color,
     state.yaw,
     state.elev,
-    fast ? Math.min(w, 410) : Math.min(1700, Math.round(w * state.zoom)),
+    fast ? Math.min(w, 400) : Math.min(1700, Math.max(220, Math.round(Math.max(W, H, D) * scale))),
+    false,
+    fast,
   );
   const c = cv.getContext('2d');
   c.clearRect(0, 0, w, h);
@@ -34,12 +36,12 @@ function partView(cv, mesh, i, state, fast = false) {
   );
 }
 function controls(cv, state, paintPart) {
-  let start, frame;
+  let start, frame, wheelTimer;
   const queue = () => {
     if (!frame)
       frame = requestAnimationFrame(() => {
         frame = 0;
-        if (cv.isConnected) paintPart(!!start);
+        if (cv.isConnected) paintPart(!!start || !!wheelTimer);
       });
   };
   cv.oncontextmenu = (e) => e.preventDefault();
@@ -68,6 +70,11 @@ function controls(cv, state, paintPart) {
   };
   cv.onwheel = (e) => {
     e.preventDefault();
+    clearTimeout(wheelTimer);
+    wheelTimer = setTimeout(() => {
+      wheelTimer = 0;
+      queue();
+    }, 130);
     const old = state.zoom,
       r = cv.getBoundingClientRect();
     state.zoom = clamp(old * Math.exp(-e.deltaY * 0.0015), 0.4, 5);

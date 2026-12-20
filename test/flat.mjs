@@ -48,3 +48,17 @@ for (const bridgeSpan of [30, 40, 160]) {
   );
   solid.delete();
 }
+const { example } = new Function(fs.readFileSync('src/model.js', 'utf8') + ';return {example}')();
+const sample = example(),
+  presets = [];
+for (const i of sample.items) {
+  const spec = cadSpec(i, sample.grid);
+  if (JSON.stringify(spec) === JSON.stringify(cadSpec(newItem(i.kind), sample.grid))) continue;
+  const solid = generate(spec),
+    mesh = triangulate(solid);
+  checkOverhang(mesh);
+  verifyMesh(mesh);
+  presets.push([spec, mesh]);
+  solid.delete();
+}
+fs.writeFileSync(dir + '/sample.json', JSON.stringify(presets));

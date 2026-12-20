@@ -52,6 +52,15 @@ IKEA Deutschland nennt für die weißen Wandplatten folgende Außenmaße. Die le
 
 Die Ränder geben das Mindestmaß bis zur Lochmitte an. Bei 20 mm und dem voreingestellten Langloch bleiben rechnerisch mindestens 17,5 mm bis zur seitlichen Schlitzkante und 12,5 mm bis zur oberen oder unteren Rundung. Bei Sondergrößen enden Reihen am letzten zulässigen Rasterpunkt. Die Frontansicht stellt die Halter maßstäblich ohne seitlichen oder vertikalen Blickwinkel dar. Der Plan enthält die maßgebenden Koordinaten.
 
+## Beta 9 · Drucken, Fortschritt und Gravur
+
+- **Plan** öffnet die Wandübersicht und die Abhakliste für jeden Halter und jeden zugehörigen Clip. **Print / PDF** nutzt den Druckdialog des Browsers. Häkchen werden im Projekt und im lokalen Browser gespeichert. Beim Ändern der Geometrie werden die betroffenen Häkchen zurückgesetzt. **Export → Build & print plan** lädt eine unabhängige HTML-Kopie mit eigenem lokalem Fortschritt. Die Kopie synchronisiert sich nicht mit dem Projekt. Lokale Dateispeicherung hängt von den Browsereinstellungen ab.
+- **Wall** bietet sechs helle Wandfarben mit Putzstruktur. Das Logo oben links führt zu [ZRNNN auf MakerWorld](https://makerworld.com/en/@zrnnn).
+- Der Druckername oben öffnet zehn Bambu-Presets für 0,4-mm-Düsen. **Export** zeigt zu große Bauteile an und sperrt dann den gemeinsamen 3MF-Druckauftrag. Einzelgeometrien und STEP-Dateien bleiben verfügbar. Die Prüfung umfasst 90°-Drehung, Höhe, 4 mm Abstand zum Bettrand und hinterlegte Sperrflächen. Bei H2D wird für das erste Werkzeug vorsichtig mit 325 mm Breite und 320 mm Höhe gerechnet. Brim, Material und maschinenspezifische Einschränkungen vor dem Druck im Slicer kontrollieren.
+- **Clip plates** liefert ausschließlich die benötigten Clips. Ihre Platten sind gegen automatisches Umsortieren gesperrt. Die 3MF-Projekte setzen vier Wandlinien und 30 % Gyroid. Für die Halter gelten drei Wandlinien und 15 % Gyroid. Die Materialvorwahl ist PLA. Bei PETG das tatsächliche Filament im Slicer wählen. Einzelne Geometrie-3MFs und STEP übertragen keine Druckeinstellungen.
+- Die einstellbaren Wandstärken von Box, Schale, Becher und Regal folgen einem 0,4-mm-Raster. Box und Becher beginnen bei 1,2 mm, Standard 2,4 mm. Trennwände sind bis zu 1,6 mm dick. Beim Öffnen alter Dateien werden Zwischenwerte auf unterstützte Stärken gerundet. Die tatsächlich erzeugten Bahnen können je nach Kontur, Schichthöhe und Slicer abweichen. Funktionsmaße von Clip und Aufnahme bleiben erhalten.
+- Die Gravur liegt 0,4 mm tief in der Rückseite. Halter, Verbinder und Testaufnahme tragen den vereinfachten Schriftzug. Der Clip trägt ein Z auf der Innenseite des Griffs. Die sichtbare L/M/T-Prägung kennzeichnet weiterhin die Passung. Lesbarkeit, Belastbarkeit und Passung sind nicht physisch getestet.
+
 ## Beta 8 · Flat T und BRÄNNBOLL
 
 **Grid & fit → Flat T** ist bei neuen Projekten aktiv. Bestehende Projekte ohne diese Einstellung behalten Compact V3. Für einen Wechsel Halter und Clips passend zueinander drucken. Das Profil gilt für das ganze Projekt. Bei verschiedenen Plattenstärken getrennte Projekte anlegen.

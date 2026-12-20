@@ -89,3 +89,16 @@ node test/designs.mjs
 python3 cad/check_fit.py build/flat --calibration --flat
 python3 cad/check_fit.py build/flat --calibration --flat --steel
 ```
+
+## CAD Beta 9
+
+Die eingebetteten Bambu-Projekte nutzen die lokalen BBL-Profile für 0,4-mm-Düsen. Der Volltest in Bambu Studio verwendet die Projektvorgaben ohne externe Profilüberschreibung. Er läuft unter Linux mit der Flatpak-Installation und sendet nichts zum Drucker.
+
+```sh
+node test/watermark.mjs
+node test/printers.mjs
+node test/workshop.mjs
+bash test/printer-slice.sh
+```
+
+Die separate FreeCAD-Maßreferenz des gelieferten Fremdclips bleibt außerhalb des Repositorys und der Anwendung.

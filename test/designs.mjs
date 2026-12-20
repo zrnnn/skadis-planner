@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
 import { unzipSync, strFromU8 } from 'fflate';
-const dir = process.argv.includes('--firefox') ? 'output/firefox/' : 'output/beta8/';
+const dir = process.argv.includes('--firefox') ? 'output/firefox/' : 'output/beta9/regression/';
 await fs.mkdir(dir + 'parts', { recursive: true });
 const isFF = process.argv.includes('--firefox');
 const browser = await (isFF ? firefox : chromium).launch({
@@ -109,6 +109,7 @@ try {
     'Four designs, single, global, new item, save/load, 12 samples, 20 clips, 3MF and STEP passed',
   );
   assert.deepEqual(errors, []);
+  assert(files['Clips.3mf']);
   console.log('No script errors. UI checks OK.');
 } catch (e) {
   console.error(errors, e);

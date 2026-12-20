@@ -175,6 +175,8 @@ $('#right').addEventListener('input', (e) => {
   el.style.setProperty('--pct', ((v - el.min) / (el.max - el.min)) * 100 + '%');
   let j = paramValue(i, k, v),
     { W, D, H } = dims(j, P.grid);
+  if ($('#itemFit')) $('#itemFit').hidden = bedFits({ W, D, H }, P.printer);
+  if (k === 'wall') $('.lineInfo').textContent = Math.round(v / 0.4) + ' × 0.4 mm nominal lines';
   if ($('#barInfo')) $('#barInfo').textContent = barHint(dims(j, P.grid));
   $('#size').textContent = [W, D, H].join(' × ') + ' mm';
   clearTimeout(sliding);

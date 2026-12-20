@@ -1,11 +1,22 @@
 import fs from 'node:fs';
 const read = (p) => fs.readFileSync(p, 'utf8'),
   js = (p) => read('src/' + p + '.js');
-const files = ['model', 'mesh', 'render', 'inspect', 'app', 'wall', 'input', 'export', 'dialog'];
+const files = [
+  'model',
+  'mesh',
+  'render',
+  'inspect',
+  'app',
+  'wall',
+  'input',
+  'export',
+  'workshop',
+  'dialog',
+];
 const app = files.map(js).join('\n;\n'),
   html = read('src/index.html');
 const icons =
-  'chevron-down undo-2 redo-2 save download x settings-2 circle-help panels-top-left box plus mouse-pointer-2 hand minus scan ruler blocks sliders-horizontal grip-vertical layout-grid rotate-3d chevrons-up-down magnet copy trash-2 check file-plus-2 folder-open layout-template package clipboard-list'.split(
+  'chevron-down undo-2 redo-2 save download x settings-2 circle-help panels-top-left box plus mouse-pointer-2 hand minus scan ruler blocks sliders-horizontal grip-vertical layout-grid rotate-3d chevrons-up-down magnet copy trash-2 check file-plus-2 folder-open layout-template package clipboard-list printer clipboard-check paint-roller'.split(
     ' ',
   );
 const ICONS = Object.fromEntries(
@@ -68,6 +79,7 @@ const FLAT = Object.fromEntries(
   ]),
 );
 const data = {
+  SAMPLE: JSON.parse(read('build/flat/sample.json')),
   FLAT,
   STYLED,
   photos,
@@ -79,7 +91,7 @@ const output = Object.entries({
   STYLE: css,
   ENGINE: engine,
   ZIP: read('node_modules/fflate/umd/index.js'),
-  DATA: 'const {FLAT,ICONS,DEFAULTS,NOTICES,STYLED,photos}=' + JSON.stringify(data) + ';',
+  DATA: 'const {SAMPLE,FLAT,ICONS,DEFAULTS,NOTICES,STYLED,photos}=' + JSON.stringify(data) + ';',
   APP: app,
 }).reduce((s, [key, v]) => s.replace('/*' + key + '*/', () => v), html);
 fs.writeFileSync('build/index.html', output);

@@ -9,8 +9,8 @@ async function exportBridge(span) {
     { name: 'Alignment link ' + span + ' mm', mesh: await getMesh(link, g), group: 'Link' },
   ];
   for (let n = 1; n <= 2; n++)
-    parts.push({ name: lockName(g) + ' ' + fitName(g) + ' ' + n, mesh, group: 'Link' });
-  download(makeProject(parts), 'Link-' + span + 'mm.3mf', 'model/3mf');
+    parts.push({ name: lockName(g) + ' ' + fitName(g) + ' ' + n, mesh, clip: true, group: 'Link' });
+  download(makeProject(parts, P.printer), 'Link-' + span + 'mm.3mf', 'model/3mf');
   modal.close();
 }
 const clipCount = (p) => p.items.reduce((n, i) => n + (dims(i, p.grid).span ? 2 : 1), 0);
@@ -52,6 +52,7 @@ async function calibrationParts(g) {
         fit.backPlay.toFixed(2) +
         ' mm',
       mesh,
+      clip: true,
       group,
     });
   }
@@ -171,14 +172,24 @@ function plan(p) {
           ([k, v]) => types[i.kind].params[k][0] + ' ' + fmt(v) + (types[i.kind].params[k][5] ?? ' mm'),
         )
         .join(', ') +
+      '</td><td>' +
+      checks(p, i, n) +
       '</td></tr>';
   }
   return (
     '<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>' +
     esc(p.title) +
-    ' · Wall plan</title><style>body{max-width:1000px;margin:32px auto;font:14px/1.5 system-ui;color:#19243b;padding:0 12px}h1{margin-bottom:0}h2{font-size:17px;margin:18px 0 6px}svg{display:block;width:100%;height:auto;max-height:59vh;margin:24px auto}table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}th,td{border-bottom:1px solid #dfe4ed;padding:7px}thead{background:#edf1fa}small{color:#556075}tr,h2,svg{break-inside:avoid}h2{break-after:avoid}@media print{body{margin:0;font-size:10pt}svg{max-height:125mm}table{font-size:9pt}h2.parts{break-before:page;margin-top:0}td:nth-child(4),td:nth-child(5),th:nth-child(4){white-space:nowrap}thead{display:table-header-group}*{print-color-adjust:exact}}</style><body><small>SKÅDIS Planner · SKÅDIS · Layout · dimensions in mm</small><h1>' +
+    ' · Build &amp; print plan</title><style>' +
+    planCSS +
+    'body{max-width:1000px;margin:32px auto;font:14px/1.5 system-ui;color:#19243b;padding:0 12px}h1{margin-bottom:0}h2{font-size:17px;margin:18px 0 6px}svg{display:block;width:100%;height:auto;max-height:59vh;margin:24px auto}table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}th,td{border-bottom:1px solid #dfe4ed;padding:7px}thead{background:#edf1fa}small{color:#556075}tr,h2,svg{break-inside:avoid}h2{break-after:avoid}@media print{body{margin:0;font-size:10pt}svg{max-height:125mm}table{font-size:9pt}h2.parts{break-before:page;margin-top:0}td:nth-child(4),td:nth-child(5),th:nth-child(4){white-space:nowrap}thead{display:table-header-group}*{print-color-adjust:exact}}</style><body><small>SKÅDIS Planner · SKÅDIS · Layout · dimensions in mm</small><h1>' +
     esc(p.title) +
-    '</h1>Overall size ' +
+    '</h1><p>' +
+    machineLabel(p) +
+    ' · 0.4 mm nozzle · Holders 3 walls · Clips 4 walls, 30% gyroid</p>' +
+    bedWarnings(p) +
+    '<div class="printBar"><strong id="doneCount"></strong><progress max="' +
+    Math.max(1, p.items.length + clipCount(p)) +
+    '"></progress><a href="#jobs">Checklist ↓</a><button id="printNow">Print / PDF</button></div>Overall size ' +
     e.w +
     ' × ' +
     e.h +
@@ -200,9 +211,9 @@ function plan(p) {
     '</table>' +
     '<h2 class="parts">Parts and clip locations · ' +
     esc(p.title) +
-    '</h2><table><thead><tr><th>No.</th><th>Holder</th><th>Board</th><th>Anchor X / Y</th><th>W × D × H¹</th><th>Parameters</th></tr></thead>' +
+    '</h2><table><thead><tr><th>No.</th><th>Holder</th><th>Board</th><th>Anchor X / Y</th><th>W × D × H¹</th><th>Parameters</th><th>Printed</th></tr></thead><tbody id="jobs">' +
     items +
-    '</table>' +
+    '</tbody></table>' +
     '<p><b>' +
     clipCount(p) +
     ' × ' +
@@ -224,8 +235,19 @@ function plan(p) {
     fmt(g.slotW - 2 * g.sidePlay) +
     ' mm.<h2>Before printing</h2><p>' +
     notice +
-    '</p></body></html>'
+    '</p><script>(' +
+    trackPrints.toString() +
+    ')()<\/script></body></html>'
   );
+}
+async function clipParts(p) {
+  const mesh = await getMesh(newItem('clip'), p.grid);
+  return Array.from({ length: clipCount(p) }, (_, n) => ({
+    name: lockName(p.grid) + ' ' + fitName(p.grid) + ' ' + (n + 1),
+    mesh,
+    clip: true,
+    group: 'Clips',
+  }));
 }
 async function exportFiles(mode) {
   const p = validate(P),
@@ -233,6 +255,12 @@ async function exportFiles(mode) {
     selectedItem = current();
   if (mode === 'plan') {
     download(plan(p), name + '-Plan.html', 'text/html');
+    modal.close();
+    return;
+  }
+  if (mode === 'clipsOnly') {
+    const parts = await clipParts(p);
+    download(makeProject(parts, p.printer), name + '-Clips.3mf', 'model/3mf');
     modal.close();
     return;
   }
@@ -251,6 +279,8 @@ async function exportFiles(mode) {
   if (['one', 'sample', 'bambu'].includes(mode)) {
     const sample = mode === 'sample';
     modal.close();
+    if (mode === 'bambu' && oversized(p).length)
+      return fail(Error('Choose a larger printer or resize the highlighted parts.'));
     toast('Checking 3MF…');
     try {
       if (mode === 'one') {
@@ -265,12 +295,14 @@ async function exportFiles(mode) {
       if (!sample) {
         for (const [n, i] of p.items.entries())
           parts.push({ name: baseName(i, n), mesh: await getMesh(i, p.grid), group: 'Holders' });
-        const mesh = await getMesh(newItem('clip'), p.grid);
-        for (let n = 1; n <= clipCount(p); n++)
-          parts.push({ name: lockName(p.grid) + ' ' + fitName(p.grid) + ' ' + n, mesh, group: 'Clips' });
+        parts.push(...(await clipParts(p)));
       }
-      download(makeProject(parts), name + (sample ? '-Fit test' : '-Bambu') + '.3mf', 'model/3mf');
-      toast('3MF ready. Select your printer in Bambu Studio.');
+      download(
+        makeProject(parts, p.printer),
+        name + (sample ? '-Fit test' : '-Bambu') + '.3mf',
+        'model/3mf',
+      );
+      toast('3MF ready · ' + machine(p).name + ' · 0.4 mm');
     } catch (e) {
       fail(e);
     }
@@ -289,7 +321,7 @@ async function exportFiles(mode) {
         clipCount(p) +
         ' copies · ' +
         fitName(p.grid) +
-        '. Calibration.3mf contains the shared seat and all three comparison clips. Individual meshes are in mm. STEP files are solids in mm. Keep Project.json to edit the parameters.',
+        '. Calibration.3mf contains the shared seat and all three comparison clips. Use Clips.3mf for the locked clip plate with 4 walls and 30% gyroid. Individual meshes are geometry only in mm. STEP files are solids in mm. Keep Project.json to edit the parameters.',
     ),
   };
   const all = [...p.items, newItem('test'), newItem('clip')];
@@ -317,7 +349,8 @@ async function exportFiles(mode) {
       await new Promise((resolve) => setTimeout(resolve, 1));
     }
     if (!modal.open || !progress.isConnected) return;
-    files['Calibration.3mf'] = makeProject(await calibrationParts(p.grid));
+    if (p.items.length) files['Clips.3mf'] = makeProject(await clipParts(p), p.printer);
+    files['Calibration.3mf'] = makeProject(await calibrationParts(p.grid), p.printer);
     download(fflate.zipSync(files), name + '-Print kit.zip', 'application/zip');
     modal.close();
     toast('Print kit ready.');
@@ -331,7 +364,7 @@ $('#file').onchange = async (e) => {
   e.target.value = '';
   try {
     if (file.size > 2e6) throw Error('Project file too large.');
-    const p = validate(JSON.parse(await file.text()));
+    const p = readProject(await file.text());
     if (commit(p, p.items[0]?.id || p.boards[0].id, true)) {
       closePanels();
       toast('Project loaded.');

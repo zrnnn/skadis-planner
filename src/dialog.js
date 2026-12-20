@@ -148,6 +148,14 @@ function action(a) {
     return changeItem({ ...i, kind: k, p: params(k), color: palette[types[k].color] });
   }
   switch (a) {
+    case 'printer':
+      return choosePrinter();
+    case 'exportPrinter':
+      return choosePrinter(true);
+    case 'printPlan':
+      return showPlan();
+    case 'wallColor':
+      return wallPicker();
     case 'undo':
       historyMove(undo, redo);
       break;
@@ -242,6 +250,8 @@ function action(a) {
                       : example();
       cam.three = false;
       cam.hand = false;
+      p.printer = P.printer;
+      p.wall = P.wall;
       commit(p, p.items[0]?.id || p.boards[0].id, true);
       closePanels();
       break;
@@ -257,19 +267,29 @@ function action(a) {
     case 'export':
       dialog(
         'Export',
-        (P.items.length
-          ? option(
-              'bambu',
-              'layout-grid',
-              'Bambu Studio project · 3MF',
-              P.items.length +
-                ' holders and ' +
-                clipCount(P) +
-                ' ' +
-                fitName(P.grid) +
-                ' clips · X1 Carbon 256 mm · select your printer in Studio',
-            )
-          : '') +
+        option('exportPrinter', 'printer', machineLabel(P), 'Change printer · 0.4 mm nozzle') +
+          bedWarnings(P) +
+          (P.items.length
+            ? option(
+                'bambu',
+                'layout-grid',
+                'Bambu Studio project · 3MF',
+                P.items.length +
+                  ' holders and ' +
+                  clipCount(P) +
+                  ' ' +
+                  fitName(P.grid) +
+                  ' clips · locked clip plates',
+              )
+            : '') +
+          (P.items.length
+            ? option(
+                'clipsOnly',
+                'layout-grid',
+                'Clip plates · 3MF',
+                clipCount(P) + ' clips · 4 walls · 30% gyroid · locked',
+              )
+            : '') +
           option(
             'bundle',
             'package',
@@ -302,13 +322,14 @@ function action(a) {
           option(
             'plan',
             'clipboard-list',
-            'Wall plan · HTML',
+            'Build &amp; print plan · HTML',
             'Dimensions, anchors and parts list. Print to PDF.',
           ) +
           '<hr><p>' +
           notice +
           '</p><div class="error"></div>',
       );
+      if (oversized(P).length) $('[data-act=bambu]').disabled = true;
       break;
     case 'bridge':
       dialog(
@@ -332,6 +353,7 @@ function action(a) {
       previewLock().catch(fail);
       break;
     case 'step':
+    case 'clipsOnly':
     case 'bambu':
     case 'one':
     case 'sample':
