@@ -47,20 +47,21 @@ async function drag(x, y, a, b) {
   await page.waitForTimeout(110);
 }
 try {
-  await page.goto(pathToFileURL('build/Rasterwerk.html').href);
+  await page.goto(pathToFileURL('build/index.html').href);
   await page.waitForSelector('#model');
+  await page.waitForTimeout(800);
   await shot('desktop');
   let p = await project('original.json');
   assert.equal(p.items.length, 7);
-  await loc('#n-W').fill('173');
+  await loc('#n-width').fill('3');
   await page.keyboard.press('Tab');
-  await loc('#n-count').fill('3');
+  await loc('#n-dividers').fill('3');
   await page.keyboard.press('Tab');
   await loc('[data-color="#66b6a1"]').click();
   await shot('edited');
   let q = await project('edited.json');
-  assert.equal(q.items[0].p.W, 173);
-  assert.equal(q.items[0].p.count, 3);
+  assert.equal(q.items[0].p.width, 3);
+  assert.equal(q.items[0].p.dividers, 3);
   assert.equal(q.items[0].color, '#66b6a1');
   await save('one', 'parts/Edited.3mf');
   console.log('standalone render + 3MF passed');
@@ -143,13 +144,19 @@ try {
   assert(strFromU8(data['OpenSCAD/01-Box.scad']).includes('span = 118.5;'));
   for (let [k, d] of Object.entries(data))
     if (k.endsWith('.3mf')) await fs.writeFile(dir + 'parts/' + k.slice(4), d);
-  console.log(
-    'Drag-and-drop, rejection, undo, layouts, save/load, custom grid and packed parts passed',
-  );
+  console.log('Drag-and-drop, rejection, undo, layouts, save/load, custom grid and packed parts passed');
   await button('undo');
   await button('export');
+  const projectFiles = unzipSync(await save('bambu', 'Bambu.3mf'));
+  assert.equal(
+    strFromU8(projectFiles['Metadata/model_settings.config']).match(/<model_instance>/g).length,
+    21,
+  );
+  await button('export');
+  await save('sample', 'Passprobe.3mf');
+  await button('export');
   let test = unzipSync(await save('bundle', 'Beispiel.zip'));
-  assert.equal(Object.keys(test).length, 19);
+  assert.equal(Object.keys(test).length, 21);
   await fs.mkdir(dir + 'original', { recursive: true });
   for (const [k, d] of Object.entries(test))
     if (k.endsWith('.3mf')) await fs.writeFile(dir + 'original/' + k.slice(4), d);

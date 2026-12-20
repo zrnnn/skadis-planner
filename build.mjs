@@ -51,5 +51,5 @@ const output = Object.entries({
   DATA: 'const {SCAD,ICONS,DEFAULTS,NOTICES}=' + JSON.stringify(data) + ';',
   APP: app,
 }).reduce((s, [key, v]) => s.replace('/*' + key + '*/', () => v), html);
-fs.writeFileSync('build/Rasterwerk.html', output);
+fs.writeFileSync('build/index.html', output);
 fs.writeFileSync('build/Lizenzen.txt', notices);

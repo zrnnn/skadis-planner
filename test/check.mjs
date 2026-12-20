@@ -58,7 +58,7 @@ const out = 'build';
 fs.mkdirSync(out, { recursive: true });
 const cache = {};
 let pass = 0;
-for (let kind of [...library, 'test']) {
+for (let kind of [...library, 'test', 'clip']) {
   for (let m of ['std', 'min', 'max', 'custom']) {
     const i = newItem(kind),
       gg = { ...g };
@@ -87,15 +87,21 @@ for (let kind of [...library, 'test']) {
     const mesh = readMesh(mod.FS.readFile('/part.off', { encoding: 'utf8' }));
     console.log(key, mesh.v.length, mesh.f.length, verifyMesh(mesh).toFixed(2));
     const d = dims(i, gg);
-    assert(Math.abs(Math.max(...mesh.v.map((v) => v[1])) - (gg.boardT + gg.backPlay + 3)) < 0.001);
+    assert(
+      Math.abs(
+        Math.max(...mesh.v.map((v) => v[1])) - (kind === 'clip' ? 3.6 + gg.boardT + gg.backPlay + 3 : 0),
+      ) < 0.001,
+    );
     assert(Math.abs(Math.min(...mesh.v.map((v) => v[2]))) < 0.001);
     assert(Math.abs(Math.max(...mesh.v.map((v) => v[2])) - d.H) < 0.001);
-    for (const sign of [-1, 1])
-      assert(
-        mesh.v.some(
-          ([x, y]) => y > 0 && Math.abs(x - sign * (d.span / 2 + (gg.slotW / 2 - gg.sidePlay))) < 0.001,
-        ),
-      );
+    if (kind !== 'clip')
+      for (const sign of [-1, 1])
+        assert(
+          mesh.v.some(
+            ([x, y, z]) =>
+              Math.abs(x - sign * (d.span / 2 + (gg.slotW + 0.5) / 2)) < 0.001 && z > d.H - 24,
+          ),
+        );
     fs.writeFileSync(out + '/' + key + '.3mf', make3mf(mesh, kind));
     if (m === 'std') cache[kind] = mesh;
     pass++;

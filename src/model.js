@@ -14,20 +14,21 @@ const types = {
     name: 'Box',
     color: 0,
     params: {
-      W: ['Breite', 70, 220, 160],
+      width: ['Breite', 2, 10, 4, 1, '×'],
       D: ['Tiefe', 42, 140, 80],
-      H: ['Höhe', 44, 155, 90],
+      height: ['Gesamthöhe', 2, 4, 2, 1, '×'],
       wall: ['Wandstärke', 2, 5, 3, 0.2],
-      count: ['Fächer', 1, 5, 1, 1, ''],
+      dividers: ['Trennwände', 0, 8, 2, 1, ''],
     },
   },
   tray: {
-    name: 'Ablage',
+    name: 'Sortierschale',
     color: 2,
     params: {
-      W: ['Breite', 80, 240, 200],
+      width: ['Breite', 2, 10, 4, 1, '×'],
       D: ['Tiefe', 40, 140, 90],
-      H: ['Rückenhöhe', 38, 125, 60],
+      height: ['Gesamthöhe', 2, 4, 2, 1, '×'],
+      dividers: ['Trennwände', 0, 6, 1, 1, ''],
       rim: ['Randhöhe', 9, 35, 16],
       wall: ['Stärke', 3, 5, 4, 0.2],
     },
@@ -36,8 +37,8 @@ const types = {
     name: 'Stiftebecher',
     color: 1,
     params: {
-      W: ['Durchmesser', 52, 122, 84],
-      H: ['Höhe', 55, 175, 112],
+      width: ['Durchmesser', 2, 3, 2, 1, '×'],
+      height: ['Gesamthöhe', 2, 4, 2, 1, '×'],
       wall: ['Wandstärke', 2, 5, 3, 0.2],
     },
   },
@@ -48,23 +49,41 @@ const types = {
       count: ['Bohrungen', 2, 8, 5, 1, ''],
       hole: ['Loch-Ø', 6, 22, 18],
       bridge: ['Stegbreite', 5, 12, 10],
-      H: ['Rückenhöhe', 38, 105, 52],
+      height: ['Gesamthöhe', 2, 4, 2, 1, '×'],
       shelf: ['Stärke', 6, 22, 12],
     },
   },
   hook: {
-    name: 'Haken',
+    name: 'Zangenhalter',
     color: 4,
     params: {
       D: ['Ausladung', 34, 95, 58],
-      H: ['Rückenhöhe', 44, 100, 66],
-      arm: ['Armbreite', 10, 26, 18],
-      rise: ['Hakenhöhe', 16, 38, 28],
+      height: ['Gesamthöhe', 2, 4, 2, 1, '×'],
+      gap: ['Öffnung', 10, 30, 20],
+      arm: ['Armbreite', 8, 13, 12],
+      rise: ['Anschlag', 16, 38, 28],
     },
   },
+  clip: { name: 'Twist-Lock', color: 6, params: {} },
   test: { name: 'Passprobe', color: 6, params: {} },
 };
-const library = Object.keys(types).filter((k) => k !== 'test');
+types.shelf = {
+  name: 'Regal',
+  color: 5,
+  params: {
+    width: ['Breite', 2, 10, 5, 1, '×'],
+    height: ['Gesamthöhe', 1, 3, 1, 1, '×'],
+    D: ['Tiefe', 35, 120, 65],
+    wall: ['Stärke', 3, 6, 4, 0.2],
+  },
+};
+types.driver = {
+  name: 'Schraubendreher',
+  color: 6,
+  params: { ...types.rack.params, hole: ['Loch-Ø', 4, 14, 9], bridge: ['Stegbreite', 14, 32, 24] },
+};
+types.cup.params.height[3] = 3;
+const library = Object.keys(types).filter((k) => !['test', 'clip'].includes(k));
 const settings = {
   pitch: ['Raster X', 30, 50, 40],
   pitchY: ['Raster Y', 30, 50, 40],
@@ -87,22 +106,30 @@ const round = (x) => Math.round(x * 1e4) / 1e4;
 const clamp = (x, a, b) => Math.max(a, Math.min(x, b));
 function dims(item, g) {
   let { kind: k, p } = item,
-    { W, H, D } = p;
-  if (k === 'rack') {
-    W = p.count * (p.hole + p.bridge) + 12;
+    { D } = p,
+    W = round(p.width * g.pitch - 2),
+    H = round(p.height * g.pitchY - 2);
+  if (['driver', 'rack'].includes(k)) {
+    W = round(g.pitch * Math.max(2, Math.ceil((p.count * (p.hole + p.bridge) + 14) / g.pitch)) - 2);
     D = p.hole + 20;
   }
-  if (k === 'cup') D = W + 3;
-  if (k === 'hook') W = 32;
+  if (k === 'cup') D = W + 4.5;
+  if (k === 'hook') W = 2 * g.pitch - 2;
+  if (k === 'clip')
+    return {
+      W: 19,
+      D: 16.6 + g.boardT + g.backPlay,
+      H: (g.slotW - 2 * g.sidePlay) * Math.cos(Math.PI / 8),
+      span: 0,
+      anchor: 0,
+    };
   if (k === 'test') {
     W = 24;
     H = 32;
     D = 3.6;
   }
   const maxWidth = k === 'cup' ? W - 22 : W - 21;
-  const span = ['hook', 'test'].includes(k)
-    ? 0
-    : round(g.pitch * Math.floor(maxWidth / g.pitch + 1e-8));
+  const span = ['test'].includes(k) ? 0 : round(g.pitch * Math.floor(maxWidth / g.pitch + 1e-8));
   return { W, D, H, span, anchor: 12 };
 }
 function source(i, g) {
@@ -110,8 +137,9 @@ function source(i, g) {
   const values = {
     kind: i.kind,
     ...i.p,
+    ...('dividers' in i.p ? { count: i.p.dividers + 1 } : {}),
     W,
-    D,
+    D: round(D - 1.5),
     H,
     span,
     anchor,
@@ -176,7 +204,7 @@ function fits(i, P, grid, others) {
     let h = grid.map.get(x + ',' + i.y);
     if (!h || h.blocked) return false;
   }
-  // Freiraum für Schraubköpfe und zum Absenken beim Einhängen
+  // Freiraum für Schraubköpfe
   if (g.blocked)
     for (const row of [grid.rows[0], grid.rows.at(-1)])
       if (row?.length)
@@ -185,7 +213,7 @@ function fits(i, P, grid, others) {
   return !(others || P.items).some((j) => {
     if (j.b !== i.b || j.id === i.id) return false;
     const u = bounds(j, g);
-    return overlaps({ ...r, y: r.y - 5, h: r.h + 10 }, u, 2);
+    return overlaps(r, u, 2);
   });
 }
 // Ziel ist der Mittelpunkt des Halters, gespeichert wird immer der linke Anker
@@ -224,10 +252,10 @@ function example() {
   add('bin', 171, 154);
   add('rack', 414, 140, { count: 6 });
   add('cup', 625, 163);
-  add('tray', 224, 359, { W: 220, H: 70 });
+  add('tray', 224, 359, { width: 5 });
   add('hook', 454, 338);
-  add('hook', 534, 338);
-  add('hook', 614, 338);
+  add('shelf', 500, 460);
+  add('driver', 616, 318);
   return P;
 }
 function validate(P) {
@@ -261,9 +289,8 @@ function validate(P) {
     'Lochreihen zu dicht beieinander.',
   );
   check(
-    g.slotW - 2 * g.sidePlay >= 3.2 &&
-      g.slotH - g.slotW + 2 * Math.sqrt(g.sidePlay * (g.slotW - g.sidePlay)) >= 9.6,
-    'Schlitz oder Hakensteg zu klein. Bitte Lochmaße und Spiel prüfen.',
+    g.slotW - 2 * g.sidePlay >= 3.2 && g.slotH - g.slotW + 1 >= g.slotW + 3,
+    'Schlitz oder Clip zu klein. Bitte Lochmaße und Spiel prüfen.',
   );
   const ids = new Set(),
     grids = {};
@@ -281,7 +308,7 @@ function validate(P) {
         [b.w, b.h, b.x, b.y].every(Number.isInteger),
       'Plattenmaß 100–2000 mm, Position ±10.000 mm, jeweils ganzzahlig.',
     );
-    check(['white', 'black', 'wood'].includes(b.tone));
+    check(['white', 'black', 'wood', 'blue', 'wine'].includes(b.tone));
     check(!P.boards.some((j) => j !== b && overlaps(j, b)), 'Die Platten überlappen sich.');
     grids[b.id] = holes(b, g);
     check(
@@ -307,10 +334,7 @@ function validate(P) {
         range(i.p[k], m, M) && Math.abs(i.p[k] / step - Math.round(i.p[k] / step)) < 1e-5,
         'Ungültiger Wert für ' + n,
       );
-    check(
-      fits(i, P, grids[i.b]),
-      types[i.kind].name + ' passt hier nicht. Position oder Größe ändern.',
-    );
+    check(fits(i, P, grids[i.b]), types[i.kind].name + ' passt hier nicht. Position oder Größe ändern.');
   }
   return P;
 }

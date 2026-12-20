@@ -5,3 +5,6 @@ slice/config/
 slice/cache/
 slice/data/
 *.gcode
+
+*.log
+slice/*/

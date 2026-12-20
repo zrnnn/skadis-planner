@@ -5,7 +5,7 @@
     "lucide-static": "^1.94.0",
     "openscad-wasm-prebuilt": "^1.2.0"
   },
-  "name": "rasterwerk",
+  "name": "skadis-planner",
   "version": "1.0.0",
   "private": true,
   "scripts": {

@@ -1,0 +1,9 @@
+slice/Passprobe/slice.log
+plate_id=0 return_code=0, error_message=Success.
+slice/Bambu/slice.log
+plate_id=0 return_code=0, error_message=Success.
+plate_id=1 return_code=0, error_message=Success.
+plate_id=2 return_code=0, error_message=Success.
+plate_id=3 return_code=0, error_message=Success.
+      4 [error]   [FillFloatingConcentric.cpp:487 detect_floating_line] ZFiller: encounter idx from clip: 16
+      4 [error]   [FillFloatingConcentric.cpp:487 detect_floating_line] ZFiller: encounter idx from clip: 22

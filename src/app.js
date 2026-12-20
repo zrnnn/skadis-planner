@@ -25,7 +25,7 @@ const btn = (a, ic, t, cl = '', label = '') =>
   '</button>';
 $$('[data-icon]').forEach((i) => (i.outerHTML = icon(i.dataset.icon)));
 const modal = $('#modal'),
-  cacheId = 'rasterwerk-v1';
+  cacheId = 'skadis-planner-v1';
 let P,
   selected,
   mode = 'holders',
@@ -355,7 +355,7 @@ function inspector() {
       '<div class="caption"><span id="size">' +
       [d.W, d.D, d.H].join(' × ') +
       ' mm</span><span>' +
-      (d.span ? '2 Haken' : '1 Haken') +
+      (d.span ? '2 Twist-Locks' : '1 Twist-Lock') +
       '</span></div>' +
       swatches(
         palette.map((c) => [c, c, colors[c]]),
@@ -372,12 +372,12 @@ function inspector() {
       '<span>Platte ' +
       (P.boards.indexOf(b) + 1) +
       ' · ' +
-      (d.span ? 'Abstand ' + fmt(d.span) + ' mm' : 'Einzelhaken') +
+      (d.span ? 'Abstand ' + fmt(d.span) + ' mm' : 'Einzelclip') +
       '</span>' +
       icon('chevron-down') +
       '</summary>' +
       '<p class="hint">Lochmitte ab links oben. ' +
-      (d.span ? 'Zweiter Haken bei X = ' + fmt(i.x + d.span) + ' mm.' : '') +
+      (d.span ? 'Zweiter Twist-Lock bei X = ' + fmt(i.x + d.span) + ' mm.' : '') +
       '</p>' +
       number('ax', 'Anker X', i.x, 0, b.w, 0.01) +
       number('ay', 'Anker Y', i.y, 0, b.h, 0.01) +
@@ -395,7 +395,7 @@ function inspector() {
         )
         .join('') +
       '</select></div></details>' +
-      btn('one', 'download', 'Halter als 3MF speichern', 'soft wide', '3MF exportieren') +
+      btn('one', 'download', 'Halter als 3MF speichern', 'soft wide', '3MF · Einzelteil') +
       '<div class="actions">' +
       btn('clone', 'copy', 'Halter duplizieren', 'border', 'Duplizieren') +
       btn('delete', 'trash-2', 'Halter löschen', 'border danger square') +
@@ -455,6 +455,12 @@ function inspector() {
           ['white', '#f4f3ef', 'Weiß'],
           ['black', '#34353b', 'Schwarz'],
           ['wood', '#d9b78c', 'Holz'],
+          ...(b.h !== 560 || b.w !== 560
+            ? [
+                ['blue', '#475765', 'Dunkelblaugrau'],
+                ['wine', '#713d49', 'Dunkelrot'],
+              ]
+            : []),
         ],
         b.tone,
       ) +
@@ -526,7 +532,7 @@ function sizeText() {
 }
 function render() {
   $('#projectName').textContent = P.title;
-  document.title = P.title + ' · Rasterwerk';
+  document.title = P.title + ' · SKÅDIS Planner';
   $('[data-act="undo"]').disabled = !undo.length;
   $('[data-act="redo"]').disabled = !redo.length;
   $('#summary').textContent =

@@ -32,7 +32,7 @@ function line(c, a, b, d, e) {
 function boardPaint(c, b, g, scale, three) {
   let w = b.w,
     h = b.h,
-    dark = b.tone === 'black',
+    dark = ['blue', 'wine', 'black'].includes(b.tone),
     wood = b.tone === 'wood';
   c.save();
   rad(c, 0, 0, w, h, 13);
@@ -50,8 +50,30 @@ function boardPaint(c, b, g, scale, three) {
   c.fill();
   c.restore();
   let grad = c.createLinearGradient(0, 0, w * 0.45, h);
-  grad.addColorStop(0, dark ? '#464850' : wood ? '#ebd1af' : '#fffefa');
-  grad.addColorStop(1, dark ? '#33353c' : wood ? '#d9b78c' : '#f3f2ee');
+  grad.addColorStop(
+    0,
+    b.tone === 'blue'
+      ? '#556978'
+      : b.tone === 'wine'
+        ? '#814456'
+        : dark
+          ? '#464850'
+          : wood
+            ? '#ebd1af'
+            : '#fffefa',
+  );
+  grad.addColorStop(
+    1,
+    b.tone === 'blue'
+      ? '#394855'
+      : b.tone === 'wine'
+        ? '#57313d'
+        : dark
+          ? '#33353c'
+          : wood
+            ? '#d9b78c'
+            : '#f3f2ee',
+  );
   rad(c, 0, 0, w, h, 13);
   c.fillStyle = grad;
   c.fill();
@@ -191,7 +213,7 @@ function paint() {
     const im = boardImage(b, g, zoom);
     ctx.drawImage(im.cv, -im.p, -im.p, im.w, im.h);
     if (b.id === selected && !three) {
-      ctx.strokeStyle = ghost?.bad ? '#db4555' : '#335ee9';
+      ctx.strokeStyle = ghost?.bad ? '#db4555' : '#655740';
       ctx.lineWidth = 2 / zoom;
       rad(ctx, -3 / zoom, -3 / zoom, b.w + 6 / zoom, b.h + 6 / zoom, 15);
       ctx.stroke();
@@ -258,7 +280,7 @@ function paint() {
     ctx.restore();
     if (active) {
       ctx.save();
-      ctx.strokeStyle = ghost?.bad ? '#ce3d4d' : '#315ff6';
+      ctx.strokeStyle = ghost?.bad ? '#ce3d4d' : '#9c5945';
       ctx.lineWidth = 1.7;
       rad(ctx, r.x - 7, r.y - 7, r.w + 14, r.h + 14, 6);
       ctx.stroke();

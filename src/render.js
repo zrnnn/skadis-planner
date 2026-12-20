@@ -130,7 +130,7 @@ const meshCache = new Map(),
   jobs = new Map();
 let worker,
   busy = 0;
-const meshKey = (i, g) => source(i, g).split('// Rasterwerk')[0];
+const meshKey = (i, g) => source(i, g).split('// SKÅDIS Planner')[0];
 for (const k of Object.keys(DEFAULTS)) meshCache.set(meshKey(newItem(k), gridDefault), DEFAULTS[k]);
 function getMesh(i, g) {
   const key = meshKey(i, g);

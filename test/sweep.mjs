@@ -39,8 +39,7 @@ for (let kind of library)
     try {
       if (mod.callMain(['--backend=Manifold', '-o', '/part.off', '/i.scad'])) throw Error('CAD');
       const mesh = readMesh(mod.FS.readFile('/part.off', { encoding: 'utf8' }));
-      const xy = mesh.v.filter((v) => v[1] > 0);
-      if (!xy.length || new Set(mesh.v.map((p) => p.join(','))).size !== mesh.v.length)
+      if (new Set(mesh.v.map((p) => p.join(','))).size !== mesh.v.length)
         throw Error('Geometrie');
     } catch (e) {
       console.error(kind, i.p, g.pitch, e.message);

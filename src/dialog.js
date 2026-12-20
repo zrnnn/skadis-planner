@@ -29,7 +29,7 @@ function gridDialog(g) {
   let fields = Object.entries(settings).map(([k, [n, m, M]]) => number(k, n, g[k], m, M, 0.01));
   dialog(
     'Raster &amp; Passung',
-    '<p>Gemeinsam für alle Platten. Die Außenmaße der Standardplatten stammen von IKEA. Lochmaße und Haken sind <b>unbestätigte Richtwerte</b>. Bitte nachmessen.</p>' +
+    '<p>Gemeinsam für alle Platten. Die Außenmaße der Standardplatten stammen von IKEA. Lochmaße und Clips sind <b>unbestätigte Richtwerte</b>. Bitte nachmessen.</p>' +
       '<h3>Lochmitten und Versatz</h3><div class="dual">' +
       fields.slice(0, 4).join('') +
       '</div>' +
@@ -45,7 +45,7 @@ function gridDialog(g) {
       '<h3>Langloch und Befestigung</h3><div class="dual">' +
       fields.slice(8).join('') +
       '</div>' +
-      '<p>Endradius = halbe Lochbreite. Stegbreite = Lochbreite abzüglich beider Seitenspiele. Halter behalten Reihe und Loch, soweit möglich.</p>' +
+      '<p>Endradius = halbe Lochbreite. Hüllkreis des Clips = Lochbreite abzüglich beider Seitenspiele. Halter behalten Reihe und Loch, soweit möglich.</p>' +
       footer(
         'setGrid',
         'Übernehmen',
@@ -138,21 +138,24 @@ function action(a) {
     case 'export':
       dialog(
         'Exportieren',
-        option(
-          'bundle',
-          'package',
-          'Druckpaket · ZIP',
-          P.items.length + ' Halter, Passprobe, OpenSCAD, Plan und Projekt',
-        ) +
+        (P.items.length
+          ? option(
+              'bambu',
+              'layout-grid',
+              'Bambu-Projekt · 3MF',
+              P.items.length + ' Halter und ' + clipCount(P) + ' Clips auf 256-mm-Platten',
+            )
+          : '') +
+          option(
+            'bundle',
+            'package',
+            'Druckpaket · ZIP',
+            P.items.length + ' Halter, Clip, Passprobe, OpenSCAD, Plan und Projekt',
+          ) +
           (current()
-            ? option(
-                'one',
-                'box',
-                types[current().kind].name + ' · 3MF',
-                'Ausgewählten Halter herunterladen',
-              )
+            ? option('one', 'box', types[current().kind].name + ' · 3MF', 'Einzelteil ohne Clips')
             : '') +
-          option('sample', 'ruler', 'Passprobe · 3MF', 'Einen einzelnen Befestigungshaken testen') +
+          option('sample', 'ruler', 'Passprobe · 3MF', 'Rückenplatte und einen Twist-Lock testen') +
           option(
             'plan',
             'clipboard-list',
@@ -164,6 +167,7 @@ function action(a) {
           '</p><div class="error"></div>',
       );
       break;
+    case 'bambu':
     case 'one':
     case 'sample':
     case 'plan':
@@ -316,7 +320,7 @@ function action(a) {
           '<h3>Maße prüfen</h3><p><a target="_blank" rel="noopener" href="https://www.ikea.com/de/de/p/skadis-lochplatte-weiss-10321618/">IKEA Deutschland</a> führt 36, 56 und 76 cm Breite bei 56 cm Höhe. Die Lochgeometrie folgt <a target="_blank" rel="noopener" href="https://vertex.mintmotive.com.au/learn/skadis">VERTEX</a> und dem <a target="_blank" rel="noopener" href="https://marketplace.autodesk.com/apps/880f2e71-a0b1-41ec-b148-294452d2419c">Skadis Generator</a>. Die Randmaße und vier Montagepositionen sind aus dem Produktfoto geschätzt. Unter „Raster &amp; Passung“ anpassen.</p>' +
           '<h3>3D-Druck</h3><p>' +
           notice +
-          ' Die Vorderansicht zeigt die Tiefe leicht von oben. Für Lochkoordinaten den Wandplan verwenden. Oberhalb der Halter Platz zum Einhängen und für Werkzeuge lassen.</p>' +
+          ' Die Vorderansicht zeigt die Tiefe leicht von oben. Für Lochkoordinaten den Wandplan verwenden. Oberhalb der Halter Platz zum Drehen und für Werkzeuge lassen.</p>' +
           '<p>Unabhängiger Planer ohne Verbindung zu IKEA. OpenSCAD im Browser, keine Datenübertragung. <a href="https://github.com/lorenzowritescode/openscad-wasm" target="_blank" rel="noopener">OpenSCAD WASM</a> · GPL-2.0-or-later.</p><details><summary>Lizenztexte</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px">' +
           esc(NOTICES) +
           '</pre></details>',
