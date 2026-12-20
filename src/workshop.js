@@ -80,6 +80,7 @@ function jobKeys(p, i) {
   const clip = meshKey(newItem('clip'), p.grid);
   return [
     i.id + '-' + meshKey(i, p.grid),
+    ...(i.kind === 'drawer' ? [i.id + '-bin-' + meshKey(i,p.grid)] : []),
     i.id + '-1-' + clip,
     ...(dims(i, p.grid).span ? [i.id + '-2-' + clip] : []),
   ];
@@ -90,10 +91,11 @@ function cleanProgress(p) {
   return { ...p, done: p.done.filter((id) => valid.has(id)) };
 }
 function checks(p, i, n) {
+  const label = j => i.kind==='drawer' ? ['Case','Bin','Clip 1','Clip 2'][j] : j ? 'Clip '+j : 'Holder';
   return jobKeys(p, i)
     .map(
       (id, j) =>
-        `<label class="tick"><input type="checkbox" value="${esc(id)}" aria-label="Part ${n + 1} ${j ? 'clip ' + j : 'holder'}" ${p.done?.includes(id) ? 'checked' : ''}>${j ? 'Clip ' + j : 'Holder'}</label>`,
+        `<label class="tick"><input type="checkbox" value="${esc(id)}" aria-label="Part ${n + 1} ${label(j)}" ${p.done?.includes(id) ? 'checked' : ''}>${label(j)}</label>`,
     )
     .join('');
 }

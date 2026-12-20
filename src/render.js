@@ -21,7 +21,22 @@ let projectedVertices = new Float64Array(0),
   depthBuffer = new Float32Array(0),
   lightBuffer = new Float32Array(0);
 const vertexBuffers = new WeakMap();
+const graphite = [79, 91, 107];
+const drawerViews = [new WeakMap(),new WeakMap()], openBins = new Set();
+function drawerView(mesh, open=false) {
+  if (!mesh.bin) return mesh;
+  const cache=drawerViews[Number(open)];
+  if (cache.has(mesh)) return cache.get(mesh);
+  const n = mesh.v.length, slide = open ? Math.max(...mesh.bin.v.map(v=>-v[1])) * 0.48 : 0;
+  const view = {...mesh, bin:null, caseEnd:mesh.clipStart ?? n,
+    v:mesh.v.concat(mesh.bin.v.map(([x,y,z])=>[x,y-slide,z+2])),
+    f:mesh.f.concat(mesh.bin.f.map(face=>face.map(i=>i+n)))};
+  view.clipEnd=n;
+  cache.set(mesh,view);
+  return view;
+}
 function renderPart(mesh, color, yaw, elev, maxPx = 440, hideTabs = false, moving = false) {
+  mesh = drawerView(mesh);
   if (!mesh.code) mesh.code = ++meshNo;
   const key = [mesh.code, color, yaw, elev, maxPx, hideTabs, moving].join('/');
   if (images.has(key)) return images.get(key);
@@ -96,7 +111,7 @@ function renderPart(mesh, color, yaw, elev, maxPx = 440, hideTabs = false, movin
       len = Math.sqrt(nx * nx + ny * ny + nz * nz);
     const diffuse = (-0.48 * nx - 0.79 * ny + 0.36 * nz) / len;
     const spec = Math.pow(Math.max(0, (-0.29 * nx - 0.48 * ny + 0.825 * nz) / len), 20);
-    const tone = (0.78 + 0.45 * diffuse + 0.16 * spec) * (a >= clipIndex ? 0.53 : 1);
+    const tone = (0.78 + 0.45 * diffuse + 0.16 * spec) * (a >= clipIndex && a < (mesh.clipEnd ?? Infinity)*3 ? 0.53 : 1);
     const inv = 1 / det;
     const x0 = Math.max(0, Math.ceil(Math.min(x, x1, x2) - 0.02)),
       xmax = Math.min(w - 1, Math.floor(Math.max(x, x1, x2) + 0.02));
@@ -113,7 +128,7 @@ function renderPart(mesh, color, yaw, elev, maxPx = 440, hideTabs = false, movin
           at = j * w + i;
         if (Z > depth[at]) {
           depth[at] = Z;
-          light[at] = tone;
+          light[at] = a < mesh.caseEnd*3 ? -tone : tone;
         }
       }
     }
@@ -155,10 +170,11 @@ function renderPart(mesh, color, yaw, elev, maxPx = 440, hideTabs = false, movin
         if (j < 4 && delta[j] <= dx && dz < -4) highlight += 0.044;
       }
       const shade =
-        light[at] * (1 - 0.036 * ao) + highlight + 0.055 * (0.75 - y / h) + 0.034 * (0.6 - x / w);
+        Math.abs(light[at]) * (1 - 0.036 * ao) + highlight + 0.055 * (0.75 - y / h) + 0.034 * (0.6 - x / w);
+      const paint = light[at] < 0 ? graphite : rgb;
       for (let a = 0; a < 3; a++)
         pixels[at * 4 + a] =
-          rgb[a] * Math.min(1, shade) + Math.max(0, shade - 1) * (255 - rgb[a]) * 0.96;
+          paint[a] * Math.min(1, shade) + Math.max(0, shade - 1) * (255 - paint[a]) * 0.96;
       pixels[at * 4 + 3] = 255;
     }
   ctx.putImageData(img, 0, 0);

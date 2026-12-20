@@ -1,3 +1,15 @@
+// Rotate the housing onto its back. Keep the bin on its floor.
+function casePrint(mesh) {
+  return { v: mesh.v.map(([x,y,z]) => [x,z,-y]), f: mesh.f };
+}
+function holderParts(mesh, name) {
+  if (!mesh.bin) return [{mesh, name, group: 'Holders'}];
+  return [
+    {mesh: casePrint(mesh), name: name + ' - Case', group: 'Cases'},
+    {mesh: mesh.bin, name: name + ' - Bin', group: 'Bins'},
+  ];
+}
+const holderGroups = ['Holders', 'Cases', 'Bins'];
 function verifyMesh({ v, f }) {
   let volume = 0;
   const edges = new Map(),
@@ -136,7 +148,14 @@ function bedStart({ W, D, H }, p, items = [], gap = 6) {
   return null;
 }
 function bedFits(dims, printerId = 'X1C') {
-  return !!bedStart(dims, printerById(printerId));
+  const p = printerById(printerId);
+  if (dims.caseDepth) {
+    const {W, H, caseDepth, binGap} = dims;
+    const inset = 4 + 2 * binGap;
+    return !!bedStart({W, D:H, H:caseDepth}, p) &&
+      !!bedStart({W:W-inset, D:caseDepth-2, H:H-inset}, p);
+  }
+  return !!bedStart(dims, p);
 }
 function makeProject(parts, printerId = 'X1C') {
   const printer = printerById(printerId);
@@ -231,7 +250,7 @@ function makeProject(parts, printerId = 'X1C') {
       id +
       '">' +
       label +
-      (isClip ? strongMeta : group === 'Holders' ? holderMeta : '') +
+      (isClip ? strongMeta : holderGroups.includes(group) ? holderMeta : '') +
       '<metadata key="extruder" value="1"/><metadata face_count="' +
       mesh.f.length +
       '"/><part id="' +
@@ -312,7 +331,7 @@ function makeProject(parts, printerId = 'X1C') {
       layer_height: '0.2',
       enable_support: '0',
       // Avoid ZFiller errors on the thin holder walls in Bambu Studio.
-      ...(parts.some(part => part.group === 'Holders') ? { detect_narrow_internal_solid_infill: '0' } : {}),
+      ...(parts.some(part => holderGroups.includes(part.group)) ? { detect_narrow_internal_solid_infill: '0' } : {}),
       ...strongSettings,
       line_width: '0.4',
       inner_wall_line_width: '0.4',

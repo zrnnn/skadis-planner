@@ -107,5 +107,8 @@ if (pages) {
   fs.writeFileSync('build/pages/index.html', output);
   fs.writeFileSync('build/pages/.nojekyll', '');
   fs.writeFileSync('build/pages/licenses.txt', notices);
-} else fs.writeFileSync('build/index.html', output);
+} else {
+  fs.writeFileSync('build/index.html', output);
+  fs.writeFileSync('build/Drawer-Workshop.html', output.replace('<body>', '<body data-drawer-demo>'));
+}
 fs.writeFileSync('build/Lizenzen.txt', notices);

@@ -171,6 +171,7 @@ function action(a) {
           option('new', 'file-plus-2', 'New project', 'Start with an empty board') +
           option('load', 'folder-open', 'Open project', 'Open a JSON file') +
           option('save', 'save', 'Save project', 'Download an editable JSON file') +
+          option('drawerWall', 'layout-grid', 'Drawer cabinet', '2 × 3 removable drawers · 12 T-clips') +
           option(
             'completeSet',
             'panels-top-left',
@@ -209,6 +210,7 @@ function action(a) {
       break;
     case 'new':
     case 'metalWall':
+    case 'drawerWall':
     case 'hookWall':
     case 'completeSet':
     case 'makerWall':
@@ -219,7 +221,7 @@ function action(a) {
           ? empty()
           : a === 'metalWall'
             ? metalWall()
-: a === 'hookWall'
+            : a === 'drawerWall' ? drawerWall() : a === 'hookWall'
                 ? hookWall()
                 : a === 'completeSet'
                   ? completeSet()
@@ -228,11 +230,14 @@ function action(a) {
                     : a === 'workshop'
                       ? workshop()
                       : example();
-      cam.three = false;
+      openBins.clear();
+      if (a === 'drawerWall') openBins.add(p.items[3].id);
+      cam.three = a === 'drawerWall';
       cam.hand = false;
       p.printer = P.printer;
       p.wall = P.wall;
-      commit(p, p.items[0]?.id || p.boards[0].id, true);
+      commit(p, (a === 'drawerWall' ? p.items[3] : p.items[0])?.id || p.boards[0].id, true);
+      if (a === 'drawerWall') Object.assign(cam, { zoom: 2.45, yaw: -0.31, elev: 0.26 });
       closePanels();
       break;
     }
@@ -278,14 +283,14 @@ function action(a) {
             P.items.length + ' holders, clip, fit test, STEP, plan and project',
           ) +
           (current()
-            ? option('one', 'box', types[current().kind].name + ' · 3MF', 'Geometry only, without clips')
+            ? option('one', 'box', types[current().kind].name + ' · 3MF', current().kind === 'drawer' ? 'ZIP · case and bin, without clips' : 'Geometry only, without clips')
             : '') +
           (current()
             ? option(
                 'step',
                 'box',
                 'STEP · ' + types[current().kind].name,
-                'Editable solid for FreeCAD and other CAD tools',
+                current().kind === 'drawer' ? 'ZIP · separate case and bin solids' : 'Editable solid for FreeCAD and other CAD tools',
               )
             : '') +
           option(
@@ -522,6 +527,7 @@ function action(a) {
   }
 }
 renderLibrary();
+if (openBins.has(selected)) Object.assign(cam, { three:true, zoom:2.45, yaw:-0.31, elev:0.26 });
 render();
 
 async function previewLock() {

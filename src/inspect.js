@@ -102,7 +102,9 @@ async function inspectPart(i) {
   if (!cv.isConnected) return;
   const assembly = mountAt(mesh, clip, i, P.grid, 90);
   let locks = true;
-  const draw = (fast) => partView(cv, locks ? assembly : mesh, i, state, fast);
+  let open = openBins.has(i.id);
+  const slid = mesh.bin ? [drawerView(mesh,true),drawerView(assembly,true)] : [];
+  const draw = (fast) => partView(cv, open ? slid[Number(locks)] : locks ? assembly : mesh, i, state, fast);
   const add = (name, fn) => {
     const b = document.createElement('button');
     b.textContent = name;
@@ -120,6 +122,10 @@ async function inspectPart(i) {
     ['Back', Math.PI, 0],
   ])
     add(name, () => Object.assign(state, homePart(), { yaw, elev }));
+  if (mesh.bin) add(open ? 'Close drawer' : 'Open drawer', b => {
+    open = !open;
+    b.textContent = open ? 'Close drawer' : 'Open drawer';
+  });
   add('Hide clips', (b) => {
     locks = !locks;
     b.textContent = locks ? 'Hide clips' : 'Show clips';

@@ -7,6 +7,7 @@ const colors = {
   '#90a7b3': 'Mist',
   '#f1f0eb': 'Chalk',
   '#525866': 'Graphite',
+  '#86c6ed': 'Sky',
 };
 const palette = Object.keys(colors);
 const types = {
@@ -165,6 +166,18 @@ Object.assign(types, {
 const tall = ['Height', 3, 5, 3, 1, '×'],
   clearance = ['Extra width', 0.2, 1, 0.6, 0.1];
 const makerTypes = {
+  drawer: {
+    name: 'Mini drawer',
+    color: 7,
+    tags: 'cabinet storage stackable modular slide box drawer screws parts label',
+    params: {
+      width: ['Width', 2, 5, 2, 1, '×'],
+      height: ['Height', 1, 3, 1, 1, '×'],
+      D: ['Case depth', 48, 150, 80],
+      play: ['Gap per side', 0.25, 0.8, 0.45, 0.05],
+      dividers: ['Dividers', 0, 4, 0, 1, ''],
+    },
+  },
   scoop: {
     name: 'Sloped parts bin',
     color: 2,
@@ -481,10 +494,11 @@ function dims(item, g) {
   const span = k === 'test' ? p.bridgeSpan || 0 : round(g.pitch * Math.floor(maxWidth / g.pitch + 1e-8));
   return {
     W,
-    D: round(D),
+    D: round(k === 'drawer' ? D + 8 : D),
     H,
     span,
-    anchor: 13,
+    anchor: k === 'drawer' ? 16 : 13,
+    ...(k === 'drawer' ? { caseDepth:p.D, binGap:p.play } : {}),
     ...(hooks ? { hooks } : {}),
   };
 }
@@ -492,7 +506,7 @@ function cadSpec(i, g) {
   const { kind, p } = i;
   const { slotW, slotH, boardT, sidePlay, backPlay } = g;
   return {
-    i: {kind,p},
+    i: {kind,p, ...(i.insert ? {insert:true} : {})},
     g: {
       slotW,
       slotH,
@@ -641,6 +655,13 @@ function completeSet() {
   }
   return result;
 }
+function drawerWall() {
+  const p = empty(), b = p.boards[0] = newBoard(360,560);
+  p.title = 'Small parts · 2 × 3';
+  for (let row=0; row<3; row++) for (let col=0; col<2; col++)
+    p.items.push({...newItem('drawer'), b:b.id, x:120+80*col, y:220+40*row});
+  return validate(p);
+}
 function hookWall() {
   const p = empty(),
     b = p.boards[0];
@@ -756,7 +777,7 @@ function validate(P) {
       (P.wall === undefined || (typeof P.wall === 'string' && /^#[a-f0-9]{6}$/i.test(P.wall))) &&
       (P.done === undefined ||
         (Array.isArray(P.done) &&
-          P.done.length <= 480 &&
+          P.done.length <= 640 &&
           P.done.every((x) => typeof x === 'string' && x.length < 1800))) &&
       typeof P.title === 'string' &&
       P.title.length <= 65 &&
@@ -819,7 +840,7 @@ function validate(P) {
   for (const i of P.items) {
     id(i);
     check(
-      library.includes(i.kind) &&
+      !i.insert && library.includes(i.kind) &&
         (palette.includes(i.color) || ['#6487ec', '#f5935c', '#edbd55', '#bd9be0'].includes(i.color)) &&
         i.p &&
         typeof i.p === 'object' &&

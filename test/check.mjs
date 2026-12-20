@@ -1,7 +1,7 @@
-import { checkOverhang } from './overhang.mjs';
+import { checkOverhang, checkDrawer } from './overhang.mjs';
 import init from 'replicad-opencascadejs';
 import { setOC, measureVolume } from 'replicad';
-import { generate, triangulate } from '../cad/parts.mjs';
+import { generate, triangulate, drawerMesh } from '../cad/parts.mjs';
 setOC(await init({ print() {} }));
 import * as fflate from 'fflate';
 import fs from 'node:fs';
@@ -78,7 +78,11 @@ for (let kind of [...library, 'test', 'clip']) {
     const key = kind + '-' + m;
     const solid = generate(cadSpec(i, gg));
     const mesh = triangulate(solid);
-    checkOverhang(mesh);
+    if (i.kind === 'drawer') {
+        mesh.bin = drawerMesh(cadSpec(i, gg));
+        verifyMesh(mesh.bin);
+        checkDrawer(mesh);
+      } else checkOverhang(mesh);
     assert(Math.abs(verifyMesh(mesh) / measureVolume(solid) - 1) < 0.005);
     if (m === 'std')
       fs.writeFileSync(out + '/' + key + '.step', new Uint8Array(await solid.blobSTEP().arrayBuffer()));
@@ -99,7 +103,7 @@ for (let kind of [...library, 'test', 'clip']) {
               Math.abs(x - sign * (d.span / 2 + (gg.slotW + 0.5) / 2)) < 0.001 && z > d.H - 24,
           ),
         );
-    fs.writeFileSync(out + '/' + key + '.3mf', make3mf(mesh, kind));
+    fs.writeFileSync(out + '/' + key + '.3mf', make3mf(kind === 'drawer' ? {v:mesh.v.map(([x,y,z])=>[x,z,-y]),f:mesh.f} : mesh, kind));
     if (m === 'std') cache[kind] = mesh;
     pass++;
   }

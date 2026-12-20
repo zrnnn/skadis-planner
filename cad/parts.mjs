@@ -151,15 +151,15 @@ function backplate({ W, H, span, anchor, kind }, g) {
     .lineTo([-a, 9])
     .lineTo([-a, 2])
     .close();
-  const outline = rr(W, H, 7)
+  const outline = rr(W, H, kind === 'drawer' ? 4 : 7)
     .translate(0, H / 2)
     .fuse(foot);
-  let plate = edge(outline.sketchOnPlane('XZ').extrude(base), 0.45, 'XZ');
+  let plate = kind === 'drawer' ? xz(W,H,3.2,base,0,0,H/2) : edge(outline.sketchOnPlane('XZ').extrude(base), 0.45, 'XZ');
   const z = H - anchor;
   for (const x of span ? [-span / 2, span / 2] : [0]) {
     const half = (g.slotW / 2 - 0.28) * Math.cos(Math.PI / 8);
     if (g.flat) {
-      const pocket = disk(x, -2, z, 10.65, 2).fuse(box(x - 10.65, -4, z, 21.3, 2, 16));
+      const pocket = kind === "drawer" ? disk(x,-2,z,10.65,2) : disk(x, -2, z, 10.65, 2).fuse(box(x - 10.65, -4, z, 21.3, 2, 16));
       plate = plate.cut(pocket).fuse(box(x + 5.6, -3, z - 10, 4.4, 1.2, 10 - half - 0.13));
     } else {
       // Open saddle with a sloping underside. No suspended ring or stop pins.
@@ -194,7 +194,7 @@ function backplate({ W, H, span, anchor, kind }, g) {
       .extrude(7);
     plate = plate.cut(roof);
   }
-  if (span >= 65 && H >= 36) {
+  if (kind !== 'drawer' && span >= 65 && H >= 36) {
     const relief = draw([1, 7])
       .lineTo([-0.85, 7])
       .lineTo([-0.85, H - 8])
@@ -470,12 +470,43 @@ function body({ W, H, D, kind, hooks }, p) {
   }
   throw Error('Unsupported holder');
 }
+// The housing prints back down. The removable bin prints on its own floor.
+// Both use the same local origin in XY, the bin rests on the 2 mm lower rail.
+function drawer({W,H}, {D,play,dividers}, insert, plate) {
+  const w = W-4-2*play, h = H-4-2*play, depth = D-10;
+  if (!insert) {
+    const outer = xz(W,H,3.2,D-3,0,-3,H/2);
+    // Continuous 1 mm internal bevel, with room behind the bin for both locks.
+    const cavity = box(-W/2+2,-D-3,2,W-4,D,H-4)
+      .chamfer(1, f=>f.inPlane('XZ',[0,-3,0]));
+    return plate.fuse(outer.cut(cavity));
+  }
+  const front = -D-0.8;
+  let bin = xy(w,depth+0.8,2, h,0,front+(depth+0.8)/2,0)
+    .cut(xy(w-3.2,depth-4,0.8,h,0,-D+2.4+(depth-4)/2,1.6));
+  // Open-top label recess leaves a 1.6 mm front wall.
+  const label = xz(w-12,h,1.4,2,0,front+1.6,h);
+  bin = bin.cut(label);
+  for(let n=1;n<=dividers;n++)
+    bin=bin.fuse(box((w-3.2)*(n/(dividers+1)-0.5)-0.8,-D+2,1,1.6,depth-3,h-3));
+  const grip=w*0.56;
+  const pull=draw([front+0.4,0]).lineTo([front-2,0]).lineTo([front-7.2,5.2])
+    .lineTo([front-7.2,9]).lineTo([front-5.8,10.4]).lineTo([front+0.4,10.4])
+    .close().sketchOnPlane('YZ',[-grip/2,0,0]).extrude(grip)
+    .chamfer(0.65,f=>f.parallelTo('YZ'));
+  return makerPlate(bin.fuse(pull).translateY(10)).translateY(-10);
+}
 export function generate({ i, g, d, mark }) {
+  if (i.kind === 'drawer') return drawer(d,i.p,i.insert,i.insert ? null : backplate({...d,kind:i.kind},g));
   if (i.kind === 'clip') return key(g, mark);
   const plate = backplate({ ...d, kind: i.kind }, g);
   if (['test', 'plate'].includes(i.kind)) return plate;
   const shell = body({ ...d, kind: i.kind }, i.p);
   return plate.fuse(brace(shell, d, i));
+}
+export function drawerMesh(spec) {
+  const bin = generate({...spec,i:{...spec.i,insert:true}});
+  try { return triangulate(bin); } finally { bin.delete(); }
 }
 export function triangulate(solid) {
   const { vertices, triangles } = solid.mesh({ tolerance: 0.035, angularTolerance: 0.18 });

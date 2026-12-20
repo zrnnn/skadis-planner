@@ -272,7 +272,7 @@ function installed(body, item, g, key = meshKey(newItem('clip'), g)) {
 }
 function mountAt(body, clip, item, g, angle) {
   const { H, span, anchor } = dims(item, g);
-  const model = { v: body.v.slice(), f: body.f.slice(), clipStart: body.v.length, clip };
+  const model = { v: body.v.slice(), f: body.f.slice(), clipStart: body.v.length, bin: body.bin, clip };
   const half = Math.max(...clip.v.map((p) => p[2])) / 2;
   for (const x of span ? [-span / 2, span / 2] : [0]) {
     const base = model.v.length,
@@ -426,7 +426,7 @@ function paint() {
       y - halfW - extra - r.h * zoom > H + 60
     )
       continue;
-    const model = installed(mesh, i, g, clipKey);
+    const model = drawerView(installed(mesh, i, g, clipKey), openBins.has(i.id));
     const size = Math.max(r.w, r.h, d.D) * zoom * ratio;
     const res = movingView
       ? Math.min(190, Math.max(76, Math.ceil(size)))

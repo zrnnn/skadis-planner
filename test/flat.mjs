@@ -1,8 +1,8 @@
-import { checkOverhang } from './overhang.mjs';
+import { checkOverhang, checkDrawer } from './overhang.mjs';
 import fs from 'node:fs';
 import init from 'replicad-opencascadejs';
 import { setOC, measureVolume } from 'replicad';
-import { generate, triangulate } from '../cad/parts.mjs';
+import { generate, triangulate, drawerMesh } from '../cad/parts.mjs';
 setOC(await init({ print() {} }));
 const { camFits, library, newItem, gridDefault, cadSpec, verifyMesh } = new Function(
   fs.readFileSync('src/model.js', 'utf8') +
@@ -24,7 +24,11 @@ for (const k of [...Object.keys(camFits), 'test', ...library]) {
   const spec = cadSpec(i, { ...gridDefault, flat: true, ...camFits[k] });
   const solid = generate(spec),
     mesh = triangulate(solid);
-  checkOverhang(mesh);
+  if (i.kind === 'drawer') {
+        mesh.bin = drawerMesh(spec);
+        verifyMesh(mesh.bin);
+        checkDrawer(mesh);
+      } else checkOverhang(mesh);
   if (camFits[k]) checkCam(mesh, k, gridDefault.boardT);
   if (Math.abs(verifyMesh(mesh) / measureVolume(solid) - 1) > 0.005) throw Error('Volume');
   console.log(k, mesh.v.length, solid.boundingBox.bounds);

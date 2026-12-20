@@ -38,9 +38,10 @@ let P,
 try {
   P = readProject(localStorage.getItem(cacheId));
 } catch {
-  P = example();
+  P = document.body.hasAttribute('data-drawer-demo') ? drawerWall() : example();
+  if (P.items[3]?.kind === 'drawer') openBins.add(P.items[3].id);
 }
-selected = P.items[0]?.id || P.boards[0].id;
+selected = (openBins.has(P.items[3]?.id) ? P.items[3] : P.items[0])?.id || P.boards[0].id;
 const current = () => P.items.find((i) => i.id === selected);
 const board = () => P.boards.find((b) => b.id === (current()?.b || selected)) || P.boards[0];
 function toast(s) {
@@ -206,7 +207,7 @@ let category = 'All';
 const sections = {
   All: library,
   Tools: ['drill', 'pliers', 'hammer', 'gauge', 'hook', 'rack', 'driver', 'bits', 'socket', 'allen'],
-  Storage: ['scoop', 'cordwrap', 'bin', 'tray', 'shelf', 'cup', 'cable', 'ties', 'tape'],
+  Storage: ['drawer', 'scoop', 'cordwrap', 'bin', 'tray', 'shelf', 'cup', 'cable', 'ties', 'tape'],
   Printing: ['plates', 'scraper', 'bottles', 'deburr'],
   Electronics: ['pcb', 'media', 'tweezer'],
   Hooks: ['peg', 'jhook', 'slope', 'twin'],
@@ -364,14 +365,14 @@ function updatePreview(i, fast = false) {
   const req = ++previewRequest,
     m = meshCache.get(meshKey(i, P.grid));
   $('#pending').textContent = '';
-  if (m) partView(cv, m, i, orbit, fast);
+  if (m) partView(cv, drawerView(m,openBins.has(i.id)), i, orbit, fast);
   else {
     $('#pending').textContent = 'Rendering…';
     getMesh(i, P.grid)
       .then((mesh) => {
         if (req === previewRequest && cv === $('#model')) {
           $('#pending').textContent = '';
-          partView(cv, mesh, i, orbit);
+          partView(cv, drawerView(mesh,openBins.has(i.id)), i, orbit);
           refresh();
         }
       })
@@ -423,7 +424,9 @@ function inspector() {
       machine(P).name +
       '. Reduce the size or change printer.</div>' +
       (d.hooks ? '<p class="hint" id="barInfo">' + barHint(d) + '</p>' : '') +
-      (i.kind === 'plates'
+      (i.kind === 'drawer'
+        ? '<button class="soft wide" id="pullDrawer">' + (openBins.has(i.id) ? 'Close drawer' : 'Open drawer') + '</button><p class="hint">Print case back down and bin upright. Lock the empty case first. The bin slides out fully. Test one pair before printing a stack.</p>'
+        : i.kind === 'plates'
         ? '<p class="hint">Prototype · Check sheet thickness and leave overhead clearance. Load capacity untested.</p>'
         : i.kind === 'pcb'
           ? '<p class="hint">Bare boards only. Allow clearance for components and connectors.</p>'
@@ -479,11 +482,18 @@ function inspector() {
         )
         .join('') +
       '</select></div></details>' +
-      btn('one', 'download', 'Save holder as 3MF', 'soft wide', '3MF · Single part') +
+      btn('one', 'download', 'Save holder as 3MF', 'soft wide', i.kind === 'drawer' ? '3MF · Case + bin' : '3MF · Single part') +
       '<div class="actions">' +
       btn('clone', 'copy', 'Duplicate holder', 'border', 'Duplicate') +
       btn('delete', 'trash-2', 'Delete holder', 'border danger square') +
       '</div></div>';
+    if (i.kind === 'drawer') $('#pullDrawer').onclick = e => {
+      if(openBins.has(i.id)) openBins.delete(i.id);
+      else openBins.add(i.id);
+      e.currentTarget.textContent = openBins.has(i.id) ? 'Close drawer' : 'Open drawer';
+      updatePreview(i);
+      refresh();
+    };
     $('.anchors').ontoggle = (e) => {
       if (e.target.isConnected) selectedAnchor = e.target.open;
     };

@@ -8,6 +8,11 @@ function faqContent() {
       '<a href="https://github.com/zrnnn/skadis-planner/raw/refs/heads/main/examples/STEP-V3.zip" target="_blank" rel="noopener">Download the V3 STEP files</a> for 30 holders, the test seat and six clips. For a full set, choose <b>Complete library</b> from the project menu and export a Bambu Studio project. Print a fit test first. Check each plate in your slicer.<br><br>Click the project name and choose a new wall or an example. Use <b>Dimensions</b> for gaps and wall screw centers. Use <b>+ Board</b> for IKEA sizes, a custom panel or a row of boards. In Front view, drag a holder onto a free slot.',
     ],
     [
+      'box',
+      'How do I build a drawer cabinet?',
+      'Choose <b>Drawer cabinet</b> in the project menu for a 2 × 3 example, or find <b>Mini drawer</b> in Storage. Set width, height, depth and dividers. Start with a 0.45 mm gap per side. Test one pair before printing more. Print the case on its back and the bin upright. Fit both T-clips inside the empty case, then slide in the bin. It pulls out fully. Open drawer only changes the preview.',
+    ],
+    [
       'move-3d',
       'How do I move or inspect a part?',
       'Drag in Front view. In 3D, drag to orbit, right-drag to pan and scroll to zoom. Hold <b>Ctrl</b> while dragging to reposition a holder. Double-click to inspect it. Press <b>F</b> to fit the wall.',

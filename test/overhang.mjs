@@ -1,3 +1,13 @@
+export function checkDrawer(mesh) {
+  checkOverhang(mesh.bin);
+  const v=mesh.v.map(([x,y,z])=>[x,z,-y]);
+  // The only short bridges permitted are the recessed initials on the build surface.
+  const f=mesh.f.filter(face=>!face.every(i=>{
+    const [x,y,z]=v[i];
+    return Math.abs(x)<14 && y<8 && z<=0.400001;
+  }));
+  checkOverhang({v,f});
+}
 // Exterior facets below 45° to the bed, excluding the build surface itself.
 export function checkOverhang({ v, f }) {
   let area = 0,

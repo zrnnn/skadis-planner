@@ -184,9 +184,10 @@ function plan(p) {
     '</h1><p>' +
     machineLabel(p) +
     ' · 0.4 mm nozzle · Holders 3 walls · Clips 4 walls, 30% gyroid</p>' +
+    (p.items.some(i=>i.kind==='drawer') ? '<p>Mini drawers · Print the case on its back and the bin upright. Mount the empty case with both clips before sliding in the bin. No end stop.</p>' : '') +
     bedWarnings(p) +
     '<div class="printBar"><strong id="doneCount"></strong><progress max="' +
-    Math.max(1, p.items.length + clipCount(p)) +
+    Math.max(1, p.items.reduce((n,i)=>n+jobKeys(p,i).length,0)) +
     '"></progress><a href="#jobs">Checklist ↓</a><button id="printNow">Print / PDF</button></div>Overall size ' +
     e.w +
     ' × ' +
@@ -265,6 +266,21 @@ async function exportFiles(mode) {
     modal.close();
     return;
   }
+  if (selectedItem?.kind === 'drawer' && ['step','one'].includes(mode)) {
+    modal.close();
+    const base=baseName(selectedItem,p.items.indexOf(selectedItem));
+    const files={'Licenses.txt':fflate.strToU8(NOTICES)};
+    if(mode === 'step') {
+      files[base+' - Case.step']=await getStep(selectedItem,p.grid);
+      files[base+' - Bin.step']=await getStep({...selectedItem,insert:true},p.grid);
+    } else {
+      for(const part of holderParts(await getMesh(selectedItem,p.grid),base))
+        files[part.name+'.3mf']=make3mf(part.mesh,part.name);
+    }
+    download(fflate.zipSync(files),name+'-'+base+'-'+mode+'.zip','application/zip');
+    toast('Case and bin ready.');
+    return;
+  }
   if (mode === 'step') {
     modal.close();
     toast('Creating STEP solid…');
@@ -295,7 +311,8 @@ async function exportFiles(mode) {
       const parts = sample ? await calibrationParts(p.grid) : [];
       if (!sample) {
         for (const [n, i] of p.items.entries())
-          parts.push({ name: baseName(i, n), mesh: await getMesh(i, p.grid), group: 'Holders' });
+          parts.push(...holderParts(await getMesh(i, p.grid),baseName(i,n)));
+        parts.sort((a,b) => holderGroups.indexOf(a.group) - holderGroups.indexOf(b.group));
         parts.push(...(await clipParts(p)));
       }
       download(
@@ -346,8 +363,10 @@ async function exportFiles(mode) {
             : i.kind === 'test'
               ? '00-Fit test'
               : baseName(i, n);
-      files['3MF/' + base + '.3mf'] = make3mf(mesh, partName(i));
-      files['STEP/' + base + '.step'] = await getStep(i, p.grid);
+      for (const [index,part] of holderParts(mesh,base).entries()) {
+        files['3MF/' + part.name + '.3mf'] = make3mf(part.mesh, mesh.bin ? part.name : partName(i));
+        files['STEP/' + part.name + '.step'] = await getStep(index ? {...i,insert:true} : i, p.grid);
+      }
       await new Promise((resolve) => setTimeout(resolve, 1));
     }
     if (!modal.open || !progress.isConnected) return;

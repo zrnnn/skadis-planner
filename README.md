@@ -4,7 +4,7 @@
 
 **[Open the planner](https://zrnnn.github.io/skadis-planner/)** · [Print guide (DE)](Anleitung.md) · [License](LICENSE) · [Credits](CREDITS.md)
 
-[Download the complete example for Bambu Studio](examples/Pegboard-Workshop-SKADIS-30.3mf) · 30 holders and 57 Cam V3 Mid clips on seven plates for X1 Carbon. Check the layer preview before printing. On my printer Mid fit well and Tight worked best. Test your own printer before printing the set. Print a fit test first using [Painted](examples/Painted-V3.3mf) or [Unpainted](examples/Unpainted-V3.3mf). Measure panel thickness and use the planner for custom sizes.
+[Download the 30-holder example for Bambu Studio](examples/Pegboard-Workshop-SKADIS-30.3mf) · 30 holders and 57 Cam V3 Mid clips on seven plates for X1 Carbon. Check the layer preview before printing. On my printer Mid fit well and Tight worked best. Test your own printer before printing the set. Print a fit test first using [Painted](examples/Painted-V3.3mf) or [Unpainted](examples/Unpainted-V3.3mf). Measure panel thickness and use the planner for custom sizes.
 
 [Download 37 editable STEP solids](examples/STEP-V3.zip) · [Print kit and editable planner project](examples/Print-Kit-V3.zip)
 
@@ -123,3 +123,11 @@ bash test/printer-slice.sh
 ```
 
 Die separate FreeCAD-Maßreferenz des gelieferten Fremdclips bleibt außerhalb des Repositorys und der Anwendung.
+
+### Mini drawer · Beta 14
+
+Choose **Project → Drawer cabinet** for six modules, or **Storage → Mini drawer** for one. The example uses 78 × 38 mm cases, 80 mm deep plus an 8 mm pull. Adjust width, height, depth, side clearance and up to four dividers. Opening a drawer only changes its preview.
+
+Print one pair first. The Bambu export separates cases (back down), bins (upright) and clips by plate. Fit both clips before inserting the removable bin. There is no travel stop. Selected 3MF and STEP downloads each contain two files in a ZIP. The 30-holder example and separate V3 archive predate this addition.
+
+Run `node test/drawer-fit.mjs` to check clearances and `node test/drawer.mjs` after building to exercise the browser exports.

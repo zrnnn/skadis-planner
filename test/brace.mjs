@@ -1,8 +1,8 @@
-import { checkOverhang } from './overhang.mjs';
+import { checkOverhang, checkDrawer } from './overhang.mjs';
 import fs from 'node:fs';
 import init from 'replicad-opencascadejs';
 import { setOC, measureVolume } from 'replicad';
-import { generate, triangulate } from '../cad/parts.mjs';
+import { generate, triangulate, drawerMesh } from '../cad/parts.mjs';
 setOC(await init({ print() {} }));
 const { newItem, gridDefault, cadSpec, verifyMesh, library, types } = new Function(
   fs.readFileSync('src/model.js', 'utf8') +
@@ -26,7 +26,11 @@ for (const kind of process.argv.length > 2 ? process.argv.slice(2) : library) {
     try {
       const solid = generate(cadSpec(i, g));
       const mesh = triangulate(solid);
-      checkOverhang(mesh);
+      if (i.kind === 'drawer') {
+        mesh.bin = drawerMesh(cadSpec(i, g));
+        verifyMesh(mesh.bin);
+        checkDrawer(mesh);
+      } else checkOverhang(mesh);
       // Confirm an actual 1 mm leg in the final tessellation of the union.
       const transverse = ['cup', 'peg', 'jhook', 'twin', 'slope', 'hook', 'hammer', 'gauge'].includes(
         kind,

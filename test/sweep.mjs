@@ -1,8 +1,8 @@
-import { checkOverhang } from './overhang.mjs';
+import { checkOverhang, checkDrawer } from './overhang.mjs';
 import fs from 'node:fs';
 import init from 'replicad-opencascadejs';
 import { setOC, measureVolume } from 'replicad';
-import { generate, triangulate } from '../cad/parts.mjs';
+import { generate, triangulate, drawerMesh } from '../cad/parts.mjs';
 setOC(await init({ print() {} }));
 const { cadSpec, newItem, types, gridDefault, verifyMesh, library } = new Function(
   fs.readFileSync('src/model.js', 'utf8') +
@@ -35,7 +35,11 @@ for (let kind of library.filter(
     try {
       const solid = generate(cadSpec(i, g)),
         mesh = triangulate(solid);
-      checkOverhang(mesh);
+      if (i.kind === 'drawer') {
+        mesh.bin = drawerMesh(cadSpec(i, g));
+        verifyMesh(mesh.bin);
+        checkDrawer(mesh);
+      } else checkOverhang(mesh);
       if (Math.abs(verifyMesh(mesh) / measureVolume(solid) - 1) > 0.005) throw Error('Volume mismatch');
       if (new Set(mesh.v.map((p) => p.join(','))).size !== mesh.v.length) throw Error('Geometrie');
     } catch (e) {

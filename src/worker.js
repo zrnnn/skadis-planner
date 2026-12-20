@@ -1,6 +1,6 @@
 import init from 'replicad-opencascadejs';
 import { setOC } from 'replicad';
-import { generate, triangulate } from '../cad/parts.mjs';
+import { generate, triangulate, drawerMesh } from '../cad/parts.mjs';
 let engine;
 self.onmessage = async ({ data: { id, spec, step } }) => {
   try {
@@ -27,6 +27,10 @@ self.onmessage = async ({ data: { id, spec, step } }) => {
     } else {
       const mesh = triangulate(solid);
       verifyMesh(mesh);
+      if (spec.i.kind === 'drawer' && !spec.i.insert) {
+        mesh.bin = drawerMesh(spec);
+        verifyMesh(mesh.bin);
+      }
       self.postMessage({ id, mesh });
     }
     solid.delete();
