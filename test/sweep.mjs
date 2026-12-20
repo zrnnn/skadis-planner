@@ -1,3 +1,4 @@
+import { checkOverhang } from './overhang.mjs';
 import fs from 'node:fs';
 import init from 'replicad-opencascadejs';
 import { setOC, measureVolume } from 'replicad';
@@ -32,6 +33,7 @@ for (let kind of library)
     try {
       const solid = generate(cadSpec(i, g)),
         mesh = triangulate(solid);
+      checkOverhang(mesh);
       if (Math.abs(verifyMesh(mesh) / measureVolume(solid) - 1) > 0.005) throw Error('Volume mismatch');
       if (new Set(mesh.v.map((p) => p.join(','))).size !== mesh.v.length) throw Error('Geometrie');
     } catch (e) {

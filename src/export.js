@@ -13,7 +13,7 @@ const filename = (s) => s.replace(/[^\p{L}\p{N}._-]+/gu, '-').slice(0, 65) || 'W
 const baseName = (i, n) => String(n + 1).padStart(2, '0') + '-' + types[i.kind].name;
 const projectJSON = (p) => JSON.stringify(p, null, 2);
 const notice =
-  'Print the fit test first. Check board thickness and rear clearance. Insert the grip vertically and turn clockwise to the stops (90°). No detent or tested load rating. Check your printer, supports and material before slicing.';
+  'Print the fit test first. Check board thickness and rear clearance. Insert the grip vertically and turn clockwise to the stop (90°). No detent or tested load rating. Print holders upright and clips flat as supplied, supports off. Use a brim for the upright test plate if needed.';
 const planText =
   'Coordinates are in mm from the top left, X right and Y down. Board positions use the project origin. Anchors are slot centers relative to each board. Allow space for tools and grips.';
 function plan(p) {

@@ -1,0 +1,13 @@
+clip 0.892 cm3
+test 3.191 cm3
+bin 119.703 cm3
+tray 104.158 cm3
+shelf 73.737 cm3
+cup 118.014 cm3
+rack 83.178 cm3
+driver 97.273 cm3
+hook 33.9 cm3
+plate 32.601 cm3
+Insertion, 0-90 degree sweep, stop and retention OK 0 19
+Insertion, 0-90 degree sweep, stop and retention OK -60 65
+Insertion, 0-90 degree sweep, stop and retention OK 60 65

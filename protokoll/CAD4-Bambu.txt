@@ -1,0 +1,12 @@
+output/playwright/Bambu.3mf 21 parts, 38334 triangles, plates [3, 3, 1, 14]
+work/cad4.3mf 21 parts, 38334 triangles, plates [3, 3, 1, 14]
+slice/Fit-test/plate_1.gcode supports off, no support paths, bridge sections 3
+slice/Bambu/plate_1.gcode supports off, no support paths, bridge sections 16
+slice/Bambu/plate_2.gcode supports off, no support paths, bridge sections 16
+slice/Bambu/plate_3.gcode supports off, no support paths, bridge sections 5
+slice/Bambu/plate_4.gcode supports off, no support paths, bridge sections 14
+ZFiller: encounter idx from clip: 31
+ZFiller: encounter idx from clip: 31
+ZFiller: encounter idx from clip: 50
+ZFiller: encounter idx from clip: 50
+ZFiller: encounter idx from clip: 68

@@ -23,7 +23,7 @@ function key(g) {
     .close()
     .sketchOnPlane('XZ', [0, neck + 0.55, t / 2])
     .extrude(neck + 1.1);
-  let tail = edge(xy(bar, 3, 0.8, t, 0, neck + 1.5, 0), 0.24, 'XY');
+  let tail = xy(bar, 3, 0.8, t, 0, neck + 1.5, 0).chamfer(0.24, (f) => f.inPlane('XY', t));
   let head = rr(17.4, 2.4, 0.75)
     .translate(0, -1.2)
     .fuse(rr(13.6, 10, 2).translate(0, -6.8));
@@ -32,27 +32,61 @@ function key(g) {
   return grip.fuse(stem).fuse(tail);
 }
 function backplate({ W, H, span, anchor, kind }, g) {
-  let plate = edge(xz(W, H, Math.min(7, W / 4), base, 0, 0, H / 2), 0.5, 'XZ');
+  // Flat foot with 45 degree ends. Keep the two upper corners round.
+  const a = W / 2;
+  const foot = draw([-a + 2, 0])
+    .lineTo([a - 2, 0])
+    .lineTo([a, 2])
+    .lineTo([a, 9])
+    .lineTo([-a, 9])
+    .lineTo([-a, 2])
+    .close();
+  const outline = rr(W, H, 7)
+    .translate(0, H / 2)
+    .fuse(foot);
+  let plate = edge(outline.sketchOnPlane('XZ').extrude(base), 0.45, 'XZ');
   const z = H - anchor;
   for (const x of span ? [-span / 2, span / 2] : [0]) {
-    // Build material only around the seat. Full 3 mm load path behind the key.
-    const lip = disk(x, -2.8, z, 11.65, 2.7)
-      .cut(disk(x, -2.6, z, 9.65, 3.2))
-      .chamfer(0.32, (f) => f.inPlane('XZ', [0, -5.5, 0]));
+    // Open saddle with a sloping underside. No suspended ring or stop pins.
+    const wedge = draw([-2.8, z - 14.7])
+      .lineTo([-5.5, z - 11.65])
+      .lineTo([-5.5, z + 4])
+      .lineTo([-2.8, z + 4])
+      .close()
+      .sketchOnPlane('YZ', [x - 11.65, 0, 0])
+      .extrude(23.3);
+    const opening = disk(x, -2.5, z, 9.65, 4).fuse(box(x - 9.65, -6, z, 19.3, 4, 12));
+    const lip = wedge.cut(opening).chamfer(0.28, (f) => f.inPlane('XZ', [0, -5.5, 0]));
     plate = plate.fuse(lip);
     const half = (g.slotW / 2 - g.sidePlay) * Math.cos(Math.PI / 8);
-    for (const s of [-1, 1]) {
-      const stop = disk(x + s * 7, -2.7, z - s * (half + 1.53), 1.4, 2.4).chamfer(0.24, (f) =>
-        f.inPlane('XZ', [0, -5.1, 0]),
-      );
-      plate = plate.fuse(stop);
-    }
-    const w = g.slotW + 0.5;
-    plate = plate.cut(xz(w, g.slotH + 0.5, w / 2 - 0.001, 6, x, 1, z));
+    const stop = box(x + 5.6, -5.1, z - 10, 4.4, 2.4, 10 - half - 0.13).chamfer(0.24, (f) =>
+      f.inPlane('XZ', [0, -5.1, 0]),
+    );
+    plate = plate.fuse(stop);
+    // Tangent 45 degree roof above the original insertion envelope.
+    const r = (g.slotW + 0.5) / 2,
+      top = z + (g.slotH - g.slotW) / 2;
+    const shoulder = top + r * (Math.SQRT2 - 1);
+    const low = 2 * z - top;
+    const roof = draw([-r, low])
+      .threePointsArcTo([r, low], [0, low - r])
+      .lineTo([r, shoulder])
+      .lineTo([0, shoulder + r])
+      .lineTo([-r, shoulder])
+      .close()
+      .sketchOnPlane('XZ', [x, 1, 0])
+      .extrude(7);
+    plate = plate.cut(roof);
   }
-  // Blind rear relief preserves a continuous perimeter and both anchor lands.
   if (span >= 65 && H >= 36) {
-    plate = plate.cut(xz(span - 34, H - 14, 6, 1.85, 0, 1, H / 2));
+    const relief = draw([1, 7])
+      .lineTo([-0.85, 7])
+      .lineTo([-0.85, H - 8])
+      .lineTo([1, H - 6])
+      .close()
+      .sketchOnPlane('YZ', [-(span - 34) / 2, 0, 0])
+      .extrude(span - 34);
+    plate = plate.cut(relief);
   }
   return plate;
 }
@@ -100,7 +134,7 @@ function body({ W, H, D, kind }, p) {
     return rail.chamfer(0.8, (f) => f.inPlane('XY', p.shelf));
   }
   if (kind === 'shelf') {
-    let ledge = edge(xy(W, d, 7, p.wall, 0, mid, 0), 0.4, 'XY');
+    let ledge = xy(W, d, 7, p.wall, 0, mid, 0).chamfer(0.4, (f) => f.inPlane('XY', p.wall));
     ledge = ledge.fuse(edge(xy(W - 15, 4, 1.8, 4.6, 0, -D + 3, p.wall - 0.6), 0.35, 'XY'));
     for (const x of [-W / 2 + 6, W / 2 - 9]) {
       const support = draw([-D + 10, p.wall - 0.6])
@@ -122,7 +156,7 @@ function body({ W, H, D, kind }, p) {
         .lineTo([-15, 8])
         .lineTo([-1, 20])
         .close()
-        .fillet(2.2)
+        .chamfer(1.5)
         .sketchOnPlane('YZ', [x, 0, 0])
         .extrude(p.arm);
     return arm(-p.gap / 2 - p.arm).fuse(arm(p.gap / 2));

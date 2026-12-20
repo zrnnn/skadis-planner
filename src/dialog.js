@@ -345,7 +345,7 @@ async function previewLock() {
     i = newItem('test');
   dialog(
     'Twist-Lock · V2',
-    '<p>Insert vertically, then turn clockwise until the grip meets the stops. The shoulder sits inside the rim.</p>' +
+    '<p>Insert vertically, then turn clockwise until the grip meets the stop. The shoulder sits inside the rim.</p>' +
       '<canvas id="keyView" width="800" height="470" aria-label="Mount and quarter-turn grip"></canvas>' +
       '<div class="row"><label for="keyAngle">Turn angle</label><strong id="degrees">90°</strong></div>' +
       '<input type="range" id="keyAngle" min="0" max="90" value="90" style="--pct:100%">' +

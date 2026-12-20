@@ -40,9 +40,9 @@ IKEA Deutschland nennt für die weißen Wandplatten folgende Außenmaße. Die le
 
 Die Ränder geben das Mindestmaß bis zur Lochmitte an. Bei 20 mm und dem voreingestellten Langloch bleiben rechnerisch mindestens 17,5 mm bis zur seitlichen Schlitzkante und 12,5 mm bis zur oberen oder unteren Rundung. Bei Sondergrößen enden Reihen am letzten zulässigen Rasterpunkt. Die Frontansicht stellt die Halter maßstäblich ohne seitlichen oder vertikalen Blickwinkel dar. Der Plan enthält die maßgebenden Koordinaten.
 
-## CAD Beta 3 · Twist-Lock V2
+## CAD Beta 4 · Twist-Lock V2
 
-Einen Halter anklicken und unter **Properties** auf **2 Twist-Locks ↗** klicken. Der Regler zeigt die Montagebewegung. Die Clipauflage sitzt 2,5 mm tief in einem lokal erhöhten Rand. Der Griff ragt 9,3 mm darüber hinaus. Die Rückwand hat R7-Ecken und 0,5 mm umlaufende Fasen. Eine 0,85 mm tiefe rückseitige Tasche zwischen ausreichend weit auseinanderliegenden Clipaufnahmen spart Material. Unter den Aufnahmen bleiben 3 mm stehen.
+Einen Halter anklicken und unter **Properties** auf **2 Twist-Locks ↗** klicken. Der Regler zeigt die Montagebewegung. Die Clipauflage sitzt 2,5 mm tief in einem lokal erhöhten Rand. Der Griff ragt 9,3 mm darüber hinaus. Die Rückwand hat oben R7-Ecken, unten 45°-Schrägen und an der Außenkante eine 0,45-mm-Fase. Eine 0,85 mm tiefe rückseitige Tasche zwischen ausreichend weit auseinanderliegenden Clipaufnahmen spart Material. Unter den Aufnahmen bleiben 3 mm stehen.
 
 **Export → STEP** speichert den gewählten Halter als Volumenkörper. Das ZIP enthält zusätzlich Clip und Passprobe. In Workshop.FCStd sind Referenzbox, Plattenausschnitt und beide Clips als einzelne Volumenkörper gespeichert. Die Maße änderst du im Planner über die Projektdatei. Beim Regal gilt für sehr kleine benutzerdefinierte Raster eine Mindesthöhe von 34 mm.
 
@@ -53,7 +53,7 @@ Einen Halter anklicken und unter **Properties** auf **2 Twist-Locks ↗** klicke
 - 1 × entspricht dem jeweiligen 40-mm-Teilraster. Von der gesamten Breite und Höhe gehen jeweils 2 mm als Abstand zum Nachbarteil ab. 10 × ergeben 398 mm und benötigen ein größeres Druckbett. Die Höhe schließt die Befestigungszone ein. Tiefen, Bohrungen und Wandstärken sind in mm einstellbar.
 - Die Wendefarben Dunkelblaugrau und Dunkelrot sind für die 36er und 76er Platte auswählbar. Alle Farben sind angenähert. Das Raster ist projektweit einheitlich.
 
-**Zuerst die Passprobe drucken.** Die Plattenstärke messen und im Rasterdialog eintragen. Im Slicer das tatsächliche Druckermodell, PLA oder PETG und die Stützen kontrollieren. Die kleine Rückenplatte bündig anlegen. Den Clip mit senkrechtem Griff durch beide Langlöcher stecken, dann von Hand im Uhrzeigersinn um 90° bis an die zwei Anschläge drehen. Bei Widerstand, Rissen oder zu viel Spiel abbrechen und die Passung korrigieren. Hinter der Lochplatte müssen bei Standardmaßen mindestens 3,4 mm frei sein.
+**Zuerst die Passprobe drucken.** Die Plattenstärke messen und im Rasterdialog eintragen. Im Slicer das tatsächliche Druckermodell und Material wählen. Halter und Passprobe aufrecht lassen, die Clips flach. Die Projekte sind für 0,4-mm-Düse, 0,2-mm-Schichten und ausgeschaltete Stützen ausgelegt. Bei Haftungsproblemen der schmalen Passprobe einen Außenrand (Brim) hinzufügen. Die kleine Rückenplatte bündig anlegen. Den Clip mit senkrechtem Griff durch beide Langlöcher stecken, dann von Hand im Uhrzeigersinn um 90° bis zum Anschlag drehen. Bei Widerstand, Rissen oder zu viel Spiel abbrechen und die Passung korrigieren. Hinter der Lochplatte müssen bei Standardmaßen mindestens 3,4 mm frei sein.
 
 **Prototyp ohne Rastung.** Weder Passung noch Traglast sind physisch geprüft. Der Clip kann sich zurückdrehen. Vor einem belasteten Einsatz sind eine Verdrehsicherung und mechanische Tests vorgesehen.
 
@@ -63,7 +63,7 @@ Einen Halter anklicken und unter **Properties** auf **2 Twist-Locks ↗** klicke
 
 [RedWizard · Various Bins](https://makerworld.com/en/models/721693) und die [TClip-Kollektion](https://makerworld.com/en/collections/2758771) zeigen das Prinzip einer gemeinsamen Befestigung für verschiedene Behälter. Der [indexierte Eintrag](https://3dgo.app/models/makerworld/721693) nennt BY-NC-SA. [Space Saving SKADIS Boxes](https://makerworld.com/en/models/814804) unterscheidet laut [Modellbeschreibung](https://3dsearch.net/model/space-saving-skadis-boxes-mw814804) zwischen Holz und beschichteten Platten. Die Originalseiten waren über die Websuche nicht direkt abrufbar. Die Lizenz des zweiten Sets ist nicht verifiziert. Es wurden keine fremden Modelle oder Dateien übernommen.
 
-Die Drehclips mit Griffmulden und zwei Anschlägen sind eine eigene Konstruktion. Keine garantierte Austauschbarkeit mit anderen T-Clips. Die Anschläge begrenzen die Drehung im Uhrzeigersinn, bieten aber keine Sicherung gegen Zurückdrehen. Bei der Passprobe die Supports insbesondere an den beiden kleinen Anschlägen und am oberen Schlitzbogen kontrollieren.
+Die Drehclips mit Griffmulden sind eine eigene Konstruktion. Keine garantierte Austauschbarkeit mit anderen T-Clips. Die oben offene Aufnahme hat rechts einen durchgehenden Anschlag. Schräge Unterseiten, die dachförmige Schlitzöffnung und eine Rampe in der rückseitigen Tasche vermeiden frei beginnende Schichten.
 
 ## Vergleich und technische Entscheidung
 
@@ -82,4 +82,4 @@ Die sieben Formen und ihre Befestigungsprofile wurden für SKÅDIS Planner eigen
 
 36 Modellvarianten und 196 Stichproben bestanden die Geometrieprüfung. FreeCAD hat die STEP-Körper der sieben Standardhalter sowie Clip, Teststück und Referenzrückenplatte eingelesen. Für die Standardbox und die Passprobe wurden Einführen, Drehen in 5°-Schritten, der Anschlag bei versuchtem Weiterdrehen und die Überdeckung hinter der Platte digital geprüft. Das ist keine Festigkeitsprüfung.
 
-Bambu Studio konnte die Passprobe und alle vier Platten der Beispielwand per Kommandozeile slicen. Beim Set traten interne ZFiller-Meldungen auf. Die gespeicherte Vergleichsdatei hatte dieselben 21 Teile, Platten und 70.038 Dreiecke. Es wurde kein Druck gestartet.
+Bambu Studio hat die Passprobe und alle vier Platten der Beispielwand ohne Stützbahnen geslicet. Der Slicer markiert einzelne Brückenbahnen und protokollierte zwei interne ZFiller-Meldungen bei der Passprobe sowie drei beim Set. Alle Platten meldeten Erfolg. Die gespeicherte Vergleichsdatei hatte dieselben 21 Teile, Platten und 38.334 Dreiecke. Es wurde kein Druck gestartet.

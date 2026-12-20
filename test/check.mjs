@@ -1,3 +1,4 @@
+import { checkOverhang } from './overhang.mjs';
 import init from 'replicad-opencascadejs';
 import { setOC, measureVolume } from 'replicad';
 import { generate, triangulate } from '../cad/parts.mjs';
@@ -77,6 +78,7 @@ for (let kind of [...library, 'test', 'clip']) {
     const key = kind + '-' + m;
     const solid = generate(cadSpec(i, gg));
     const mesh = triangulate(solid);
+    checkOverhang(mesh);
     assert(Math.abs(verifyMesh(mesh) / measureVolume(solid) - 1) < 0.005);
     if (m === 'std')
       fs.writeFileSync(out + '/' + key + '.step', new Uint8Array(await solid.blobSTEP().arrayBuffer()));

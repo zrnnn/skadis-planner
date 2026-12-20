@@ -230,6 +230,7 @@ function makeProject(parts) {
       printer_settings_id: 'Bambu Lab X1 Carbon 0.4 nozzle',
       print_settings_id: '0.20mm Standard @BBL X1C',
       layer_height: '0.2',
+      enable_support: '0',
       wall_loops: '3',
       print_sequence: 'by layer',
       printable_area: ['0x0', '256x0', '256x256', '0x256'],
