@@ -73,3 +73,9 @@ The project menu includes Tool collection with ten holders and 17 clips. The 3D 
 ## CAD Beta 6
 
 [Library, sources and validation notes](Bibliothek.md). Choose Browse for searchable previews or open Maker station / Complete library in the project menu. The latter creates three boards with one of each model. Run node test/check.mjs before building to update all 30 default meshes. Run node test/sweep.mjs to test all types or specify individual type names and set SAMPLES to choose a sample size.
+
+## CAD Beta 7
+
+The comparison plate contains one shared seat and three flat clips engraved L, M and T. Select the winning profile in Grid & fit. Manual offsets produce a C mark. See Anleitung.md for the nominal clearances and the Hook bars sample.
+
+Run `node test/fit.mjs`, then `python3 cad/check_fit.py work/fit7 --calibration` with FreeCAD on PYTHONPATH. Run `node test/controls7.mjs` for the fit selector, persistence, bar editing and exports. The standard test plate and hook bar samples were sliced without support paths. Bambu Studio reported 2 and 32 ZFiller messages respectively. The CLI round trip preserved all four comparison parts despite a window initialization warning. Physical grip comfort, fit, strength and resistance to unlocking remain untested.

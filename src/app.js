@@ -373,6 +373,16 @@ function updatePreview(i, fast = false) {
       });
   }
 }
+function barHint(d) {
+  return (
+    d.hooks.count +
+    ' hooks · ' +
+    (d.hooks.count > 1 ? fmt(d.hooks.spacing) + ' mm centers · ' : '') +
+    (d.W > 240
+      ? 'Over 240 mm. Use a larger bed or shorten the bar.'
+      : 'Spacing increases automatically for wide arms.')
+  );
+}
 function inspector() {
   const i = current(),
     b = board(),
@@ -395,8 +405,11 @@ function inspector() {
       '<div class="caption"><span id="size">' +
       [d.W, d.D, d.H].join(' × ') +
       ' mm</span><button class="lockLink" data-act="lockPreview" title="Inspect the quarter-turn mechanism">' +
-      (d.span ? '2 Twist-Locks' : '1 Twist-Lock') +
+      (d.span ? '2 locks' : '1 lock') +
+      ' · ' +
+      fitName(P.grid) +
       ' ↗</button></div>' +
+      (d.hooks ? '<p class="hint" id="barInfo">' + barHint(d) + '</p>' : '') +
       (i.kind === 'plates'
         ? '<p class="hint">Prototype · Check sheet thickness and leave overhead clearance. Load capacity untested.</p>'
         : i.kind === 'pcb'

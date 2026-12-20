@@ -12,8 +12,36 @@ function download(data, name, type = 'application/octet-stream') {
 const filename = (s) => s.replace(/[^\p{L}\p{N}._-]+/gu, '-').slice(0, 65) || 'Wall';
 const baseName = (i, n) => String(n + 1).padStart(2, '0') + '-' + types[i.kind].name;
 const projectJSON = (p) => JSON.stringify(p, null, 2);
+async function calibrationParts(g) {
+  const group = 'Fit test';
+  const parts = [
+    {
+      name: 'Shared seat · ' + fmt(g.boardT) + ' mm board',
+      mesh: await getMesh(newItem('test'), g),
+      group,
+    },
+  ];
+  for (const [name, fit] of Object.entries(fitProfiles)) {
+    const mesh = await getMesh(newItem('clip'), { ...g, ...fit });
+    parts.push({
+      name:
+        'Twist-Lock ' +
+        name +
+        ' (' +
+        name[0] +
+        ') · ' +
+        fit.sidePlay.toFixed(2) +
+        ' / ' +
+        fit.backPlay.toFixed(2) +
+        ' mm',
+      mesh,
+      group,
+    });
+  }
+  return parts;
+}
 const notice =
-  'Print the fit test first. Check board thickness and rear clearance. Insert the grip vertically and turn clockwise to the stop (90°). No detent or tested load rating. Print holders upright and clips flat as supplied, supports off. Use a brim for the upright test plate if needed.';
+  'Print the fit test first. L = Loose, M = Mid, T = Tight. Use the same seat for each. Choose your fit in Grid & fit. C = Custom. Check board thickness and rear clearance. Insert the grip vertically and turn clockwise to the stop (90°). No detent or tested load rating. Print holders upright and clips flat as supplied, supports off. Use a brim for the upright test plate if needed.';
 const planText =
   'Coordinates are in mm from the top left, X right and Y down. Board positions use the project origin. Anchors are slot centers relative to each board. Allow space for tools and grips.';
 function plan(p) {
@@ -160,7 +188,9 @@ function plan(p) {
     '</table>' +
     '<p><b>' +
     clipCount(p) +
-    ' × Twist-Lock</b> additional pieces.</p><p>¹ Width × Depth × Height excluding clips. Twist locks extend ' +
+    ' × Twist-Lock · ' +
+    fitName(g) +
+    '</b> additional pieces.</p><p>¹ Width × Depth × Height excluding clips. Twist locks extend ' +
     fmt(g.boardT + g.backPlay + 3) +
     ' mm behind the front face. Colors are for planning only. File numbers match holder IDs.</p>' +
     '<h2>Grid and fit · estimates only</h2>' +
@@ -212,15 +242,14 @@ async function exportFiles(mode) {
         );
         return;
       }
-      const parts = [],
-        group = sample ? 'Fit test' : 'Holders';
-      for (const [n, i] of (sample ? [newItem('test')] : p.items).entries()) {
-        parts.push({ name: baseName(i, n), mesh: await getMesh(i, p.grid), group });
+      const parts = sample ? await calibrationParts(p.grid) : [];
+      if (!sample) {
+        for (const [n, i] of p.items.entries())
+          parts.push({ name: baseName(i, n), mesh: await getMesh(i, p.grid), group: 'Holders' });
+        const mesh = await getMesh(newItem('clip'), p.grid);
+        for (let n = 1; n <= clipCount(p); n++)
+          parts.push({ name: 'Twist-Lock ' + fitName(p.grid) + ' ' + n, mesh, group: 'Clips' });
       }
-      const mesh = await getMesh(newItem('clip'), p.grid);
-      const total = sample ? 1 : clipCount(p);
-      for (let n = 1; n <= total; n++)
-        parts.push({ name: 'Twist-Lock ' + n, mesh, group: sample ? group : 'Clips' });
       download(makeProject(parts), name + (sample ? '-Fit test' : '-Bambu') + '.3mf', 'model/3mf');
       toast('3MF ready. Select your printer in Bambu Studio.');
     } catch (e) {
@@ -237,7 +266,9 @@ async function exportFiles(mode) {
         planText +
         '\n\nTwist-Lock ' +
         clipCount(p) +
-        ' copies plus one extra for the fit test. Individual meshes are in mm. STEP files are solids in mm. Keep Project.json to edit the parameters.',
+        ' copies · ' +
+        fitName(p.grid) +
+        '. Calibration.3mf contains the shared seat and all three comparison clips. Individual meshes are in mm. STEP files are solids in mm. Keep Project.json to edit the parameters.',
     ),
   };
   const all = [...p.items, newItem('test'), newItem('clip')];
@@ -260,6 +291,7 @@ async function exportFiles(mode) {
       await new Promise((resolve) => setTimeout(resolve, 1));
     }
     if (!modal.open || !progress.isConnected) return;
+    files['Calibration.3mf'] = makeProject(await calibrationParts(p.grid));
     download(fflate.zipSync(files), name + '-Print kit.zip', 'application/zip');
     modal.close();
     toast('Print kit ready.');

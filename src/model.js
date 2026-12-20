@@ -46,7 +46,7 @@ const types = {
     name: 'Tool rail',
     color: 3,
     params: {
-      count: ['Holes', 2, 8, 5, 1, ''],
+      count: ['Holes', 1, 8, 5, 1, ''],
       hole: ['Hole Ø', 6, 22, 18],
       bridge: ['Web width', 5, 12, 10],
       height: ['Total height', 2, 4, 2, 1, '×'],
@@ -85,8 +85,15 @@ types.driver = {
 types.cup.params.height[3] = 3;
 const reach = ['Reach', 32, 90, 50];
 const toolHeight = ['Height', 2, 4, 2, 1, '×'];
-const slots = ['Positions', 2, 6, 4, 1, ''];
-const hookParams = { D: reach, arm: ['Arm width', 8, 20, 12], height: toolHeight };
+const slots = ['Positions', 1, 8, 4, 1, ''];
+const hookKinds = ['peg', 'jhook', 'slope', 'twin'];
+const hookParams = {
+  count: ['Hooks', 1, 8, 1, 1, ''],
+  spacing: ['Hook spacing', 0.5, 2, 0.5, 0.5, '×'],
+  D: reach,
+  arm: ['Arm width', 8, 20, 12],
+  height: toolHeight,
+};
 Object.assign(types, {
   drill: {
     name: 'Drill bit index',
@@ -144,7 +151,16 @@ Object.assign(types, {
   peg: { name: 'Straight hook', color: 3, params: hookParams },
   jhook: { name: 'J hook', color: 1, params: { ...hookParams, rise: ['Lip height', 14, 38, 24] } },
   slope: { name: 'Angled hook', color: 4, params: { ...hookParams, rise: ['Lift', 5, 22, 12] } },
-  twin: { name: 'Double hook', color: 2, params: { ...hookParams, rise: ['Lip height', 14, 32, 18] } },
+  twin: {
+    name: 'Double hook',
+    color: 2,
+    params: {
+      ...hookParams,
+      count: ['Pairs', 1, 8, 1, 1, ''],
+      spacing: ['Hook spacing', 0.5, 2, 1, 0.5, '×'],
+      rise: ['Lip height', 14, 32, 18],
+    },
+  },
 });
 const tall = ['Height', 3, 5, 3, 1, '×'],
   clearance = ['Extra width', 0.2, 1, 0.6, 0.1];
@@ -236,7 +252,7 @@ const makerTypes = {
     color: 0,
     tags: 'glue stick paint dropper bottles adhesive',
     params: {
-      count: ['Bottles', 1, 5, 3, 1, ''],
+      count: ['Bottles', 1, 8, 3, 1, ''],
       hole: ['Pocket Ø', 16, 52, 30],
       rise: ['Pocket depth', 10, 30, 18],
       height: tall,
@@ -247,7 +263,7 @@ const makerTypes = {
     color: 1,
     tags: 'precision forceps electronics solder tools',
     params: {
-      count: ['Pairs', 2, 8, 5, 1, ''],
+      count: ['Pairs', 1, 8, 5, 1, ''],
       gap: ['Slot width', 5, 18, 10],
       slot: ['Slot depth', 3, 12, 6],
       height: toolHeight,
@@ -258,7 +274,7 @@ const makerTypes = {
     color: 3,
     tags: 'ratchet wrench square drive',
     params: {
-      count: ['Sockets', 2, 9, 5, 1, ''],
+      count: ['Sockets', 1, 9, 5, 1, ''],
       gap: ['Square post', 5, 13, 6, 0.1],
       spacing: ['Spacing', 20, 38, 25],
       rise: ['Post height', 6, 19, 11],
@@ -292,6 +308,15 @@ const makerTypes = {
 };
 Object.assign(types, makerTypes);
 const library = Object.keys(types).filter((k) => !['test', 'clip'].includes(k));
+const fitProfiles = {
+  Loose: { sidePlay: 0.4, backPlay: 0.6 },
+  Mid: { sidePlay: 0.3, backPlay: 0.4 },
+  Tight: { sidePlay: 0.2, backPlay: 0.2 },
+};
+const fitName = (g) =>
+  Object.keys(fitProfiles).find(
+    (k) => fitProfiles[k].sidePlay === g.sidePlay && fitProfiles[k].backPlay === g.backPlay,
+  ) || 'Custom';
 const settings = {
   pitch: ['Pitch X', 30, 50, 40],
   pitchY: ['Pitch Y', 30, 50, 40],
@@ -386,13 +411,21 @@ function dims(item, g) {
     W = round(2 * g.pitch - 2);
     D = p.D + 6;
   }
-  if (['peg', 'jhook', 'slope', 'twin'].includes(k)) W = round((k === 'twin' ? 2 : 1) * g.pitch - 2);
+  let hooks;
+  if (hookKinds.includes(k)) {
+    const count = p.count * (k === 'twin' ? 2 : 1);
+    // Keep at least 4 mm between arms, round up to a half-grid step.
+    const spacing = round(g.pitch * Math.max(p.spacing, Math.ceil((2 * (p.arm + 4)) / g.pitch) / 2));
+    const length = (count - 1) * spacing;
+    W = round(g.pitch * Math.ceil((length + p.arm + 8) / g.pitch - 1e-8) - 2);
+    hooks = { count, spacing };
+  }
   if (k === 'cup') D = W + 4.5;
   if (k === 'hook') W = 2 * g.pitch - 2;
   if (k === 'clip')
     return {
       W: 17.4,
-      D: 17.8 + g.boardT + g.backPlay,
+      D: 13.5 + g.boardT + g.backPlay,
       H: (g.slotW - 2 * g.sidePlay) * Math.cos(Math.PI / 8),
       span: 0,
       anchor: 0,
@@ -404,12 +437,17 @@ function dims(item, g) {
   }
   const maxWidth = k === 'cup' ? W - 22 : W - 21;
   const span = ['test'].includes(k) ? 0 : round(g.pitch * Math.floor(maxWidth / g.pitch + 1e-8));
-  return { W, D, H, span, anchor: 13 };
+  return { W, D, H, span, anchor: 13, ...(hooks ? { hooks } : {}) };
 }
 function cadSpec(i, g) {
   const { kind, p } = i;
   const { slotW, slotH, boardT, sidePlay, backPlay } = g;
-  return { i: { kind, p }, g: { slotW, slotH, boardT, sidePlay, backPlay }, d: dims(i, g) };
+  return {
+    i: { kind, p },
+    g: { slotW, slotH, boardT, sidePlay, backPlay },
+    d: dims(i, g),
+    ...(kind === 'clip' ? { mark: fitName(g)[0] } : {}),
+  };
 }
 function holes(b, g) {
   const rows = [],
@@ -508,6 +546,18 @@ function completeSet() {
       }
   }
   return result;
+}
+function hookWall() {
+  const p = empty(),
+    b = p.boards[0];
+  p.title = 'Hook bars';
+  for (const [index, k] of hookKinds.entries()) {
+    const i = newItem(k);
+    i.p.count = k === 'twin' ? 4 : 8;
+    i.p.spacing = 0.5;
+    p.items.push(nearest(i, b, 230 + (index % 2) * 300, 155 + Math.floor(index / 2) * 230, p));
+  }
+  return p;
 }
 function makerWall() {
   const p = empty(),
@@ -637,6 +687,9 @@ function validate(P) {
         Number.isFinite(i.y),
     );
     const spec = types[i.kind].params;
+    // Beta 6 saved single hooks and fixed pairs without bar parameters.
+    if (hookKinds.includes(i.kind) && !Object.hasOwn(i.p, 'count') && !Object.hasOwn(i.p, 'spacing'))
+      i.p = { count: 1, spacing: spec.spacing[3], ...i.p };
     check(Object.keys(i.p).every((k) => Object.hasOwn(spec, k)));
     for (const [k, [n, m, M, , step = 1]] of Object.entries(spec))
       check(

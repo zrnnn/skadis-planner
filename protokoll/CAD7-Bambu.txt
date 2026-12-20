@@ -1,0 +1,9 @@
+output/beta7/Fit-LMT.3mf 4 parts, 5080 triangles, plates [4]
+work/fit7-roundtrip.3mf 4 parts, 5080 triangles, plates [4]
+output/beta7/Bars.3mf 12 parts, 18192 triangles, plates [4, 8]
+output/beta7/Bars-tight.3mf 12 parts, 18064 triangles, plates [4, 8]
+slice/Fit-LMT/plate_1.gcode supports off, no support paths, bridge sections 6
+slice/Bars/plate_1.gcode supports off, no support paths, bridge sections 182
+slice/Bars/plate_2.gcode supports off, no support paths, bridge sections 8
+slice/Fit-LMT/slice.log:2
+slice/Bars/slice.log:32

@@ -8,7 +8,7 @@ def load(name):
     assert s.isValid() and len(s.Solids)==1,(name,s.isValid(),len(s.Solids))
     print(name,round(s.Volume/1000,3),'cm3')
     return s
-models={k:load(k) for k in ['clip','test','bin','tray','shelf','cup','rack','driver','hook','plate']}
+models={} if '--calibration' in sys.argv else {k:load(k) for k in ['clip','test','bin','tray','shelf','cup','rack','driver','hook','plate']}
 # Reference board, default settings. Standard box uses two slots at X = ±60 mm.
 axis=V(0,1,0)
 def board(width,height,xs,zc):
@@ -34,6 +34,18 @@ def check(body,stock,x,z):
     assert mounted(x,z,96).common(body).Volume>.001
     assert mounted(x,z,90,-1).common(stock).Volume>.001
     print('Insertion, 0-90 degree sweep, stop and retention OK',x,z)
+if '--calibration' in sys.argv:
+    seat=load('test')
+    fixture=board(48,42,[0],19)
+    for name in ['Loose','Mid','Tight']:
+        models['clip']=load(name)
+        check(seat,fixture,0,19)
+    models['clip']=load('Mid')
+    for kind in ['peg','jhook','slope','twin']:
+        body=load(kind)
+        panel=board(180,90,[-60,60],65)
+        for x in [-60,60]:check(body,panel,x,65)
+    sys.exit(0)
 for kind in ['bits','allen','media','ties','tape','scraper','plates','bottles','tweezer','socket','deburr','pcb','drill','cable','pliers','hammer','gauge','peg','jhook','slope','twin']:
     body=load(kind)
     width=body.BoundBox.XLength

@@ -7,7 +7,7 @@ const xz = (w, h, r, t, x, y, z) => rr(w, h, r).sketchOnPlane('XZ', [x, y, z]).e
 const box = (x, y, z, w, d, h) => makeBox([x, y, z], [x + w, y + d, z + h]);
 const edge = (body, r, plane) => body.chamfer(r, (f) => f.parallelTo(plane));
 const base = 3;
-function key(g) {
+function key(g, mark) {
   const r = g.slotW / 2 - g.sidePlay,
     t = 2 * r * Math.cos(Math.PI / 8);
   const neck = g.boardT + base + g.backPlay,
@@ -26,9 +26,63 @@ function key(g) {
   let tail = xy(bar, 3, 0.8, t, 0, neck + 1.5, 0).chamfer(0.24, (f) => f.inPlane('XY', t));
   let head = rr(17.4, 2.4, 0.75)
     .translate(0, -1.2)
-    .fuse(rr(13.6, 10, 2).translate(0, -6.8));
-  for (const x of [-7, 7]) head = head.cut(rr(2.6, 4.6, 1.25).translate(x, -6.8));
+    .fuse(rr(13.6, 5.7, 1.3).translate(0, -4.65));
+  for (const x of [-7, 7]) head = head.cut(rr(2.6, 3.2, 1.2).translate(x, -4.85));
   let grip = head.sketchOnPlane('XY').extrude(t);
+  // A recessed letter on the upward print face stays readable off the plate.
+  const paths = {
+    L: [
+      [-1.6, 1.9],
+      [-0.65, 1.9],
+      [-0.65, -1],
+      [1.6, -1],
+      [1.6, -1.9],
+      [-1.6, -1.9],
+    ],
+    M: [
+      [-2, -1.9],
+      [-2, 1.9],
+      [-1.1, 1.9],
+      [0, 0.3],
+      [1.1, 1.9],
+      [2, 1.9],
+      [2, -1.9],
+      [1.1, -1.9],
+      [1.1, 0.35],
+      [0, -1.2],
+      [-1.1, 0.35],
+      [-1.1, -1.9],
+    ],
+    T: [
+      [-1.9, 1.9],
+      [1.9, 1.9],
+      [1.9, 1],
+      [0.48, 1],
+      [0.48, -1.9],
+      [-0.48, -1.9],
+      [-0.48, 1],
+      [-1.9, 1],
+    ],
+    C: [
+      [-1.6, -1.9],
+      [-1.6, 1.9],
+      [1.6, 1.9],
+      [1.6, 1],
+      [-0.65, 1],
+      [-0.65, -1],
+      [1.6, -1],
+      [1.6, -1.9],
+    ],
+  };
+  const [first, ...rest] = paths[mark] || paths.C;
+  const letter = draw(first);
+  for (const pt of rest) letter.lineTo(pt);
+  grip = grip.cut(
+    letter
+      .close()
+      .sketchOnPlane('XY', [0, -4.85, t - 0.5])
+      .extrude(1),
+  );
   return grip.fuse(stem).fuse(tail);
 }
 function backplate({ W, H, span, anchor, kind }, g) {
@@ -58,7 +112,8 @@ function backplate({ W, H, span, anchor, kind }, g) {
     const opening = disk(x, -2.5, z, 9.65, 4).fuse(box(x - 9.65, -6, z, 19.3, 4, 12));
     const lip = wedge.cut(opening).chamfer(0.28, (f) => f.inPlane('XZ', [0, -5.5, 0]));
     plate = plate.fuse(lip);
-    const half = (g.slotW / 2 - g.sidePlay) * Math.cos(Math.PI / 8);
+    // The same physical seat accepts all three spindle sizes.
+    const half = (g.slotW / 2 - 0.28) * Math.cos(Math.PI / 8);
     const stop = box(x + 5.6, -5.1, z - 10, 4.4, 2.4, 10 - half - 0.13).chamfer(0.24, (f) =>
       f.inPlane('XZ', [0, -5.1, 0]),
     );
@@ -90,7 +145,7 @@ function backplate({ W, H, span, anchor, kind }, g) {
   }
   return plate;
 }
-function body({ W, H, D, kind }, p) {
+function body({ W, H, D, kind, hooks }, p) {
   const h = H - 28,
     d = D - 1.6,
     mid = -D + d / 2;
@@ -306,8 +361,15 @@ function body({ W, H, D, kind }, p) {
         .clone()
         .sketchOnPlane('YZ', [x - p.arm / 2, 0, 0])
         .extrude(p.arm);
-    const offset = heavy ? (p.gap + p.arm) / 2 : kind === 'twin' ? W / 4 : 0;
-    return offset ? arm(-offset).fuse(arm(offset)) : arm(0);
+    if (heavy) {
+      const offset = (p.gap + p.arm) / 2;
+      return arm(-offset).fuse(arm(offset));
+    }
+    let bar;
+    row(hooks.count, hooks.spacing, (x) => {
+      bar = bar ? bar.fuse(arm(x)) : arm(x);
+    });
+    return bar;
   }
   if (kind === 'hook') {
     const arm = (x) =>
@@ -326,8 +388,8 @@ function body({ W, H, D, kind }, p) {
   }
   throw Error('Unsupported holder');
 }
-export function generate({ i, g, d }) {
-  if (i.kind === 'clip') return key(g);
+export function generate({ i, g, d, mark }) {
+  if (i.kind === 'clip') return key(g, mark);
   const plate = backplate({ ...d, kind: i.kind }, g);
   if (['test', 'plate'].includes(i.kind)) return plate;
   return plate.fuse(body({ ...d, kind: i.kind }, i.p));

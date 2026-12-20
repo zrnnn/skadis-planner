@@ -30,6 +30,26 @@ function gridDialog(g) {
   dialog(
     'Grid &amp; fit',
     '<p>Applies to all boards. Standard sizes come from IKEA. Slot and clip dimensions are <b>estimates</b>. Measure before printing.</p>' +
+      '<div class="fitBox"><h3>Twist-Lock fit <span id="fitLabel"></span></h3><div class="fitChoice">' +
+      Object.entries(fitProfiles)
+        .map(
+          ([name, v]) =>
+            '<button type="button" data-fit="' +
+            name +
+            '"><b>' +
+            name[0] +
+            ' · ' +
+            name +
+            '</b><small>' +
+            v.sidePlay.toFixed(2) +
+            ' / ' +
+            v.backPlay.toFixed(2) +
+            ' mm</small></button>',
+        )
+        .join('') +
+      '</div><p>Per side / behind board. Start with Mid. Select the fit that turns by hand without wobbling.</p><div class="dual">' +
+      fields.slice(-2).join('') +
+      '</div></div>' +
       '<h3>Spacing and offset</h3><div class="dual">' +
       fields.slice(0, 4).join('') +
       '</div>' +
@@ -43,12 +63,25 @@ function gridDialog(g) {
       (g.blocked ? 'checked' : '') +
       '>Reserve four outer slots for mounting</label>' +
       '<h3>Slots and mounting</h3><div class="dual">' +
-      fields.slice(8).join('') +
+      fields.slice(8, -2).join('') +
       '</div>' +
       '<p>Slot radius is half its width. The clip shaft allows clearance on both sides. Holders keep their slot where possible.</p>' +
       footer('setGrid', 'Apply', btn('defaultGrid', null, 'Defaults', 'border', 'Defaults')),
     true,
   );
+  const showFit = () => {
+    const active = fitName({ sidePlay: val('sidePlay'), backPlay: val('backPlay') });
+    $('#fitLabel').textContent = active;
+    for (const b of $$('[data-fit]')) b.setAttribute('aria-pressed', String(b.dataset.fit === active));
+  };
+  for (const b of $$('[data-fit]'))
+    b.onclick = () => {
+      for (const [key, value] of Object.entries(fitProfiles[b.dataset.fit]))
+        $('#modal #n-' + key).value = value;
+      showFit();
+    };
+  for (const key of ['sidePlay', 'backPlay']) $('#modal #n-' + key).oninput = showFit;
+  showFit();
 }
 const val = (k) => $('#modal #n-' + k).valueAsNumber;
 function setGrid() {
@@ -115,6 +148,7 @@ function action(a) {
             'Maker station',
             '12 holders for printing, electronics and tools',
           ) +
+          option('hookWall', 'layout-grid', 'Hook bars', 'Four 8-hook bars · 20 mm centers') +
           option('example', 'layout-template', 'Open sample wall') +
           option(
             'workshop',
@@ -133,6 +167,7 @@ function action(a) {
       else fail(Error('Enter a project name.'));
       break;
     case 'new':
+    case 'hookWall':
     case 'completeSet':
     case 'makerWall':
     case 'workshop':
@@ -140,13 +175,15 @@ function action(a) {
       const p =
         a === 'new'
           ? empty()
-          : a === 'completeSet'
-            ? completeSet()
-            : a === 'makerWall'
-              ? makerWall()
-              : a === 'workshop'
-                ? workshop()
-                : example();
+          : a === 'hookWall'
+            ? hookWall()
+            : a === 'completeSet'
+              ? completeSet()
+              : a === 'makerWall'
+                ? makerWall()
+                : a === 'workshop'
+                  ? workshop()
+                  : example();
       cam.three = false;
       cam.hand = false;
       commit(p, p.items[0]?.id || p.boards[0].id, true);
@@ -172,6 +209,8 @@ function action(a) {
               P.items.length +
                 ' holders and ' +
                 clipCount(P) +
+                ' ' +
+                fitName(P.grid) +
                 ' clips · X1 Carbon 256 mm · select your printer in Studio',
             )
           : '') +
@@ -192,7 +231,12 @@ function action(a) {
                 'Editable solid for FreeCAD and other CAD tools',
               )
             : '') +
-          option('sample', 'ruler', 'Fit test · 3MF', 'One mounting plate and one quarter-turn clip') +
+          option(
+            'sample',
+            'ruler',
+            'Fit test · 3MF',
+            'One shared seat + 3 engraved clips · Loose, Mid, Tight',
+          ) +
           option(
             'plan',
             'clipboard-list',
@@ -394,15 +438,16 @@ async function previewLock() {
   const g = P.grid,
     i = newItem('test');
   dialog(
-    'Twist-Lock · V2',
+    'Compact Twist-Lock · ' + fitName(g),
     '<p>Insert vertically, then turn clockwise until the grip meets the stop. The shoulder sits inside the rim.</p>' +
       '<canvas id="keyView" width="800" height="470" aria-label="Mount and quarter-turn grip"></canvas>' +
       '<div class="row"><label for="keyAngle">Turn angle</label><strong id="degrees">90°</strong></div>' +
       '<input type="range" id="keyAngle" min="0" max="90" value="90" style="--pct:100%">' +
       '<div class="row"><span>Insert</span><span>Locked</span></div>' +
-      '<p>3 mm seat · 2.5 mm recess · 9.3 mm exposed grip. Prototype without a detent. Check the fit before use.</p>' +
+      '<p>3 mm seat · 2.5 mm recess · 5 mm exposed grip. Prototype without a detent. Check the fit before use.</p>' +
       '<div class="error"></div>' +
-      btn('sample', 'download', 'Download fit test', 'primary wide', 'Fit test · 3MF'),
+      btn('settings', 'settings-2', 'Change fit', 'wide', 'Change fit · ' + fitName(g)) +
+      btn('sample', 'download', 'Download fit test', 'primary wide', 'Fit test · L / M / T · 3MF'),
   );
   const cv = $('#keyView'),
     slider = $('#keyAngle'),

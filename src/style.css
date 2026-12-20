@@ -1277,3 +1277,41 @@ dialog.catalog[open] {
 .catalog .catalogSearch {
   position: static;
 }
+.fitBox {
+  padding: 14px;
+  background: var(--wash);
+  border-radius: 14px;
+  margin: 12px 0;
+}
+.fitBox h3 {
+  margin: 0 0 12px;
+}
+#fitLabel {
+  float: right;
+  color: #874832;
+  font-size: 12px;
+}
+.fitChoice {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.fitChoice button {
+  display: grid;
+  gap: 4px;
+  padding: 10px 4px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.fitChoice button[aria-pressed='true'] {
+  color: #76371e;
+  background: #fae3d6;
+  border-color: #ad6143;
+}
+.fitChoice small {
+  font-size: 11px;
+}
+.fitBox p {
+  font-size: 12px;
+}

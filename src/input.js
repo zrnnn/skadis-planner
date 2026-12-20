@@ -175,6 +175,7 @@ $('#right').addEventListener('input', (e) => {
   el.style.setProperty('--pct', ((v - el.min) / (el.max - el.min)) * 100 + '%');
   let j = paramValue(i, k, v),
     { W, D, H } = dims(j, P.grid);
+  if ($('#barInfo')) $('#barInfo').textContent = barHint(dims(j, P.grid));
   $('#size').textContent = [W, D, H].join(' × ') + ' mm';
   clearTimeout(sliding);
   sliding = setTimeout(() => {

@@ -150,7 +150,7 @@ try {
   assert.deepEqual(JSON.parse(strFromU8(data['Project.json'])), s);
   assert(strFromU8(data['STEP/01-Box.step']).startsWith('ISO-10303-21'));
   for (let [k, d] of Object.entries(data))
-    if (k.endsWith('.3mf')) await fs.writeFile(dir + 'parts/' + k.slice(4), d);
+    if (k.startsWith('3MF/') && k.endsWith('.3mf')) await fs.writeFile(dir + 'parts/' + k.slice(4), d);
   console.log('Drag-and-drop, rejection, undo, layouts, save/load, custom grid and packed parts passed');
   await button('undo');
   await button('export');
@@ -166,10 +166,10 @@ try {
   await save('sample', 'Fit-test.3mf');
   await button('export');
   let test = unzipSync(await save('bundle', 'Beispiel.zip'));
-  assert.equal(Object.keys(test).length, 21);
+  assert.equal(Object.keys(test).length, 22);
   await fs.mkdir(dir + 'original', { recursive: true });
   for (const [k, d] of Object.entries(test))
-    if (k.endsWith('.3mf')) await fs.writeFile(dir + 'original/' + k.slice(4), d);
+    if (k.startsWith('3MF/') && k.endsWith('.3mf')) await fs.writeFile(dir + 'original/' + k.slice(4), d);
   await fs.writeFile(dir + 'Plan.html', test['Wall plan.html']);
   assert.deepEqual(JSON.parse(strFromU8(test['Project.json'])), p);
   await page.reload();

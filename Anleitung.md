@@ -52,9 +52,22 @@ IKEA Deutschland nennt für die weißen Wandplatten folgende Außenmaße. Die le
 
 Die Ränder geben das Mindestmaß bis zur Lochmitte an. Bei 20 mm und dem voreingestellten Langloch bleiben rechnerisch mindestens 17,5 mm bis zur seitlichen Schlitzkante und 12,5 mm bis zur oberen oder unteren Rundung. Bei Sondergrößen enden Reihen am letzten zulässigen Rasterpunkt. Die Frontansicht stellt die Halter maßstäblich ohne seitlichen oder vertikalen Blickwinkel dar. Der Plan enthält die maßgebenden Koordinaten.
 
-## CAD Beta 6 · Twist-Lock V2
+## CAD Beta 7 · Compact Twist-Lock
 
-Einen Halter anklicken und unter **Properties** auf **2 Twist-Locks ↗** klicken. Der Regler zeigt die Montagebewegung. Die Clipauflage sitzt 2,5 mm tief in einem lokal erhöhten Rand. Der Griff ragt 9,3 mm darüber hinaus. Die Rückwand hat oben R7-Ecken, unten 45°-Schrägen und an der Außenkante eine 0,45-mm-Fase. Eine 0,85 mm tiefe rückseitige Tasche zwischen ausreichend weit auseinanderliegenden Clipaufnahmen spart Material. Unter den Aufnahmen bleiben 3 mm stehen.
+Unter **Grid & fit** die eigene Plattendicke eintragen. **Export → Fit test** erzeugt eine Druckplatte mit einer gemeinsamen Aufnahme und drei Clips. Der Buchstabe ist 0,5 mm tief in die oben gedruckte Griffseite graviert. Die Prüfkörper sind für 0,4-mm-Düse und 0,2-mm-Schichten ausgelegt. Die seitlichen Werte bezeichnen das Spiel zwischen dem Hüllkreis des Schafts und dem Schlitz je Seite.
+
+| Gravur | Profil | Je Seite | Hinter der Platte | Schaft-Hüllkreis bei 5 mm Schlitz |
+|---|---|---|---|---|
+| L | Loose | 0,40 mm | 0,60 mm | 4,20 mm |
+| M | Mid | 0,30 mm | 0,40 mm | 4,40 mm |
+| T | Tight | 0,20 mm | 0,20 mm | 4,60 mm |
+
+Am selben Loch zuerst M testen. Bei Widerstand L, bei Spiel T testen. Nichts mit Kraft drehen. Prüfen, ob der kürzere Griff mit den Fingern erreichbar ist. Die Passung unter **Grid & fit** auswählen und mit **Apply** übernehmen. Abweichende manuelle Einstellungen ergeben **C** für Custom. Die Werte werden im Projekt gespeichert und beim regulären Export für alle Clips verwendet. Für unterschiedliche Drucker jeweils eine Projektkopie speichern. Die Vergleichsplatte enthält immer L, M und T. Der Slicer muss zum eigenen Gerät passen.
+
+**Hook bars** im Projektmenü öffnet vier Achtfachleisten mit 20 mm Abstand und 158 mm Länge. Gerade, J-förmige und schräge Haken sind von 1 bis 8 einstellbar. Doppelhaken werden in Paaren gezählt. Der Abstand ist vom halben bis zum zweifachen Raster einstellbar. Bei breiten Armen vergrößert sich der Abstand automatisch. Ab 240 mm nutzbarer Bettbreite die Abmessungen vor dem Bambu-Export prüfen. Auch lange Leisten haben höchstens zwei Clips. Mehr Haken bedeuten keine höhere zulässige Last.
+
+
+Einen Halter anklicken und unter **Properties** auf **2 locks · Mid ↗** klicken. Der Regler zeigt die Montagebewegung. Die Clipauflage sitzt 2,5 mm tief in einem lokal erhöhten Rand. Der Griff ragt 5 mm darüber hinaus. Die Rückwand hat oben R7-Ecken, unten 45°-Schrägen und an der Außenkante eine 0,45-mm-Fase. Eine 0,85 mm tiefe rückseitige Tasche zwischen ausreichend weit auseinanderliegenden Clipaufnahmen spart Material. Unter den Aufnahmen bleiben 3 mm stehen.
 
 **Export → STEP** speichert den gewählten Halter als Volumenkörper. Das ZIP enthält zusätzlich Clip und Passprobe. In Workshop.FCStd sind Referenzbox, Plattenausschnitt und beide Clips als einzelne Volumenkörper gespeichert. Die Maße änderst du im Planner über die Projektdatei. Beim Regal gilt für sehr kleine benutzerdefinierte Raster eine Mindesthöhe von 34 mm.
 
@@ -65,7 +78,7 @@ Einen Halter anklicken und unter **Properties** auf **2 Twist-Locks ↗** klicke
 - 1 × entspricht dem jeweiligen 40-mm-Teilraster. Von der gesamten Breite und Höhe gehen jeweils 2 mm als Abstand zum Nachbarteil ab. 10 × ergeben 398 mm und benötigen ein größeres Druckbett. Die Höhe schließt die Befestigungszone ein. Tiefen, Bohrungen und Wandstärken sind in mm einstellbar.
 - Die Wendefarben Dunkelblaugrau und Dunkelrot sind für die 36er und 76er Platte auswählbar. Alle Farben sind angenähert. Das Raster ist projektweit einheitlich.
 
-**Zuerst die Passprobe drucken.** Die Plattenstärke messen und im Rasterdialog eintragen. Im Slicer das tatsächliche Druckermodell und Material wählen. Halter und Passprobe aufrecht lassen, die Clips flach. Die Projekte sind für 0,4-mm-Düse, 0,2-mm-Schichten und ausgeschaltete Stützen ausgelegt. Bei Haftungsproblemen der schmalen Passprobe einen Außenrand (Brim) hinzufügen. Die kleine Rückenplatte bündig anlegen. Den Clip mit senkrechtem Griff durch beide Langlöcher stecken, dann von Hand im Uhrzeigersinn um 90° bis zum Anschlag drehen. Bei Widerstand, Rissen oder zu viel Spiel abbrechen und die Passung korrigieren. Hinter der Lochplatte müssen bei Standardmaßen mindestens 3,4 mm frei sein.
+**Zuerst die Passprobe drucken.** Die Plattenstärke messen und im Rasterdialog eintragen. Im Slicer das tatsächliche Druckermodell und Material wählen. Halter und Passprobe aufrecht lassen, die Clips flach. Die Projekte sind für 0,4-mm-Düse, 0,2-mm-Schichten und ausgeschaltete Stützen ausgelegt. Bei Haftungsproblemen der schmalen Passprobe einen Außenrand (Brim) hinzufügen. Die kleine Rückenplatte bündig anlegen. Den Clip mit senkrechtem Griff durch beide Langlöcher stecken, dann von Hand im Uhrzeigersinn um 90° bis zum Anschlag drehen. Bei Widerstand, Rissen oder zu viel Spiel abbrechen und die Passung korrigieren. Hinter der Lochplatte müssen je nach Profil mindestens 3,2 bis 3,6 mm frei sein.
 
 **Prototyp ohne Rastung.** Weder Passung noch Traglast sind physisch geprüft. Der Clip kann sich zurückdrehen. Vor einem belasteten Einsatz sind eine Verdrehsicherung und mechanische Tests vorgesehen.
 
