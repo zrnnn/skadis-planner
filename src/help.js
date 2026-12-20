@@ -1,11 +1,11 @@
 const licenseLine =
-  '<p class="terms">Designs by <a href="https://makerworld.com/en/@zrnnn" target="_blank" rel="noopener">ZRNNN</a> · <a href="https://github.com/zrnnn/skadis-planner/blob/main/LICENSE" target="_blank" rel="noopener">Noncommercial use</a> · No sales of files or prints.</p>';
+  '<p class="terms">Designs by <a href="https://makerworld.com/en/@zrnnn" target="_blank" rel="noopener">ZRNNN</a> · <a href="https://github.com/zrnnn/skadis-planner/blob/main/LICENSE" target="_blank" rel="noopener">Noncommercial use</a> · No sales of files or prints. PegForge is independent of IKEA and is not endorsed by IKEA.</p>';
 function faqContent() {
   const entries = [
     [
       'grid-2x2',
       'How do I start a new wall?',
-      'Click the project name and choose a new wall or an example. Use <b>Dimensions</b> for gaps and wall screw centers. Use <b>+ Board</b> for IKEA sizes, a custom panel or a row of boards. In Front view, drag a holder onto a free slot.',
+      '<a href="https://raw.githubusercontent.com/zrnnn/skadis-planner/main/examples/PegForge-SKADIS-28.3mf">Download the IKEA SKÅDIS example for Bambu Studio</a> (28 holders, 53 clips, six X1 Carbon plates). Inspect the preview before printing. Local slicing reported 17 ZFiller errors.<br><br>Click the project name and choose a new wall or an example. Use <b>Dimensions</b> for gaps and wall screw centers. Use <b>+ Board</b> for IKEA sizes, a custom panel or a row of boards. In Front view, drag a holder onto a free slot.',
     ],
     [
       'move-3d',

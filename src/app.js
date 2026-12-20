@@ -608,7 +608,7 @@ function sizeText() {
 function render() {
   machineStatus();
   $('#projectName').textContent = P.title;
-  document.title = P.title + ' · SKÅDIS Planner';
+  document.title = P.title + ' · PegForge for IKEA SKÅDIS';
   $('[data-act="undo"]').disabled = !undo.length;
   $('[data-act="redo"]').disabled = !redo.length;
   $('#summary').dataset.info =

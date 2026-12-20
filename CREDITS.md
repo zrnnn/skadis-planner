@@ -1,6 +1,6 @@
 # Credits and third-party rights
 
-SKÅDIS Planner is an independent project by [ZRNNN](https://makerworld.com/en/@zrnnn). The source is available for noncommercial use under the [project license](LICENSE). Please keep the relevant credits with shared exports.
+PegForge is an independent project by [ZRNNN](https://makerworld.com/en/@zrnnn). The source is available for noncommercial use under the [project license](LICENSE). Please keep the relevant credits with shared exports.
 
 ## Models
 
