@@ -39,12 +39,13 @@ function gridDialog(g) {
         '<button type="button" data-fit="' + name + '"><b>' + name[0] + ' · ' + name +
         '</b><small>' + ({ Loose: 'More room', Mid: 'Start here', Tight: 'Less play' })[name] + '</small></button>',
       ).join('') +
-      '</div><p>Print <b>Export → Fit test</b> first. Start with <b>M</b>. Try <b>L</b> if it binds or <b>T</b> if it wobbles. The clip should tighten by hand in a quarter-turn. Never force it.</p></div>' +
+      '</div><p>Print <b>Export → Fit test</b> first. Start with <b>M</b>. Try <b>L</b> if it binds or <b>T</b> if it wobbles. The clip should tighten by hand in a quarter-turn. Never force it.</p><p id="camNote">V3 Loose matches the old V2 Tight fit. Mid and Tight close the gap by another 0.10 and 0.20 mm respectively.</p></div>' +
       '<details class="gridAdvanced"><summary>Advanced grid &amp; clip settings</summary>' +
       '<label class="check"><input type="checkbox" id="flatLock" ' +
       (g.flat ? 'checked' : '') +
-      '>Flat T · 2 mm exposed grip</label><p>Off selects Compact V3. Use matching holders and clips. Clearances below are measured before clamping.</p>' +
+      '>Flat T · quarter-turn grip</label><p>Off selects Compact V3. Use matching holders and clips. Clearances below are measured before clamping.</p>' +
       '<div class="dual">' + fields.slice(-2).join('') + '</div>' +
+      '<div id="camControl"><label for="camLift">Additional cam lift</label> <select id="camLift"><option value="0">0.00 mm</option><option value="0.1">0.10 mm</option><option value="0.2">0.20 mm</option></select></div>' +
       '<h3>Spacing and offset</h3><div class="dual">' +
       fields.slice(0, 4).join('') +
       '</div>' +
@@ -64,6 +65,7 @@ function gridDialog(g) {
       footer('setGrid', 'Apply', btn('defaultGrid', null, 'Defaults', 'border', 'Defaults')),
     true,
   );
+  $('#camLift').value = String(g.camLift ?? 0);
   const showFit = () => {
     const mount = { flat: $('#flatLock').checked, boardT: val('boardT') };
     for (const [id, thickness] of [['woodFit', 5.2], ['rawFit', 4.77], ['metalFit', 0.9]])
@@ -71,10 +73,12 @@ function gridDialog(g) {
     $('#mountInfo').textContent = mount.boardT < 2
       ? 'Check thickness, slots and rear obstructions. This setting applies to all boards.'
       : 'Measure your board. These estimates apply to the whole project.';
-    const active = fitName({ ...mount, sidePlay: val('sidePlay'), backPlay: val('backPlay') });
-    const gap = mount.boardT + 2 + 0.6 * val('backPlay') - 0.41;
+    $('#camControl').hidden = $('#camNote').hidden = !hasCam(mount);
+    const current = { ...mount, sidePlay: val('sidePlay'), backPlay: val('backPlay'), camLift: Number($('#camLift').value) };
+    const active = fitName(current);
+    const gap = lockedGap(current);
     $('#fitLabel').textContent = active + (!mount.flat ? ' · Compact V3' : mount.boardT >= 2 && Number.isFinite(gap)
-      ? ' · Cam V2 · ' + gap.toFixed(2) + ' mm locked gap' : '');
+      ? ' · Cam V3 · ' + gap.toFixed(2) + ' mm locked gap' : '');
     for (const b of $$('[data-fit]')) b.setAttribute('aria-pressed', String(b.dataset.fit === active));
   };
   for (const b of $$('[data-fit]'))
@@ -82,7 +86,7 @@ function gridDialog(g) {
       for (const [key, value] of Object.entries(
         profilesFor({ flat: $('#flatLock').checked, boardT: val('boardT') })[b.dataset.fit],
       ))
-        $('#modal #n-' + key).value = value;
+        $(key === 'camLift' ? '#camLift' : '#modal #n-' + key).value = value;
       showFit();
     };
   for (const [id, t] of [
@@ -95,7 +99,8 @@ function gridDialog(g) {
       $('#modal #n-boardT').value = t;
       $('[data-fit=Mid]').click();
     };
-  $('#flatLock').onchange = showFit;
+  $('#camLift').onchange = showFit;
+  $('#flatLock').onchange = () => $('[data-fit=Mid]').click();
   for (const key of ['boardT', 'sidePlay', 'backPlay']) $('#modal #n-' + key).oninput = showFit;
   showFit();
   modal.scrollTop = 0;
@@ -108,6 +113,7 @@ function setGrid() {
     blocked: $('#blocked').checked,
   };
   for (let k in settings) grid[k] = val(k);
+  if (hasCam(grid)) grid.camLift = Number($('#camLift').value);
   const p = { ...P, grid, items: [] };
   try {
     validate(p);
@@ -345,7 +351,7 @@ function action(a) {
       gridDialog(P.grid);
       break;
     case 'defaultGrid':
-      gridDialog({ ...gridDefault, flat: true });
+      gridDialog({ ...gridDefault, flat: true, ...camFits.Mid });
       break;
     case 'setGrid':
       setGrid();
@@ -529,7 +535,7 @@ async function previewLock() {
       '<input type="range" id="keyAngle" min="0" max="90" value="90" style="--pct:100%">' +
       '<div class="row"><span>Insert</span><span>Locked</span></div>' +
       (g.flat
-        ? '<p>2 mm seat · 1 mm recess · 2 mm exposed grip.'
+        ? '<p>2 mm seat · 1 mm recess · ' + (hasCam(g) ? '2.8' : '2') + ' mm exposed grip.'
         : '<p>3 mm seat · 2.5 mm recess · 5 mm exposed grip.') +
       ' Prototype without a detent. Check the fit before use.</p>' +
       '<div class="error"></div>' +

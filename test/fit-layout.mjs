@@ -22,10 +22,14 @@ try {
     const overflow=await page.evaluate(()=>[...document.querySelectorAll('header,#left,#right,dialog,.mountChoice,.fitChoice,#gridFit,dialog button')].filter(e=>e.clientWidth && e.scrollWidth>e.clientWidth+2).map(e=>[e.id||e.className||e.tagName,e.scrollWidth-e.clientWidth]));
     console.log(width,overflow,await el('#fitLabel').innerText());
     if (width===1440) await el('dialog[open]').screenshot({path:dir+'/Fit.png'});
+    for (const [fit, gap] of [['Loose','6.91'],['Mid','6.81'],['Tight','6.71']]) {
+      await el('[data-fit='+fit+']').click();
+      assert((await el('#fitLabel').innerText()).includes(gap+' mm locked gap'));
+    }
     await el('#rawFit').click();
     assert.equal(await el('#n-boardT').inputValue(),'4.77');
     await el('[data-fit=Tight]').click();
-    assert.match(await el('#fitLabel').innerText(),/6.48 mm/);
+    assert.match(await el('#fitLabel').innerText(),/6.28 mm/);
     await el('[data-act=setGrid]').click();
     assert.equal(await el('#activeFit').innerText(),'Tight');
     await el('header [data-act=export]').click();
@@ -35,5 +39,10 @@ try {
     assert.equal(await el('#activeFit').innerText(),'Mid');
     assert.deepEqual(overflow,[]);
   }
+  await el('[data-act=lockPreview]').click();
+  await el('#keyView').waitFor();
+  await el('dialog[open]').screenshot({path:dir+'/Lock.png'});
+  const [file]=await Promise.all([page.waitForEvent('download',{timeout:60000}),el('dialog [data-act=sample]').click()]);
+  await file.saveAs(dir+'/Painted-V3.3mf');
   assert.deepEqual(errors,[]);
 } finally { await browser.close(); }

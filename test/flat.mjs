@@ -4,13 +4,13 @@ import init from 'replicad-opencascadejs';
 import { setOC, measureVolume } from 'replicad';
 import { generate, triangulate } from '../cad/parts.mjs';
 setOC(await init({ print() {} }));
-const { fitProfiles, library, newItem, gridDefault, cadSpec, verifyMesh } = new Function(
+const { camFits, library, newItem, gridDefault, cadSpec, verifyMesh } = new Function(
   fs.readFileSync('src/model.js', 'utf8') +
     fs.readFileSync('src/mesh.js', 'utf8') +
-    ';return {fitProfiles,library,newItem,gridDefault,cadSpec,verifyMesh}',
+    ';return {camFits,library,newItem,gridDefault,cadSpec,verifyMesh}',
 )();
 function checkCam(mesh, fit, boardT) {
-  const gap = boardT + 2 - { Loose: 0.05, Mid: 0.17, Tight: 0.29 }[fit];
+  const gap = boardT + 2 - { Loose: 0.29, Mid: 0.39, Tight: 0.49 }[fit];
   for (const sign of [-1, 1]) {
     const land = mesh.v.filter(([x, y]) => sign * x > 2.5 && y > 2);
     if (Math.abs(Math.min(...land.map(v => v[1])) - gap) > 1e-5)
@@ -19,13 +19,13 @@ function checkCam(mesh, fit, boardT) {
 }
 const dir = 'build/flat';
 fs.mkdirSync(dir, { recursive: true });
-for (const k of [...Object.keys(fitProfiles), 'test', ...library]) {
-  const i = newItem(fitProfiles[k] ? 'clip' : k);
-  const spec = cadSpec(i, { ...gridDefault, flat: true, ...fitProfiles[k] });
+for (const k of [...Object.keys(camFits), 'test', ...library]) {
+  const i = newItem(camFits[k] ? 'clip' : k);
+  const spec = cadSpec(i, { ...gridDefault, flat: true, ...camFits[k] });
   const solid = generate(spec),
     mesh = triangulate(solid);
   checkOverhang(mesh);
-  if (fitProfiles[k]) checkCam(mesh, k, gridDefault.boardT);
+  if (camFits[k]) checkCam(mesh, k, gridDefault.boardT);
   if (Math.abs(verifyMesh(mesh) / measureVolume(solid) - 1) > 0.005) throw Error('Volume');
   console.log(k, mesh.v.length, solid.boundingBox.bounds);
   fs.writeFileSync(dir + '/' + k + '.json', JSON.stringify(mesh));
@@ -44,7 +44,7 @@ for (const [k, fit] of Object.entries(metalFits)) {
   );
   solid.delete();
 }
-for (const [k, fit] of Object.entries(fitProfiles)) {
+for (const [k, fit] of Object.entries(camFits)) {
   const solid = generate(cadSpec(newItem('clip'), { ...gridDefault, flat: true, boardT: 4.77, ...fit }));
   const mesh = triangulate(solid);
   checkOverhang(mesh);

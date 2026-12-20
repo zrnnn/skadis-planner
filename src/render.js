@@ -192,7 +192,7 @@ let worker,
   busy = 0;
 const meshKey = (i, g) => JSON.stringify(cadSpec(i, g));
 for (const k of Object.keys(DEFAULTS)) meshCache.set(meshKey(newItem(k), gridDefault), DEFAULTS[k]);
-const flatDefaults = { ...gridDefault, flat: true };
+const flatDefaults = { ...gridDefault, flat: true, ...camFits.Mid };
 for (const k of Object.keys(FLAT)) meshCache.set(meshKey(newItem(k), flatDefaults), FLAT[k]);
 for (const [spec, mesh] of SAMPLE) meshCache.set(JSON.stringify(spec), mesh);
 const preloadSize = meshCache.size;

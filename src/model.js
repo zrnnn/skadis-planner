@@ -336,15 +336,24 @@ const fitProfiles = {
   Mid: { sidePlay: 0.3, backPlay: 0.4 },
   Tight: { sidePlay: 0.2, backPlay: 0.2 },
 };
+// Keep the V2 Tight insertion envelope. Only the two bearing lands move.
+const camFits = {
+  Loose: { sidePlay: 0.2, backPlay: 0.2, camLift: 0 },
+  Mid: { sidePlay: 0.2, backPlay: 0.2, camLift: 0.1 },
+  Tight: { sidePlay: 0.2, backPlay: 0.2, camLift: 0.2 },
+};
+const hasCam = g => g.flat && g.boardT >= 2;
+const lockedGap = g => g.boardT + 2 + 0.6 * g.backPlay - 0.41 - (g.camLift ?? 0);
 const metalFits = {
   Loose: { sidePlay: 0.4, backPlay: 0.4 },
   Mid: { sidePlay: 0.3, backPlay: 0.3 },
   Tight: { sidePlay: 0.2, backPlay: 0.2 },
 };
-const profilesFor = (g) => (g.flat && g.boardT < 2 ? metalFits : fitProfiles);
+const profilesFor = (g) => (hasCam(g) ? camFits : g.flat ? metalFits : fitProfiles);
 const fitName = (g) =>
   Object.keys(fitProfiles).find(
-    (k) => profilesFor(g)[k].sidePlay === g.sidePlay && profilesFor(g)[k].backPlay === g.backPlay,
+    (k) => profilesFor(g)[k].sidePlay === g.sidePlay && profilesFor(g)[k].backPlay === g.backPlay &&
+      (!hasCam(g) || camFits[k].camLift === (g.camLift ?? 0)),
   ) || 'Custom';
 const settings = {
   pitch: ['Pitch X', 30, 50, 40],
@@ -457,8 +466,8 @@ function dims(item, g) {
   if (k === 'hook') W = 2 * g.pitch - 2;
   if (k === 'clip')
     return {
-      W: g.flat ? 20.09 : 17.4,
-      D: (g.flat ? 10 : 13.5) + g.boardT + g.backPlay,
+      W: hasCam(g) ? 20.2 : g.flat ? 20.09 : 17.4,
+      D: (hasCam(g) ? 10.8 : g.flat ? 10 : 13.5) + g.boardT + g.backPlay,
       H: (g.slotW - 2 * g.sidePlay) * Math.cos(Math.PI / 8),
       span: 0,
       anchor: 0,
@@ -488,6 +497,7 @@ function cadSpec(i, g) {
       slotW,
       slotH,
       ...(kind === 'clip' ? { boardT, sidePlay, backPlay } : {}),
+      ...(kind === 'clip' && hasCam(g) ? { camLift: g.camLift ?? 0 } : {}),
       ...(g.flat ? { flat: true } : {}),
     },
     d: dims(i, g),
@@ -576,13 +586,14 @@ function empty() {
   return {
     version: 1,
     title: 'My wall',
-    grid: { ...gridDefault, flat: true },
+    grid: { ...gridDefault, flat: true, ...camFits.Mid },
     boards: [newBoard()],
     items: [],
   };
 }
 function metalWall() {
   const p = empty();
+  delete p.grid.camLift;
   p.title = 'BRÄNNBOLL · estimated side panel';
   p.boards = [newBoard(360, 360)];
   Object.assign(p.grid, { boardT: 0.9, short: false, blocked: false, ...metalFits.Mid });
@@ -774,6 +785,7 @@ function validate(P) {
     g.slotW - 2 * g.sidePlay >= 3.2 && g.slotH - g.slotW + 1 >= g.slotW + 3,
     'Slot or clip too small. Check dimensions and clearance.',
   );
+  check(g.camLift === undefined || [0, 0.1, 0.2].includes(g.camLift), 'Invalid cam lift.');
   check(!g.flat || g.backPlay <= 0.8, 'Flat T rear clearance must be at most 0.8 mm for the stop.');
   const ids = new Set(),
     grids = {};

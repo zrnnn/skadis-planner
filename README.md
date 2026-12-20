@@ -4,7 +4,7 @@
 
 **[Open the planner](https://zrnnn.github.io/skadis-planner/)** · [Print guide (DE)](Anleitung.md) · [License](LICENSE) · [Credits](CREDITS.md)
 
-[Download the complete example for Bambu Studio](examples/Pegboard-Workshop-SKADIS-30.3mf) · 30 holders and 57 Cam V2 Mid clips on seven plates for X1 Carbon. Check the layer preview before printing. Physical validation is pending. Print a fit test first using [Painted](examples/Painted-V2.3mf) or [Unpainted](examples/Unpainted-V2.3mf). Measure panel thickness and use the planner for custom sizes.
+[Download the complete example for Bambu Studio](examples/Pegboard-Workshop-SKADIS-30.3mf) · 30 holders and 57 Cam V3 Mid clips on seven plates for X1 Carbon. Check the layer preview before printing. Physical validation is pending. Print a fit test first using [Painted](examples/Painted-V3.3mf) or [Unpainted](examples/Unpainted-V3.3mf). Measure panel thickness and use the planner for custom sizes.
 
 Arrange IKEA SKÅDIS boards, configure 30 types of holder and export individual STEP solids, 3MF projects and a printable checklist. Built for desktop browsers. No account needed.
 

@@ -36,9 +36,9 @@ def inspect(filename):
 example = inspect(sys.argv[1])
 calibration = list(map(len,example)) == [4]
 if calibration:
-    assert example[0][0][0].startswith(('Shared seat','Flat T Cam V2 seat'))
+    assert example[0][0][0].startswith(('Shared seat','Flat T Cam V3 seat'))
     for (name,_),profile in zip(example[0][1:],['Loose','Mid','Tight']):
-        assert name.startswith(('Twist-Lock '+profile,'Flat T Cam V2 '+profile))
+        assert name.startswith(('Twist-Lock '+profile,'Flat T Cam V3 '+profile))
 elif list(map(len,example)) == [4,8]:
     assert all('hook' in name.lower() for name,_ in example[0])
 elif len(example[-1]) == 57:
@@ -49,6 +49,6 @@ elif len(example[-1]) == 24:
     assert sum(map(len,example[:-1])) == 12
 else:
     assert list(map(len,example)) == [3,3,1,14]
-assert calibration or all(name.startswith(('Twist-Lock','Flat T Cam V2')) for name, _ in example[-1])
+assert calibration or all(name.startswith(('Twist-Lock','Flat T Cam V3')) for name, _ in example[-1])
 if len(sys.argv)>2:
     assert example == inspect(sys.argv[2]), 'Bambu round-trip changed the geometry or assignments'

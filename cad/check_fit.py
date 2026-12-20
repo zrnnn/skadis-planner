@@ -28,7 +28,7 @@ def mounted(x,z,angle,offset=0):
 def check(body,stock,x,z,profile=None):
     # Rigid solids cannot simulate local compression. Bound the intentional
     # interference by checking a second surface at the nominal cam preload.
-    preload = {'Loose': .05, 'Mid': .17, 'Tight': .29}[profile] if profile and '--flat' in sys.argv and '--steel' not in sys.argv else 0
+    preload = {'Loose': .29, 'Mid': .39, 'Tight': .49}[profile] if profile and '--flat' in sys.argv and '--steel' not in sys.argv else 0
     limit=stock.copy()
     if preload: limit.translate(V(0,-preload-.001,0))
     contact=[]

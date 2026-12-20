@@ -33,8 +33,8 @@ function key(g, mark) {
     .extrude(neck + 1.1);
   let head, tail;
   if (g.flat) {
-    // Wide, shallow thumb paddle. Ends taper towards the seat.
-    head = draw([-7.75, 0])
+    // Rounded SKÅDIS paddle inside the existing Ø21.3 pocket. Preserve the thin-steel grip.
+    head = g.boardT >= 2 ? rr(20.2, 3.8, 1.65).translate(0, -1.9) : draw([-7.75, 0])
       .lineTo([7.75, 0])
       .lineTo([10.605, -3])
       .lineTo([-10.605, -3])
@@ -60,9 +60,9 @@ function key(g, mark) {
     // sweeps across the 45 degree lead-in it reaches a flat bearing land.
     // The thin steel system has a different fit and no compressible facing.
     if (g.boardT >= 2) {
-      const rise = 0.41 + 0.4 * g.backPlay;
+      const rise = 0.41 + 0.4 * g.backPlay + (g.camLift ?? 0);
       const inner = g.slotW / 2 - 0.5;
-      const width = Math.min(2.1, a - inner);
+      const width = Math.min(2.1, a - inner + q * 0.5);
       const height = Math.min(2.1, t - 0.55);
       for (const sign of [-1, 1]) {
         const y = neck - rise;
@@ -80,6 +80,9 @@ function key(g, mark) {
     for (const x of [-7, 7]) head = head.cut(rr(2.6, 3.2, 1.2).translate(x, -4.85));
   }
   let grip = head.sketchOnPlane('XY').extrude(t);
+  if (g.flat && g.boardT >= 2) {
+    grip = grip.fillet(0.62, f => f.inPlane('XY', t));
+  }
   // A recessed letter on the upward print face stays readable off the plate.
   const paths = {
     L: [
@@ -133,7 +136,7 @@ function key(g, mark) {
   grip = grip.cut(
     letter
       .close()
-      .sketchOnPlane('XY', [0, g.flat ? -1.5 : -4.85, t - 0.5])
+      .sketchOnPlane('XY', [0, g.flat ? (g.boardT >= 2 ? -1.9 : -1.5) : -4.85, t - 0.5])
       .extrude(1),
   );
   return makerClip(grip, t).fuse(stem).fuse(tail);

@@ -1,4 +1,4 @@
-const lockName = (g) => (g.flat ? (g.boardT < 2 ? 'Flat T · thin steel' : 'Flat T Cam V2') : 'Twist-Lock');
+const lockName = (g) => (g.flat ? (g.boardT < 2 ? 'Flat T · thin steel' : 'Flat T Cam V3') : 'Twist-Lock');
 async function exportBridge(span) {
   if (!(span >= 30 && span <= 160)) throw Error('Choose a distance from 30 to 160 mm.');
   const g = P.grid,
@@ -47,10 +47,8 @@ async function calibrationParts(g) {
         ' (' +
         name[0] +
         ') · ' +
-        fit.sidePlay.toFixed(2) +
-        ' / ' +
-        fit.backPlay.toFixed(2) +
-        ' mm',
+        (hasCam(g) ? lockedGap({ ...g, ...fit }).toFixed(2) + ' mm locked gap'
+          : fit.sidePlay.toFixed(2) + ' / ' + fit.backPlay.toFixed(2) + ' mm'),
       mesh,
       clip: true,
       group,
