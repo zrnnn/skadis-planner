@@ -308,14 +308,40 @@ const makerTypes = {
 };
 Object.assign(types, makerTypes);
 const library = Object.keys(types).filter((k) => !['test', 'clip'].includes(k));
+const designs = ['Slash', 'Flute', 'Peak', 'Pulse'];
+const reliefKinds = [
+  'bin',
+  'tray',
+  'drill',
+  'rack',
+  'driver',
+  'bits',
+  'allen',
+  'media',
+  'deburr',
+  'bottles',
+  'tweezer',
+  'scraper',
+  'ties',
+  'socket',
+  'hammer',
+  'hook',
+  ...hookKinds,
+];
 const fitProfiles = {
   Loose: { sidePlay: 0.4, backPlay: 0.6 },
   Mid: { sidePlay: 0.3, backPlay: 0.4 },
   Tight: { sidePlay: 0.2, backPlay: 0.2 },
 };
+const metalFits = {
+  Loose: { sidePlay: 0.4, backPlay: 0.4 },
+  Mid: { sidePlay: 0.3, backPlay: 0.3 },
+  Tight: { sidePlay: 0.2, backPlay: 0.2 },
+};
+const profilesFor = (g) => (g.flat && g.boardT < 2 ? metalFits : fitProfiles);
 const fitName = (g) =>
   Object.keys(fitProfiles).find(
-    (k) => fitProfiles[k].sidePlay === g.sidePlay && fitProfiles[k].backPlay === g.backPlay,
+    (k) => profilesFor(g)[k].sidePlay === g.sidePlay && profilesFor(g)[k].backPlay === g.backPlay,
   ) || 'Custom';
 const settings = {
   pitch: ['Pitch X', 30, 50, 40],
@@ -328,7 +354,7 @@ const settings = {
   bottom: ['Bottom margin', 10, 60, 20],
   slotW: ['Slot width', 4, 7, 5],
   slotH: ['Slot height', 12, 20, 15],
-  boardT: ['Board thickness', 3, 9, 5.2],
+  boardT: ['Board thickness', 0.5, 9, 5.2],
   sidePlay: ['Side clearance', 0.15, 0.6, 0.3],
   backPlay: ['Rear clearance', 0.15, 1, 0.4],
 };
@@ -424,27 +450,41 @@ function dims(item, g) {
   if (k === 'hook') W = 2 * g.pitch - 2;
   if (k === 'clip')
     return {
-      W: 17.4,
-      D: 13.5 + g.boardT + g.backPlay,
+      W: g.flat ? 20.09 : 17.4,
+      D: (g.flat ? 10 : 13.5) + g.boardT + g.backPlay,
       H: (g.slotW - 2 * g.sidePlay) * Math.cos(Math.PI / 8),
       span: 0,
       anchor: 0,
     };
   if (k === 'test') {
-    W = 32;
+    W = 32 + (p.bridgeSpan || 0);
     H = 32;
-    D = 5.5;
+    D = g.flat ? 3 : 5.5;
   }
   const maxWidth = k === 'cup' ? W - 22 : W - 21;
-  const span = ['test'].includes(k) ? 0 : round(g.pitch * Math.floor(maxWidth / g.pitch + 1e-8));
-  return { W, D, H, span, anchor: 13, ...(hooks ? { hooks } : {}) };
+  const span = k === 'test' ? p.bridgeSpan || 0 : round(g.pitch * Math.floor(maxWidth / g.pitch + 1e-8));
+  const front = item.style && reliefKinds.includes(k) ? 1.4 : 0;
+  return {
+    W,
+    D: round(D + front),
+    H,
+    span,
+    anchor: 13,
+    ...(front ? { front } : {}),
+    ...(hooks ? { hooks } : {}),
+  };
 }
 function cadSpec(i, g) {
   const { kind, p } = i;
   const { slotW, slotH, boardT, sidePlay, backPlay } = g;
   return {
-    i: { kind, p },
-    g: { slotW, slotH, boardT, sidePlay, backPlay },
+    i: { kind, p, ...(i.style ? { style: i.style } : {}) },
+    g: {
+      slotW,
+      slotH,
+      ...(kind === 'clip' ? { boardT, sidePlay, backPlay } : {}),
+      ...(g.flat ? { flat: true } : {}),
+    },
     d: dims(i, g),
     ...(kind === 'clip' ? { mark: fitName(g)[0] } : {}),
   };
@@ -528,7 +568,44 @@ const uid = () => Math.random().toString(36).slice(2, 11);
 const newItem = (kind) => ({ id: uid(), kind, p: params(kind), color: palette[types[kind].color] });
 const newBoard = (w = 760, h = 560) => ({ id: uid(), w, h, x: 0, y: 0, tone: 'white' });
 function empty() {
-  return { version: 1, title: 'My wall', grid: { ...gridDefault }, boards: [newBoard()], items: [] };
+  return {
+    version: 1,
+    title: 'My wall',
+    grid: { ...gridDefault, flat: true },
+    boards: [newBoard()],
+    items: [],
+  };
+}
+function metalWall() {
+  const p = empty();
+  p.title = 'BRÄNNBOLL · estimated side panel';
+  p.boards = [newBoard(360, 360)];
+  Object.assign(p.grid, { boardT: 0.9, short: false, blocked: false, ...metalFits.Mid });
+  p.style = 'Slash';
+  for (const [kind, x, y] of [
+    ['bin', 140, 95],
+    ['jhook', 270, 95],
+    ['cable', 150, 217],
+  ]) {
+    const item = { ...newItem(kind), style: p.style, color: palette[0] };
+    p.items.push(nearest(item, p.boards[0], x, y, p));
+  }
+  return p;
+}
+function designWall() {
+  const p = empty();
+  p.title = 'Design comparison';
+  for (const [j, style] of designs.entries()) {
+    for (const [kind, x] of [
+      ['bin', 180],
+      ['jhook', 360],
+      ['drill', 555],
+    ]) {
+      const item = { ...newItem(kind), style, color: palette[0] };
+      p.items.push(nearest(item, p.boards[0], x, 85 + 120 * j, p));
+    }
+  }
+  return p;
 }
 function completeSet() {
   const result = empty();
@@ -625,6 +702,7 @@ function validate(P) {
   check(
     P &&
       P.version === 1 &&
+      (P.style === undefined || designs.includes(P.style)) &&
       typeof P.title === 'string' &&
       P.title.length <= 65 &&
       P.title.trim() &&
@@ -636,6 +714,7 @@ function validate(P) {
     'Use 1–16 boards and up to 160 holders.',
   );
   const g = P.grid;
+  check(g && (g.flat === undefined || typeof g.flat === 'boolean'));
   check(g && typeof g.short === 'boolean' && typeof g.blocked === 'boolean');
   for (const [k, [n, m, M]] of Object.entries(settings))
     check(
@@ -651,6 +730,7 @@ function validate(P) {
     g.slotW - 2 * g.sidePlay >= 3.2 && g.slotH - g.slotW + 1 >= g.slotW + 3,
     'Slot or clip too small. Check dimensions and clearance.',
   );
+  check(!g.flat || g.backPlay <= 0.8, 'Flat T rear clearance must be at most 0.8 mm for the stop.');
   const ids = new Set(),
     grids = {};
   function id(o) {
@@ -679,6 +759,7 @@ function validate(P) {
     id(i);
     check(
       library.includes(i.kind) &&
+        (i.style === undefined || designs.includes(i.style)) &&
         (palette.includes(i.color) || ['#6487ec', '#f5935c', '#edbd55', '#bd9be0'].includes(i.color)) &&
         i.p &&
         typeof i.p === 'object' &&

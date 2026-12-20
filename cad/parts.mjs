@@ -1,5 +1,6 @@
 // Dimensions in mm. Board front at Y=0, positive Z up. Printable clip lies on Z=0.
 import { drawRoundedRectangle as rr, makeCylinder as cyl, makeBox, draw, measureVolume } from 'replicad';
+import { crown, accent } from './styles.mjs';
 const along = [0, -1, 0];
 const disk = (x, y, z, r, h) => cyl(r, h, [x, y, z], along);
 const xy = (w, d, r, h, x, y, z) => rr(w, d, r).sketchOnPlane('XY', [x, y, z]).extrude(h);
@@ -10,7 +11,7 @@ const base = 3;
 function key(g, mark) {
   const r = g.slotW / 2 - g.sidePlay,
     t = 2 * r * Math.cos(Math.PI / 8);
-  const neck = g.boardT + base + g.backPlay,
+  const neck = g.boardT + (g.flat ? 2 : base) + g.backPlay,
     bar = g.slotH - g.slotW + 1;
   // Flat octagonal spindle. Only the flange sits in the pocket.
   const points = Array.from({ length: 8 }, (_, n) => {
@@ -23,11 +24,38 @@ function key(g, mark) {
     .close()
     .sketchOnPlane('XZ', [0, neck + 0.55, t / 2])
     .extrude(neck + 1.1);
-  let tail = xy(bar, 3, 0.8, t, 0, neck + 1.5, 0).chamfer(0.24, (f) => f.inPlane('XY', t));
-  let head = rr(17.4, 2.4, 0.75)
-    .translate(0, -1.2)
-    .fuse(rr(13.6, 5.7, 1.3).translate(0, -4.65));
-  for (const x of [-7, 7]) head = head.cut(rr(2.6, 3.2, 1.2).translate(x, -4.85));
+  let head, tail;
+  if (g.flat) {
+    // Wide, shallow thumb paddle. Ends taper towards the seat.
+    head = draw([-7.75, 0])
+      .lineTo([7.75, 0])
+      .lineTo([10.605, -3])
+      .lineTo([-10.605, -3])
+      .close()
+      .fillet(0.42);
+    // Octagonal stadium fits through the rounded slot, with a bevel on the leading end.
+    const a = (g.slotH - g.slotW) / 2,
+      h = t / 2,
+      q = h * (Math.SQRT2 - 1);
+    tail = draw([-a - q, 0])
+      .lineTo([a + q, 0])
+      .lineTo([a + h, h - q])
+      .lineTo([a + h, h + q])
+      .lineTo([a + q, t])
+      .lineTo([-a - q, t])
+      .lineTo([-a - h, h + q])
+      .lineTo([-a - h, h - q])
+      .close()
+      .sketchOnPlane('XZ', [0, neck + 5, 0])
+      .extrude(5)
+      .chamfer(1.2, (f) => f.inPlane('XZ', [0, neck + 5, 0]));
+  } else {
+    tail = xy(bar, 3, 0.8, t, 0, neck + 1.5, 0).chamfer(0.24, (f) => f.inPlane('XY', t));
+    head = rr(17.4, 2.4, 0.75)
+      .translate(0, -1.2)
+      .fuse(rr(13.6, 5.7, 1.3).translate(0, -4.65));
+    for (const x of [-7, 7]) head = head.cut(rr(2.6, 3.2, 1.2).translate(x, -4.85));
+  }
   let grip = head.sketchOnPlane('XY').extrude(t);
   // A recessed letter on the upward print face stays readable off the plate.
   const paths = {
@@ -74,13 +102,15 @@ function key(g, mark) {
       [1.6, -1.9],
     ],
   };
-  const [first, ...rest] = paths[mark] || paths.C;
+  const [first, ...rest] = (paths[mark] || paths.C).map(([x, y]) =>
+    g.flat ? [x * 1.35, y * 0.55] : [x, y],
+  );
   const letter = draw(first);
   for (const pt of rest) letter.lineTo(pt);
   grip = grip.cut(
     letter
       .close()
-      .sketchOnPlane('XY', [0, -4.85, t - 0.5])
+      .sketchOnPlane('XY', [0, g.flat ? -1.5 : -4.85, t - 0.5])
       .extrude(1),
   );
   return grip.fuse(stem).fuse(tail);
@@ -101,23 +131,28 @@ function backplate({ W, H, span, anchor, kind }, g) {
   let plate = edge(outline.sketchOnPlane('XZ').extrude(base), 0.45, 'XZ');
   const z = H - anchor;
   for (const x of span ? [-span / 2, span / 2] : [0]) {
-    // Open saddle with a sloping underside. No suspended ring or stop pins.
-    const wedge = draw([-2.8, z - 14.7])
-      .lineTo([-5.5, z - 11.65])
-      .lineTo([-5.5, z + 4])
-      .lineTo([-2.8, z + 4])
-      .close()
-      .sketchOnPlane('YZ', [x - 11.65, 0, 0])
-      .extrude(23.3);
-    const opening = disk(x, -2.5, z, 9.65, 4).fuse(box(x - 9.65, -6, z, 19.3, 4, 12));
-    const lip = wedge.cut(opening).chamfer(0.28, (f) => f.inPlane('XZ', [0, -5.5, 0]));
-    plate = plate.fuse(lip);
-    // The same physical seat accepts all three spindle sizes.
     const half = (g.slotW / 2 - 0.28) * Math.cos(Math.PI / 8);
-    const stop = box(x + 5.6, -5.1, z - 10, 4.4, 2.4, 10 - half - 0.13).chamfer(0.24, (f) =>
-      f.inPlane('XZ', [0, -5.1, 0]),
-    );
-    plate = plate.fuse(stop);
+    if (g.flat) {
+      const pocket = disk(x, -2, z, 10.65, 2).fuse(box(x - 10.65, -4, z, 21.3, 2, 16));
+      plate = plate.cut(pocket).fuse(box(x + 5.6, -3, z - 10, 4.4, 1.2, 10 - half - 0.13));
+    } else {
+      // Open saddle with a sloping underside. No suspended ring or stop pins.
+      const wedge = draw([-2.8, z - 14.7])
+        .lineTo([-5.5, z - 11.65])
+        .lineTo([-5.5, z + 4])
+        .lineTo([-2.8, z + 4])
+        .close()
+        .sketchOnPlane('YZ', [x - 11.65, 0, 0])
+        .extrude(23.3);
+      const opening = disk(x, -2.5, z, 9.65, 4).fuse(box(x - 9.65, -6, z, 19.3, 4, 12));
+      const lip = wedge.cut(opening).chamfer(0.28, (f) => f.inPlane('XZ', [0, -5.5, 0]));
+      plate = plate.fuse(lip);
+      // The same physical seat accepts all three spindle sizes.
+      const stop = box(x + 5.6, -5.1, z - 10, 4.4, 2.4, 10 - half - 0.13).chamfer(0.24, (f) =>
+        f.inPlane('XZ', [0, -5.1, 0]),
+      );
+      plate = plate.fuse(stop);
+    }
     // Tangent 45 degree roof above the original insertion envelope.
     const r = (g.slotW + 0.5) / 2,
       top = z + (g.slotH - g.slotW) / 2;
@@ -392,7 +427,8 @@ export function generate({ i, g, d, mark }) {
   if (i.kind === 'clip') return key(g, mark);
   const plate = backplate({ ...d, kind: i.kind }, g);
   if (['test', 'plate'].includes(i.kind)) return plate;
-  return plate.fuse(body({ ...d, kind: i.kind }, i.p));
+  const shell = body({ ...d, D: d.D - (d.front || 0), kind: i.kind }, i.p);
+  return crown(plate, d, i.style).fuse(accent(shell, d, i.kind, i.p, i.style));
 }
 export function triangulate(solid) {
   const { vertices, triangles } = solid.mesh({ tolerance: 0.035, angularTolerance: 0.18 });

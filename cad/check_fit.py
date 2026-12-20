@@ -12,7 +12,7 @@ models={} if '--calibration' in sys.argv else {k:load(k) for k in ['clip','test'
 # Reference board, default settings. Standard box uses two slots at X = ±60 mm.
 axis=V(0,1,0)
 def board(width,height,xs,zc):
-    stock=Part.makeBox(width,5.2,height,V(-width/2,0,0))
+    stock=Part.makeBox(width,0.9 if '--steel' in sys.argv else 5.2,height,V(-width/2,0,0))
     for x in xs:
         slot=Part.makeBox(5,8,10,V(x-2.5,-1,zc-5))
         for dz in [-5,5]:
@@ -22,7 +22,7 @@ def board(width,height,xs,zc):
 def mounted(x,z,angle,offset=0):
     c=models['clip'].copy()
     center=V(x,0,z)
-    c.translate(V(x,-3+offset,z-c.BoundBox.ZLength/2))
+    c.translate(V(x,(-2 if '--flat' in sys.argv else -3)+offset,z-c.BoundBox.ZLength/2))
     c.rotate(center,axis,angle-90)
     return c
 def check(body,stock,x,z):
@@ -38,9 +38,14 @@ if '--calibration' in sys.argv:
     seat=load('test')
     fixture=board(48,42,[0],19)
     for name in ['Loose','Mid','Tight']:
-        models['clip']=load(name)
+        models['clip']=load(('steel-' if '--steel' in sys.argv else '')+name)
         check(seat,fixture,0,19)
-    models['clip']=load('Mid')
+    models['clip']=load('steel-Mid' if '--steel' in sys.argv else 'Mid')
+    if '--flat' in sys.argv:
+        link=load('link40')
+        panel=board(80,42,[-20,20],19)
+        for x in [-20,20]: check(link,panel,x,19)
+        sys.exit(0)
     for kind in ['peg','jhook','slope','twin']:
         body=load(kind)
         panel=board(180,90,[-60,60],65)

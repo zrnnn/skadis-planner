@@ -1,0 +1,11 @@
+slice/Flat-T/plate_1.gcode supports off, no support paths, bridge sections 0
+slice/Brannboll/plate_1.gcode supports off, no support paths, bridge sections 0
+slice/Link/plate_1.gcode supports off, no support paths, bridge sections 0
+slice/Designs/plate_1.gcode supports off, no support paths, bridge sections 22
+slice/Designs/plate_2.gcode supports off, no support paths, bridge sections 26
+slice/Designs/plate_3.gcode supports off, no support paths, bridge sections 16
+slice/Designs/plate_4.gcode supports off, no support paths, bridge sections 0
+slice/Flat-T/slice.log:0
+slice/Brannboll/slice.log:0
+slice/Link/slice.log:0
+slice/Designs/slice.log:11

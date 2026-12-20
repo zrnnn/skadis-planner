@@ -187,7 +187,7 @@ function mountAt(body, clip, item, g, angle) {
     model.v.push(
       ...clip.v.map(([a, b, c]) => [
         x + a * cos + (c - half) * sin,
-        b - 3,
+        b - (g.flat ? 2 : 3),
         H - anchor + (c - half) * cos - a * sin,
       ]),
     );

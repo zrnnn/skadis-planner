@@ -194,6 +194,13 @@ function layout(cols, rows, gap) {
   cam.three = false;
   commit({ ...P, boards }, board().id, true);
 }
+const libraryItem = (k) => ({ ...newItem(k), ...(P.style ? { style: P.style } : {}) });
+let renderedStyle;
+function libraryThumb(canvas, k) {
+  const item = libraryItem(k);
+  const mesh = meshCache.get(meshKey(item, flatDefaults));
+  drawPreview(canvas, mesh || DEFAULTS[k], item.color);
+}
 let category = 'All';
 const sections = {
   All: library,
@@ -219,6 +226,7 @@ findHolder.oninput = () => {
   renderLibrary();
 };
 function renderLibrary() {
+  renderedStyle = P.style;
   findHolder.hidden = mode !== 'holders';
   const visible = filterHolders(sections[category], findHolder.value);
   $('#categories').hidden = mode !== 'holders';
@@ -241,7 +249,7 @@ function renderLibrary() {
     $('#library').innerHTML =
       visible
         .map((k) => {
-          const i = newItem(k),
+          const i = libraryItem(k),
             { W, D, H } = dims(i, P.grid);
           return (
             '<button class="entry" data-kind="' +
@@ -263,7 +271,7 @@ function renderLibrary() {
         : '<p class="hint">No match. Try another term.</p>');
     $$('.entry').forEach((b) => {
       let k = b.dataset.kind;
-      drawPreview(b.querySelector('canvas'), DEFAULTS[k], newItem(k).color);
+      libraryThumb(b.querySelector('canvas'), k);
     });
   } else {
     $('#library').innerHTML =
@@ -409,6 +417,7 @@ function inspector() {
       ' · ' +
       fitName(P.grid) +
       ' ↗</button></div>' +
+      btn('designOne', 'blocks', 'Choose a design', 'designOne', 'Design · ' + (i.style || 'Plain')) +
       (d.hooks ? '<p class="hint" id="barInfo">' + barHint(d) + '</p>' : '') +
       (i.kind === 'plates'
         ? '<p class="hint">Prototype · Check sheet thickness and leave overhead clearance. Load capacity untested.</p>'
@@ -586,6 +595,7 @@ function sizeText() {
   return fmt(r.w / 10) + ' × ' + fmt(r.h / 10) + ' cm';
 }
 function render() {
+  if (renderedStyle !== P.style) renderLibrary();
   $('#projectName').textContent = P.title;
   document.title = P.title + ' · SKÅDIS Planner';
   $('[data-act="undo"]').disabled = !undo.length;

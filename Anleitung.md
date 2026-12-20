@@ -52,6 +52,27 @@ IKEA Deutschland nennt für die weißen Wandplatten folgende Außenmaße. Die le
 
 Die Ränder geben das Mindestmaß bis zur Lochmitte an. Bei 20 mm und dem voreingestellten Langloch bleiben rechnerisch mindestens 17,5 mm bis zur seitlichen Schlitzkante und 12,5 mm bis zur oberen oder unteren Rundung. Bei Sondergrößen enden Reihen am letzten zulässigen Rasterpunkt. Die Frontansicht stellt die Halter maßstäblich ohne seitlichen oder vertikalen Blickwinkel dar. Der Plan enthält die maßgebenden Koordinaten.
 
+## Beta 8 · Flat T und BRÄNNBOLL
+
+**Grid & fit → Flat T** ist bei neuen Projekten aktiv. Bestehende Projekte ohne diese Einstellung behalten Compact V3. Für einen Wechsel Halter und Clips passend zueinander drucken. Das Profil gilt für das ganze Projekt. Bei verschiedenen Plattenstärken getrennte Projekte anlegen.
+
+**Export → Fit test** erzeugt die gemeinsame Aufnahme und drei gravierte Clips. M zuerst probieren. Bei Widerstand L, bei Spiel T testen. Senkrecht einsetzen und ohne Gewalt um 90° im Uhrzeigersinn drehen. Der Griff ist 20,09 mm breit und 3 mm tief. Er steht 2 mm vor. Es gibt einen Anschlag, keine Rastung. Freiraum hinter der Platte mindestens 5 mm plus rückseitiges Spiel. Die Aufnahme auf der schmalen Kante gegebenenfalls mit Brim drucken.
+
+| Profil | Annahme für Plattendicke | Freier Schaft L / M / T |
+|---|---:|---:|
+| SKÅDIS | 5,2 mm | 7,8 / 7,6 / 7,4 mm |
+| BRÄNNBOLL | 0,9 mm | 3,3 / 3,2 / 3,1 mm |
+
+Beide Angaben lassen sich korrigieren. Die Einstellung ändert die Clipgeometrie. Das Projektmenü enthält separat **BRÄNNBOLL · side panel**. Die Entwurfsskizze mit 360 × 360 mm, 17 versetzten Reihen und SKÅDIS-Raster ist aus der [IKEA-Zeichnung](https://www.ikea.com/de/de/assembly_instructions/braennboll-regal-mit-rollen-weiss__AA-2426092-2-2.pdf) geschätzt. Erst die Position von Streben, nutzbaren Schlitzen und den Randabstand am Regal prüfen. Aussparungen wurden nicht modelliert. Die Annahmen folgen einem [Messbericht](https://www.reddit.com/r/3Dprinting/comments/1neln76) und der [Passreihe von OGvncnt](https://makerworld.com/en/models/2674413) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+
+Vorbild für den Griff ist [Twist Clip von samulski](https://makerworld.com/en/models/859600), basierend auf [LineArcLine](https://www.printables.com/model/256896-skadis-t-clip-system), [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Die private Neumodellierung verwendet einen achteckigen Schaft, angefaste Flügel, Gravur, eigene Aufnahme und veränderliche Passungen. Keine fremden Netze im Repository. Vor einer offenen oder kommerziellen Veröffentlichung des Clipdesigns die Rechte klären.
+
+[RobVanBobberts Verbinder](https://makerworld.com/en/models/904229) nutzt zwei runde Einfassungen. Für Halter spart die offene Vertiefung Platz vor dem Werkzeug. **Export → Board connector** erzeugt eine eigene flache Ausrichthilfe mit zwei Clips. Den horizontalen Abstand zwischen den Schlitzmitten über die Fuge messen und eingeben. 40 mm gilt nur bei passenden Rändern und ohne Zwischenraum. Beide Platten müssen unabhängig befestigt sein.
+
+**Design** bietet Slash, Flute, Peak und Pulse. Das Muster gilt wahlweise für den ausgewählten Halter oder für alle einschließlich neuer Teile. 20 Typen erhalten 1,4 mm Frontrelief, acht nur eine Kontur an der Rückplatte. **Project → Design comparison** zeigt alle vier Varianten an Box, Haken und Bohrerhalter.
+
+FreeCAD prüfte die Drehung rechnerisch an beiden idealisierten Platten. Die Passproben und der 40-mm-Verbinder wurden ohne Stützen geslicet. Beim vierplattigen Designvergleich erzeugte Bambu Studio vollständigen G-Code mit Brücken und 11 ZFiller-Fehlermeldungen. Vorschau vor dem Drucken kontrollieren. Keine physische Prüfung von Griff, Halt oder Belastbarkeit.
+
 ## CAD Beta 7 · Compact Twist-Lock
 
 Unter **Grid & fit** die eigene Plattendicke eintragen. **Export → Fit test** erzeugt eine Druckplatte mit einer gemeinsamen Aufnahme und drei Clips. Der Buchstabe ist 0,5 mm tief in die oben gedruckte Griffseite graviert. Die Prüfkörper sind für 0,4-mm-Düse und 0,2-mm-Schichten ausgelegt. Die seitlichen Werte bezeichnen das Spiel zwischen dem Hüllkreis des Schafts und dem Schlitz je Seite.

@@ -79,3 +79,13 @@ The project menu includes Tool collection with ten holders and 17 clips. The 3D 
 The comparison plate contains one shared seat and three flat clips engraved L, M and T. Select the winning profile in Grid & fit. Manual offsets produce a C mark. See Anleitung.md for the nominal clearances and the Hook bars sample.
 
 Run `node test/fit.mjs`, then `python3 cad/check_fit.py work/fit7 --calibration` with FreeCAD on PYTHONPATH. Run `node test/controls7.mjs` for the fit selector, persistence, bar editing and exports. The standard test plate and hook bar samples were sliced without support paths. Bambu Studio reported 2 and 32 ZFiller messages respectively. The CLI round trip preserved all four comparison parts despite a window initialization warning. Physical grip comfort, fit, strength and resistance to unlocking remain untested.
+
+## CAD Beta 8
+
+Siehe [Anleitung](Anleitung.md) für Passungen, Quellen und Lizenzhinweise. Mit dem Build laufen die Geometrieprüfungen für Compact V3, Flat T und alle 112 Kombinationen von Muster und Standardhalter. Zusätzliche Tests mit Chromium und FreeCAD im Python-Suchpfad
+
+```sh
+node test/designs.mjs
+python3 cad/check_fit.py build/flat --calibration --flat
+python3 cad/check_fit.py build/flat --calibration --flat --steel
+```

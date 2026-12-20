@@ -24,7 +24,7 @@ function pointerStart(e) {
   const entry = e.target.closest('[data-kind]');
   if (e.target !== wall && !entry) return;
   const p = point(e);
-  let obj = entry ? newItem(entry.dataset.kind) : pick(p);
+  let obj = entry ? libraryItem(entry.dataset.kind) : pick(p);
   let type = entry
     ? 'new'
     : space || cam.hand || e.shiftKey || e.button !== 0
@@ -266,7 +266,7 @@ document.addEventListener('click', (e) => {
   }
   if (b.dataset.act) action(b.dataset.act);
   if (b.dataset.id) select(b.dataset.id);
-  if (b.dataset.kind && e.detail === 0) addAtFree(newItem(b.dataset.kind));
+  if (b.dataset.kind && e.detail === 0) addAtFree(libraryItem(b.dataset.kind));
   if (b.dataset.color) {
     if (current()) commit(replaceItem({ ...current(), color: b.dataset.color }));
     else changeBoard({ ...board(), tone: b.dataset.color });

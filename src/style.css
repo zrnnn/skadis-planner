@@ -1315,3 +1315,16 @@ dialog.catalog[open] {
 .fitBox p {
   font-size: 12px;
 }
+.designOne{min-height:28px;padding:2px 6px;font-size:12px;color:#865139;gap:6px;justify-content:flex-start}
+.designOne svg{width:16px}
+dialog.designDialog{width:min(820px,94vw);padding:20px}
+.designDialog .heading{margin-bottom:10px}
+.designs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.designs button{display:block;white-space:normal;text-align:left;padding:3px;border:2px solid transparent;background:#f6f5f2;border-radius:12px}
+.designs img{width:100%;height:clamp(110px,21vh,215px);object-fit:contain;display:block;border-radius:8px;background:#e1ded6}
+.designs span{display:flex;align-items:center;gap:8px;padding:7px}
+.designs small{font-size:11px;color:#665d53;line-height:1.35}
+[data-design][aria-pressed=true]{border:2px solid #99543e;background:#f9e4d8}
+.styleActions{display:flex;gap:10px;align-items:center}
+.styleActions button{font-size:13px;border:1px solid var(--line);padding:7px 12px}
+@media(max-width:700px){.styleActions,.designs span{flex-wrap:wrap}.designs small{display:none}.designs img{height:80px}}

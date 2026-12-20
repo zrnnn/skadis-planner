@@ -31,7 +31,7 @@ const {
     ';return {example,validate,gridDefault,holes,params,types,newItem,cadSpec,make3mf,verifyMesh,library,dims,newBoard,fits,bounds}',
 )(fflate);
 let P = validate(example()),
-  g = P.grid;
+  g = gridDefault;
 console.log(P.items.map((i) => [i.kind, i.x, i.y, dims(i, g).span]));
 assert.equal(P.items.length, 7);
 for (let w of [360, 560, 760]) {

@@ -48,7 +48,29 @@ const notices = [
 ]
   .map((p) => p + '\n' + read('node_modules/' + p))
   .join('\n\n');
+import { gzipSync } from 'node:zlib';
+const STYLED = {};
+const photos = {};
+for (const name of ['Slash', 'Flute', 'Peak', 'Pulse']) {
+  photos[name] =
+    'data:image/jpeg;base64,' + fs.readFileSync('src/designs/' + name + '.jpg').toString('base64');
+  for (const k of Object.keys(JSON.parse(read('build/default.json')))) {
+    if (['clip', 'test'].includes(k)) continue;
+    STYLED[name + k] = gzipSync(fs.readFileSync('build/styles/' + k + name + '.json')).toString(
+      'base64',
+    );
+  }
+}
+const FLAT = Object.fromEntries(
+  Object.keys(JSON.parse(read('build/default.json'))).map((k) => [
+    k,
+    JSON.parse(read('build/flat/' + (k === 'clip' ? 'Mid' : k) + '.json')),
+  ]),
+);
 const data = {
+  FLAT,
+  STYLED,
+  photos,
   ICONS,
   DEFAULTS: JSON.parse(read('build/default.json')),
   NOTICES: notices,
@@ -57,7 +79,7 @@ const output = Object.entries({
   STYLE: css,
   ENGINE: engine,
   ZIP: read('node_modules/fflate/umd/index.js'),
-  DATA: 'const {ICONS,DEFAULTS,NOTICES}=' + JSON.stringify(data) + ';',
+  DATA: 'const {FLAT,ICONS,DEFAULTS,NOTICES,STYLED,photos}=' + JSON.stringify(data) + ';',
   APP: app,
 }).reduce((s, [key, v]) => s.replace('/*' + key + '*/', () => v), html);
 fs.writeFileSync('build/index.html', output);

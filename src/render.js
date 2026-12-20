@@ -133,6 +133,20 @@ let worker,
   busy = 0;
 const meshKey = (i, g) => JSON.stringify(cadSpec(i, g));
 for (const k of Object.keys(DEFAULTS)) meshCache.set(meshKey(newItem(k), gridDefault), DEFAULTS[k]);
+const flatDefaults = { ...gridDefault, flat: true };
+for (const k of Object.keys(FLAT)) meshCache.set(meshKey(newItem(k), flatDefaults), FLAT[k]);
+for (const style of designs)
+  for (const kind of library) {
+    const bytes = STYLED[style + kind];
+    if (bytes) {
+      const data = fflate.gunzipSync(Uint8Array.from(atob(bytes), (c) => c.charCodeAt(0)));
+      meshCache.set(
+        meshKey({ ...newItem(kind), style }, flatDefaults),
+        JSON.parse(fflate.strFromU8(data)),
+      );
+    }
+  }
+const preloadSize = meshCache.size;
 const getStep = (i, g) => getMesh(i, g, true);
 function getMesh(i, g, step = false) {
   const key = (step ? 'step:' : '') + meshKey(i, g);
@@ -153,9 +167,7 @@ function getMesh(i, g, step = false) {
       else {
         if (meshCache.size > 210) {
           const visible = new Set(P.items.map((i) => meshKey(i, P.grid)));
-          const old = [...meshCache.keys()]
-            .slice(Object.keys(DEFAULTS).length)
-            .find((key) => !visible.has(key));
+          const old = [...meshCache.keys()].slice(preloadSize).find((key) => !visible.has(key));
           if (old) meshCache.delete(old);
         }
         meshCache.set(id, mesh);

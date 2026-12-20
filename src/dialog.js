@@ -30,6 +30,10 @@ function gridDialog(g) {
   dialog(
     'Grid &amp; fit',
     '<p>Applies to all boards. Standard sizes come from IKEA. Slot and clip dimensions are <b>estimates</b>. Measure before printing.</p>' +
+      '<h3>Mounting surface</h3><div class="row"><button id="woodFit" class="border">SKÅDIS · 5.2 mm</button><button id="metalFit" class="border">BRÄNNBOLL · 0.9 mm</button></div><p id="mountInfo"></p>' +
+      '<label class="check"><input type="checkbox" id="flatLock" ' +
+      (g.flat ? 'checked' : '') +
+      '>Flat T · 2 mm exposed grip</label><p>Off selects Compact V3. Changing system requires matching holders and clips. Print a fit test first.</p>' +
       '<div class="fitBox"><h3>Twist-Lock fit <span id="fitLabel"></span></h3><div class="fitChoice">' +
       Object.entries(fitProfiles)
         .map(
@@ -70,22 +74,50 @@ function gridDialog(g) {
     true,
   );
   const showFit = () => {
-    const active = fitName({ sidePlay: val('sidePlay'), backPlay: val('backPlay') });
+    const mount = { flat: $('#flatLock').checked, boardT: val('boardT') };
+    const fits = profilesFor(mount);
+    $('#mountInfo').textContent =
+      (mount.boardT < 2
+        ? 'Thin steel · verify slot spacing, usable panel area and rear obstructions. '
+        : '') +
+      'Thickness is an estimate. Presets reset fit and change all clips, keeping the board layout.';
+    for (const b of $$('[data-fit]')) {
+      const f = fits[b.dataset.fit];
+      b.querySelector('small').textContent =
+        f.sidePlay.toFixed(2) + ' / ' + f.backPlay.toFixed(2) + ' mm';
+    }
+    const active = fitName({ ...mount, sidePlay: val('sidePlay'), backPlay: val('backPlay') });
     $('#fitLabel').textContent = active;
     for (const b of $$('[data-fit]')) b.setAttribute('aria-pressed', String(b.dataset.fit === active));
   };
   for (const b of $$('[data-fit]'))
     b.onclick = () => {
-      for (const [key, value] of Object.entries(fitProfiles[b.dataset.fit]))
+      for (const [key, value] of Object.entries(
+        profilesFor({ flat: $('#flatLock').checked, boardT: val('boardT') })[b.dataset.fit],
+      ))
         $('#modal #n-' + key).value = value;
       showFit();
     };
-  for (const key of ['sidePlay', 'backPlay']) $('#modal #n-' + key).oninput = showFit;
+  for (const [id, t] of [
+    ['woodFit', 5.2],
+    ['metalFit', 0.9],
+  ])
+    $('#' + id).onclick = () => {
+      $('#flatLock').checked = true;
+      $('#modal #n-boardT').value = t;
+      $('[data-fit=Mid]').click();
+    };
+  $('#flatLock').onchange = showFit;
+  for (const key of ['boardT', 'sidePlay', 'backPlay']) $('#modal #n-' + key).oninput = showFit;
   showFit();
 }
 const val = (k) => $('#modal #n-' + k).valueAsNumber;
 function setGrid() {
-  const grid = { short: $('#short').checked, blocked: $('#blocked').checked };
+  const grid = {
+    flat: $('#flatLock').checked,
+    short: $('#short').checked,
+    blocked: $('#blocked').checked,
+  };
   for (let k in settings) grid[k] = val(k);
   const p = { ...P, grid, items: [] };
   try {
@@ -122,6 +154,12 @@ function action(a) {
     case 'redo':
       historyMove(redo, undo);
       break;
+    case 'design':
+      designPicker(false);
+      break;
+    case 'designOne':
+      designPicker(true);
+      break;
     case 'catalog':
       catalog();
       break;
@@ -148,6 +186,18 @@ function action(a) {
             'Maker station',
             '12 holders for printing, electronics and tools',
           ) +
+          option(
+            'metalWall',
+            'layout-grid',
+            'BRÄNNBOLL · side panel',
+            'Estimate · 360 × 360 mm work area, 0.9 mm steel. Verify slots and obstructions.',
+          ) +
+          option(
+            'designWall',
+            'blocks',
+            'Design comparison',
+            'Four matching sets · box, hook and drill index',
+          ) +
           option('hookWall', 'layout-grid', 'Hook bars', 'Four 8-hook bars · 20 mm centers') +
           option('example', 'layout-template', 'Open sample wall') +
           option(
@@ -167,6 +217,8 @@ function action(a) {
       else fail(Error('Enter a project name.'));
       break;
     case 'new':
+    case 'metalWall':
+    case 'designWall':
     case 'hookWall':
     case 'completeSet':
     case 'makerWall':
@@ -175,15 +227,19 @@ function action(a) {
       const p =
         a === 'new'
           ? empty()
-          : a === 'hookWall'
-            ? hookWall()
-            : a === 'completeSet'
-              ? completeSet()
-              : a === 'makerWall'
-                ? makerWall()
-                : a === 'workshop'
-                  ? workshop()
-                  : example();
+          : a === 'metalWall'
+            ? metalWall()
+            : a === 'designWall'
+              ? designWall()
+              : a === 'hookWall'
+                ? hookWall()
+                : a === 'completeSet'
+                  ? completeSet()
+                  : a === 'makerWall'
+                    ? makerWall()
+                    : a === 'workshop'
+                      ? workshop()
+                      : example();
       cam.three = false;
       cam.hand = false;
       commit(p, p.items[0]?.id || p.boards[0].id, true);
@@ -232,6 +288,12 @@ function action(a) {
               )
             : '') +
           option(
+            'bridge',
+            'panels-top-left',
+            'Board connector · 3MF',
+            'Side-by-side boards · one link and two matching clips',
+          ) +
+          option(
             'sample',
             'ruler',
             'Fit test · 3MF',
@@ -248,6 +310,24 @@ function action(a) {
           '</p><div class="error"></div>',
       );
       break;
+    case 'bridge':
+      dialog(
+        'Board connector',
+        '<p>Measure between two slot centers on the same row across the seam. Use only on aligned, independently mounted boards of equal thickness. This is an alignment aid.</p>' +
+          number('span', 'Slot center distance', P.grid.pitch, 30, 160, 0.1) +
+          '<p>' +
+          lockName(P.grid) +
+          ' · ' +
+          fitName(P.grid) +
+          ' · ' +
+          P.grid.boardT +
+          ' mm panel</p>' +
+          footer('bridgeFile', 'Download 3MF'),
+      );
+      break;
+    case 'bridgeFile':
+      exportBridge(val('span')).catch(fail);
+      break;
     case 'lockPreview':
       previewLock().catch(fail);
       break;
@@ -263,7 +343,7 @@ function action(a) {
       gridDialog(P.grid);
       break;
     case 'defaultGrid':
-      gridDialog(gridDefault);
+      gridDialog({ ...gridDefault, flat: true });
       break;
     case 'setGrid':
       setGrid();
@@ -419,6 +499,7 @@ function action(a) {
         'Help &amp; sources',
         '<h3>Plan a wall</h3><p>Click the project name to start over or open the example. In Front view drag holders or boards. Alt disables edge snapping. Add board lets you arrange a row or grid.</p>' +
           '<p>Arrow keys move the selection. Delete removes it. Ctrl+D duplicates it. Scroll to zoom, F to fit. In 3D, drag to orbit, right-drag to pan and Ctrl-drag a holder to reposition it. Double-click a holder to inspect it. Use the project menu to open Tool collection.</p>' +
+          '<h3>Flat T references</h3><p>Parametric redesign. <a target="_blank" rel="noopener" href="https://makerworld.com/en/models/859600">samulski · Twist Clip</a> (CC BY-NC 4.0, based on LineArcLine), <a target="_blank" rel="noopener" href="https://makerworld.com/en/models/2674413">OGvncnt · steel fit</a> (CC BY 4.0) and <a target="_blank" rel="noopener" href="https://makerworld.com/en/models/904229">RobVanBobbert · alignment concept</a>. BRÄNNBOLL layout is an estimate. Check for rails, hidden holes and clearance behind the sheet.</p>' +
           '<h3>Measurements</h3><p><a target="_blank" rel="noopener" href="https://www.ikea.com/de/de/p/skadis-lochplatte-weiss-10321618/">IKEA Germany</a> lists widths of 36, 56 and 76 cm at 56 cm high. Slot estimates follow <a target="_blank" rel="noopener" href="https://vertex.mintmotive.com.au/learn/skadis">VERTEX</a> and <a target="_blank" rel="noopener" href="https://marketplace.autodesk.com/apps/880f2e71-a0b1-41ec-b148-294452d2419c">Skadis Generator</a>. Margins and four mounting points are estimated from photos. Adjust Grid &amp; fit before printing.</p>' +
           '<h3>Printing</h3><p>' +
           notice +
@@ -438,13 +519,16 @@ async function previewLock() {
   const g = P.grid,
     i = newItem('test');
   dialog(
-    'Compact Twist-Lock · ' + fitName(g),
-    '<p>Insert vertically, then turn clockwise until the grip meets the stop. The shoulder sits inside the rim.</p>' +
+    (g.flat ? 'Flat T · ' : 'Compact Twist-Lock · ') + fitName(g),
+    '<p>Insert vertically, then turn clockwise until the grip meets the stop.</p>' +
       '<canvas id="keyView" width="800" height="470" aria-label="Mount and quarter-turn grip"></canvas>' +
       '<div class="row"><label for="keyAngle">Turn angle</label><strong id="degrees">90°</strong></div>' +
       '<input type="range" id="keyAngle" min="0" max="90" value="90" style="--pct:100%">' +
       '<div class="row"><span>Insert</span><span>Locked</span></div>' +
-      '<p>3 mm seat · 2.5 mm recess · 5 mm exposed grip. Prototype without a detent. Check the fit before use.</p>' +
+      (g.flat
+        ? '<p>2 mm seat · 1 mm recess · 2 mm exposed grip.'
+        : '<p>3 mm seat · 2.5 mm recess · 5 mm exposed grip.') +
+      ' Prototype without a detent. Check the fit before use.</p>' +
       '<div class="error"></div>' +
       btn('settings', 'settings-2', 'Change fit', 'wide', 'Change fit · ' + fitName(g)) +
       btn('sample', 'download', 'Download fit test', 'primary wide', 'Fit test · L / M / T · 3MF'),
@@ -478,7 +562,7 @@ function catalog(term = '', pos = 0) {
     for (const tile of gallery.children) tile.hidden = !keys.includes(tile.dataset.key);
   }
   for (const k of library) {
-    const item = newItem(k),
+    const item = libraryItem(k),
       { W, D, H } = dims(item, P.grid);
     const tile = document.createElement('article');
     tile.dataset.key = k;
@@ -509,11 +593,65 @@ function catalog(term = '', pos = 0) {
       addAtFree(item);
     };
     gallery.append(tile);
-    drawPreview(tile.querySelector('canvas'), DEFAULTS[k], item.color);
+    libraryThumb(tile.querySelector('canvas'), k);
   }
   search.value = term;
   search.oninput = filter;
   filter();
   search.focus();
   gallery.scrollTop = pos;
+}
+
+function designPicker(single) {
+  const item = current();
+  const descriptions = {
+    Slash: 'Three angled cuts and leaning ribs',
+    Flute: 'Scalloped edge and rounded flutes',
+    Peak: 'Twin valleys and a raised ridge',
+    Pulse: 'Stepped edge and staggered bars',
+  };
+  let chosen = (single ? item : P).style;
+  dialog(
+    'Design templates',
+    '<div class="designs">' +
+      designs
+        .map(
+          (name) =>
+            '<button data-design="' +
+            name +
+            '"><img alt="" src="' +
+            photos[name] +
+            '"><span><b>' +
+            name +
+            '</b><small>' +
+            descriptions[name] +
+            '</small></span></button>',
+        )
+        .join('') +
+      '</div><p>Each design changes the printed geometry. Flat fronts gain 1.4 mm of relief. Open or curved holders use the backplate pattern only. Colors and locks stay unchanged.</p>' +
+      '<div class="styleActions"><button data-design="">Plain</button><div class="grow"></div>' +
+      (item ? '<button id="applyOne">Apply to selection</button>' : '') +
+      '<button id="applyAll">Apply to all &amp; new</button></div>',
+  );
+  modal.classList.add('designDialog');
+  const sync = () => {
+    for (const b of $$('[data-design]'))
+      b.setAttribute('aria-pressed', String((chosen || '') === b.dataset.design));
+    $('#applyAll').classList.toggle('primary', !single);
+    $('#applyOne')?.classList.toggle('primary', single);
+  };
+  for (const b of $$('[data-design]'))
+    b.onclick = () => {
+      chosen = b.dataset.design || undefined;
+      sync();
+    };
+  const styled = (part) => {
+    const result = { ...part };
+    if (chosen) result.style = chosen;
+    else delete result.style;
+    return result;
+  };
+  if (item) $('#applyOne').onclick = () => commit(replaceItem(styled(item)), item.id);
+  $('#applyAll').onclick = () => commit({ ...styled(P), items: P.items.map(styled) });
+  sync();
 }

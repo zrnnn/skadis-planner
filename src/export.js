@@ -1,3 +1,18 @@
+const lockName = (g) => (g.flat ? (g.boardT < 2 ? 'Flat T · thin steel' : 'Flat T') : 'Twist-Lock');
+async function exportBridge(span) {
+  if (!(span >= 30 && span <= 160)) throw Error('Choose a distance from 30 to 160 mm.');
+  const g = P.grid,
+    link = newItem('test');
+  link.p.bridgeSpan = span;
+  const mesh = await getMesh(newItem('clip'), g);
+  const parts = [
+    { name: 'Alignment link ' + span + ' mm', mesh: await getMesh(link, g), group: 'Link' },
+  ];
+  for (let n = 1; n <= 2; n++)
+    parts.push({ name: lockName(g) + ' ' + fitName(g) + ' ' + n, mesh, group: 'Link' });
+  download(makeProject(parts), 'Link-' + span + 'mm.3mf', 'model/3mf');
+  modal.close();
+}
 const clipCount = (p) => p.items.reduce((n, i) => n + (dims(i, p.grid).span ? 2 : 1), 0);
 function download(data, name, type = 'application/octet-stream') {
   const url = URL.createObjectURL(new Blob([data], { type })),
@@ -10,22 +25,24 @@ function download(data, name, type = 'application/octet-stream') {
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 const filename = (s) => s.replace(/[^\p{L}\p{N}._-]+/gu, '-').slice(0, 65) || 'Wall';
-const baseName = (i, n) => String(n + 1).padStart(2, '0') + '-' + types[i.kind].name;
+const partName = (i) => types[i.kind].name + (i.style ? ' - ' + i.style : '');
+const baseName = (i, n) => String(n + 1).padStart(2, '0') + '-' + partName(i);
 const projectJSON = (p) => JSON.stringify(p, null, 2);
 async function calibrationParts(g) {
   const group = 'Fit test';
   const parts = [
     {
-      name: 'Shared seat · ' + fmt(g.boardT) + ' mm board',
+      name: lockName(g) + ' seat · ' + fmt(g.boardT) + ' mm board',
       mesh: await getMesh(newItem('test'), g),
       group,
     },
   ];
-  for (const [name, fit] of Object.entries(fitProfiles)) {
+  for (const [name, fit] of Object.entries(profilesFor(g))) {
     const mesh = await getMesh(newItem('clip'), { ...g, ...fit });
     parts.push({
       name:
-        'Twist-Lock ' +
+        lockName(g) +
+        ' ' +
         name +
         ' (' +
         name[0] +
@@ -136,7 +153,7 @@ function plan(p) {
       '<tr><th>' +
       (n + 1) +
       '</th><td>' +
-      types[i.kind].name +
+      partName(i) +
       '<br>' +
       colors[i.color] +
       '</td><td>P' +
@@ -188,10 +205,12 @@ function plan(p) {
     '</table>' +
     '<p><b>' +
     clipCount(p) +
-    ' × Twist-Lock · ' +
+    ' × ' +
+    lockName(g) +
+    ' · ' +
     fitName(g) +
     '</b> additional pieces.</p><p>¹ Width × Depth × Height excluding clips. Twist locks extend ' +
-    fmt(g.boardT + g.backPlay + 3) +
+    fmt(g.boardT + g.backPlay + (g.flat ? 5 : 3)) +
     ' mm behind the front face. Colors are for planning only. File numbers match holder IDs.</p>' +
     '<h2>Grid and fit · estimates only</h2>' +
     Object.entries(settings)
@@ -236,7 +255,7 @@ async function exportFiles(mode) {
     try {
       if (mode === 'one') {
         download(
-          make3mf(await getMesh(selectedItem, p.grid), types[selectedItem.kind].name),
+          make3mf(await getMesh(selectedItem, p.grid), partName(selectedItem)),
           name + '-' + baseName(selectedItem, p.items.indexOf(selectedItem)) + '.3mf',
           'model/3mf',
         );
@@ -248,7 +267,7 @@ async function exportFiles(mode) {
           parts.push({ name: baseName(i, n), mesh: await getMesh(i, p.grid), group: 'Holders' });
         const mesh = await getMesh(newItem('clip'), p.grid);
         for (let n = 1; n <= clipCount(p); n++)
-          parts.push({ name: 'Twist-Lock ' + fitName(p.grid) + ' ' + n, mesh, group: 'Clips' });
+          parts.push({ name: lockName(p.grid) + ' ' + fitName(p.grid) + ' ' + n, mesh, group: 'Clips' });
       }
       download(makeProject(parts), name + (sample ? '-Fit test' : '-Bambu') + '.3mf', 'model/3mf');
       toast('3MF ready. Select your printer in Bambu Studio.');
@@ -264,7 +283,9 @@ async function exportFiles(mode) {
       notice +
         '\n\n' +
         planText +
-        '\n\nTwist-Lock ' +
+        '\n\n' +
+        lockName(p.grid) +
+        ' ' +
         clipCount(p) +
         ' copies · ' +
         fitName(p.grid) +
@@ -285,8 +306,13 @@ async function exportFiles(mode) {
         'Checking ' + types[i.kind].name + ' (' + (n + 1) + ' of ' + all.length + ') …';
       $('progress').value = n / all.length;
       const mesh = await getMesh(i, p.grid),
-        base = i.kind === 'clip' ? '00-Twist-Lock' : i.kind === 'test' ? '00-Fit test' : baseName(i, n);
-      files['3MF/' + base + '.3mf'] = make3mf(mesh, types[i.kind].name);
+        base =
+          i.kind === 'clip'
+            ? '00-' + lockName(p.grid)
+            : i.kind === 'test'
+              ? '00-Fit test'
+              : baseName(i, n);
+      files['3MF/' + base + '.3mf'] = make3mf(mesh, partName(i));
       files['STEP/' + base + '.step'] = await getStep(i, p.grid);
       await new Promise((resolve) => setTimeout(resolve, 1));
     }
