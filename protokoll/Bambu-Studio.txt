@@ -1,0 +1,17 @@
+Bambu Studio 02.09.02.65 · Offline-Slicing mit Stützen
+Datei | Status | Höhe in mm | Segmente mit Stützen
+00-Passprobe.3mf | OK | 32.00 | 68
+01-Box.3mf | OK | 90.00 | 251
+02-Werkzeugleiste.3mf | OK | 52.00 | 149
+03-Stiftebecher.3mf | OK | 112.00 | 324
+04-Ablage.3mf | OK | 70.00 | 202
+05-Haken.3mf | OK | 66.00 | 178
+06-Haken.3mf | OK | 66.00 | 178
+07-Haken.3mf | OK | 66.00 | 178
+Edited.3mf | OK | 90.00 | 251
+bin-std.3mf | OK | 90.00 | 251
+cup-std.3mf | OK | 112.00 | 324
+hook-std.3mf | OK | 66.00 | 178
+rack-std.3mf | OK | 52.00 | 144
+test-std.3mf | OK | 32.00 | 68
+tray-std.3mf | OK | 60.00 | 162

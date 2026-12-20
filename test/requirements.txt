@@ -1,0 +1,5 @@
+lib3mf==2.5.0
+lxml==6.2.1
+networkx==3.7
+numpy==2.5.5
+trimesh==5.2.5

@@ -1,0 +1,298 @@
+const wall = document.querySelector('#wall'),
+  ctx = wall.getContext('2d');
+const cam = { zoom: 1, dx: 0, dy: 0, three: false, yaw: 0.52, elev: 0.34, measure: true, hand: false };
+let mapping,
+  hit = [],
+  boardHit = [],
+  drag = null,
+  ghost = null,
+  space = false,
+  frame = 0;
+function refresh() {
+  if (!frame)
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      paint();
+    });
+}
+function resetView() {
+  Object.assign(cam, { dx: 0, dy: 0, zoom: 1, yaw: 0.52, elev: 0.34 });
+  refresh();
+}
+const rad = (c, x, y, w, h, r) => {
+  c.beginPath();
+  c.roundRect(x, y, w, h, r);
+};
+function line(c, a, b, d, e) {
+  c.beginPath();
+  c.moveTo(a, b);
+  c.lineTo(d, e);
+  c.stroke();
+}
+function boardPaint(c, b, g, scale, three) {
+  let w = b.w,
+    h = b.h,
+    dark = b.tone === 'black',
+    wood = b.tone === 'wood';
+  c.save();
+  rad(c, 0, 0, w, h, 13);
+  c.fillStyle = dark ? '#333640' : wood ? '#c19870' : '#fff';
+  c.shadowColor = '#17223630';
+  c.shadowBlur = 18 * scale;
+  c.shadowOffsetY = 12 * scale;
+  c.shadowOffsetX = 4 * scale;
+  c.fill();
+  c.restore();
+  c.save();
+  c.translate(three ? Math.tan(cam.yaw) * g.boardT : 0, three ? -Math.tan(cam.elev) * g.boardT : 3);
+  rad(c, 0, 0, w, h, 13);
+  c.fillStyle = dark ? '#22232a' : wood ? '#ac8359' : '#c6c7c9';
+  c.fill();
+  c.restore();
+  let grad = c.createLinearGradient(0, 0, w * 0.45, h);
+  grad.addColorStop(0, dark ? '#464850' : wood ? '#ebd1af' : '#fffefa');
+  grad.addColorStop(1, dark ? '#33353c' : wood ? '#d9b78c' : '#f3f2ee');
+  rad(c, 0, 0, w, h, 13);
+  c.fillStyle = grad;
+  c.fill();
+  c.lineWidth = 1;
+  c.strokeStyle = '#21263118';
+  c.stroke();
+  const { list } = holes(b, g),
+    sw = g.slotW,
+    sh = g.slotH;
+  const path = new Path2D();
+  for (const h of list) path.roundRect(h.x - sw / 2, h.y - sh / 2, sw, sh, sw / 2);
+  c.save();
+  c.translate(0.4, 1.3);
+  c.fillStyle = dark ? '#ffffff30' : '#fff';
+  c.fill(path);
+  c.restore();
+  c.fillStyle = dark ? '#181a20' : wood ? '#967757' : '#b9b9b7';
+  c.fill(path);
+  c.save();
+  c.clip(path);
+  c.translate(-1, -2);
+  c.strokeStyle = dark ? '#0008' : '#53535572';
+  c.lineWidth = 1.5;
+  c.stroke(path);
+  c.restore();
+  for (const { x, y, blocked } of list)
+    if (blocked) {
+      let s = c.createLinearGradient(x - 5, y - 7, x + 5, y + 7);
+      s.addColorStop(0, '#fff');
+      s.addColorStop(0.55, '#dddee1');
+      s.addColorStop(1, '#acb0b4');
+      c.beginPath();
+      c.arc(x, y, 7.8, 0, 2 * Math.PI);
+      c.fillStyle = s;
+      c.fill();
+      c.strokeStyle = '#858990';
+      c.lineWidth = 0.85;
+      c.stroke();
+      c.lineWidth = 1.7;
+      c.strokeStyle = '#787d85';
+      line(c, x - 3, y, x + 3, y);
+      line(c, x, y - 3, x, y + 3);
+    }
+}
+function drawDimension(x, y, n, label, rot = false) {
+  ctx.save();
+  ctx.translate(x, y);
+  if (rot) ctx.rotate(-Math.PI / 2);
+  ctx.font = '650 12px Manrope, sans-serif';
+  ctx.fillStyle = '#5e697c';
+  ctx.strokeStyle = '#9ca6b7';
+  ctx.lineWidth = 1;
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'center';
+  let a = ctx.measureText(label).width / 2 + 10;
+  if (n > 2 * a + 12) {
+    line(ctx, 0, 0, n / 2 - a, 0);
+    line(ctx, n / 2 + a, 0, n, 0);
+    line(ctx, 0, -5, 0, 5);
+    line(ctx, n, -5, n, 5);
+    ctx.fillText(label, n / 2, -0.4);
+  }
+  ctx.restore();
+}
+const boardImages = new Map();
+function boardImage(b, g, s) {
+  // Cache für große Raster. Das Bild enthält keine interaktiven Markierungen.
+  const k = Math.max(
+    0.12,
+    Math.min(2.5, 2100 / Math.max(b.w, b.h), Math.ceil(s * devicePixelRatio * 2) / 2),
+  );
+  const key = JSON.stringify([
+    b.w,
+    b.h,
+    b.tone,
+    g,
+    k,
+    cam.three ? cam.yaw : 0,
+    cam.three ? cam.elev : 0,
+  ]);
+  if (boardImages.has(key)) return boardImages.get(key);
+  const cv = document.createElement('canvas'),
+    p = 52;
+  cv.width = (b.w + p * 2) * k;
+  cv.height = (b.h + p * 2) * k;
+  const c = cv.getContext('2d');
+  c.scale(k, k);
+  c.translate(p, p);
+  boardPaint(c, b, g, k, cam.three);
+  const im = { cv, p, w: cv.width / k, h: cv.height / k };
+  if (boardImages.size >= 7) boardImages.delete(boardImages.keys().next().value);
+  boardImages.set(key, im);
+  return im;
+}
+function paint() {
+  const W = wall.clientWidth,
+    H = wall.clientHeight,
+    ratio = Math.min(2, window.devicePixelRatio || 1);
+  if (!W || !H) return;
+  if (wall.width !== Math.round(W * ratio) || wall.height !== Math.round(H * ratio)) {
+    wall.width = Math.round(W * ratio);
+    wall.height = Math.round(H * ratio);
+  }
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const e = extent(P),
+    three = cam.three,
+    g = P.grid;
+  const v = viewAt(three ? cam.yaw : 0, three ? cam.elev : 0);
+  const edge = W < 530 ? (cam.measure && !three ? 66 : 34) : cam.measure && !three ? 114 : 74;
+  const ht = H < 500 ? 132 : 224;
+  const zoom =
+    Math.max(
+      0.01,
+      Math.min(
+        (W - edge) / (e.w * v.c + (three ? 120 : 0)),
+        (H - ht) / (e.h * v.t + Math.abs(v.s * v.u) * e.w + (three ? 85 : 0)),
+      ),
+    ) * cam.zoom;
+  const centerX = W / 2 + cam.dx + (cam.measure && !three ? 10 : 0),
+    centerY = H / 2 + cam.dy - (cam.measure && !three ? 0 : 10);
+  const ox = centerX - (e.x + e.w / 2) * zoom * v.c,
+    oy = centerY - zoom * ((e.y + e.h / 2) * v.t + (e.x + e.w / 2) * v.s * v.u);
+  const screen = (x, y) => [ox + zoom * x * v.c, oy + zoom * (x * v.s * v.u + y * v.t)];
+  const inverse = (a, b) => {
+    let x = (a - ox) / zoom / v.c;
+    return { x, y: ((b - oy) / zoom - x * v.s * v.u) / v.t };
+  };
+  mapping = { screen, inverse, zoom, centerX, centerY };
+  hit = [];
+  boardHit = [];
+  const rects = P.boards.map((b) => (ghost?.board?.id === b.id ? ghost.board : b));
+  for (let b of rects) {
+    const [x, y] = screen(b.x, b.y);
+    ctx.save();
+    ctx.transform(zoom * v.c, zoom * v.s * v.u, 0, zoom * v.t, x, y);
+    const im = boardImage(b, g, zoom);
+    ctx.drawImage(im.cv, -im.p, -im.p, im.w, im.h);
+    if (b.id === selected && !three) {
+      ctx.strokeStyle = ghost?.bad ? '#db4555' : '#335ee9';
+      ctx.lineWidth = 2 / zoom;
+      rad(ctx, -3 / zoom, -3 / zoom, b.w + 6 / zoom, b.h + 6 / zoom, 15);
+      ctx.stroke();
+    }
+    ctx.restore();
+    boardHit.push(b);
+  }
+  if (cam.measure && !three && !ghost?.board) {
+    let [x, y] = screen(e.x, e.y);
+    drawDimension(x, y - 26, e.w * zoom, fmt(e.w / 10) + ' cm');
+    drawDimension(x - 26, y + e.h * zoom, e.h * zoom, fmt(e.h / 10) + ' cm', true);
+  }
+  const moving = ghost?.item,
+    items = P.items.filter((i) => !moving || i.id !== moving.id);
+  if (moving) items.push(moving);
+  const projected = [];
+  for (let i of items) {
+    const b = rects.find((b) => b.id === i.b);
+    if (!b) continue;
+    const r = bounds(i, g),
+      [x, y] = screen(b.x + r.x + r.w / 2, b.y + r.y + r.h);
+    const mesh = meshCache.get(meshKey(i, g));
+    if (!mesh) {
+      // Während der Berechnung nur die tatsächliche Grundfläche zeigen.
+      const box = {
+        x: x - (r.w * zoom * v.c) / 2,
+        y: y - r.h * zoom * v.t,
+        w: r.w * zoom * v.c,
+        h: r.h * zoom * v.t,
+      };
+      ctx.save();
+      ctx.fillStyle = i.color + '60';
+      ctx.strokeStyle = i.color;
+      ctx.setLineDash([5, 4]);
+      rad(ctx, box.x, box.y, box.w, box.h, 3);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+      hit.push({ ...box, i });
+      if (i === moving) getMesh(i, g).then(refresh).catch(fail);
+      continue;
+    }
+    const img = renderPart(
+      mesh,
+      i.color,
+      three ? cam.yaw : -0.065,
+      three ? cam.elev : 0.29,
+      three && drag ? 230 : 420,
+      true,
+    );
+    const area = { x: x + img.x * zoom, y: y + img.y * zoom, w: img.w * zoom, h: img.h * zoom };
+    projected.push({ i, b, x, y, img, area, z: (b.x + r.x) * v.s * v.t - (b.y + r.y) * v.u });
+  }
+  projected.sort((a, b) => a.z - b.z);
+  for (const { i, b, img, area: r } of projected) {
+    const active = !three && (moving ? moving.id === i.id : i.id === selected);
+    ctx.save();
+    ctx.shadowOffsetY = Math.min(24, zoom * 11);
+    ctx.shadowOffsetX = Math.min(12, zoom * 4);
+    ctx.shadowBlur = Math.min(32, zoom * 13);
+    ctx.shadowColor = '#1a213b50';
+    ctx.globalAlpha = moving === i ? 0.82 : 1;
+    ctx.drawImage(img.canvas, r.x, r.y, r.w, r.h);
+    ctx.restore();
+    if (active) {
+      ctx.save();
+      ctx.strokeStyle = ghost?.bad ? '#ce3d4d' : '#315ff6';
+      ctx.lineWidth = 1.7;
+      rad(ctx, r.x - 7, r.y - 7, r.w + 14, r.h + 14, 6);
+      ctx.stroke();
+      ctx.fillStyle = 'white';
+      ctx.lineWidth = 1.6;
+      for (let x of [r.x - 7, r.x + r.w + 7])
+        for (let y of [r.y - 7, r.y + r.h + 7]) {
+          rad(ctx, x - 3, y - 3, 6, 6, 1.5);
+          ctx.fill();
+          ctx.stroke();
+        }
+      if (moving) {
+        const { span } = dims(i, g);
+        for (let d of new Set([0, span])) {
+          let [x, y] = screen(b.x + i.x + d, b.y + i.y);
+          ctx.beginPath();
+          ctx.arc(x, y, 5, 0, 2 * Math.PI);
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+    hit.push({ ...r, i });
+  }
+  $('#percent').textContent = Math.round(cam.zoom * 100) + ' %';
+}
+function zoomBy(f, x = mapping?.centerX, y = mapping?.centerY) {
+  if (!mapping) return;
+  let old = cam.zoom;
+  cam.zoom = clamp(old * f, 0.25, 6);
+  cam.dx += (x - mapping.centerX) * (1 - cam.zoom / old);
+  cam.dy += (y - mapping.centerY) * (1 - cam.zoom / old);
+  refresh();
+}
+new ResizeObserver(refresh).observe(wall);
+document.fonts.ready.then(refresh);

@@ -1,0 +1,7 @@
+node_modules/
+build/
+output/
+slice/config/
+slice/cache/
+slice/data/
+*.gcode

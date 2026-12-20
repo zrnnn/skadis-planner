@@ -1,0 +1,326 @@
+// Schema für Bibliothek, Eingabefelder und OpenSCAD-Parameter
+const colors = {
+  '#6487ec': 'Kornblume',
+  '#f5935c': 'Aprikose',
+  '#66b6a1': 'Eukalyptus',
+  '#edbd55': 'Honig',
+  '#bd9be0': 'Flieder',
+  '#f1f0eb': 'Kreide',
+  '#525866': 'Graphit',
+};
+const palette = Object.keys(colors);
+const types = {
+  bin: {
+    name: 'Box',
+    color: 0,
+    params: {
+      W: ['Breite', 70, 220, 160],
+      D: ['Tiefe', 42, 140, 80],
+      H: ['Höhe', 44, 155, 90],
+      wall: ['Wandstärke', 2, 5, 3, 0.2],
+      count: ['Fächer', 1, 5, 1, 1, ''],
+    },
+  },
+  tray: {
+    name: 'Ablage',
+    color: 2,
+    params: {
+      W: ['Breite', 80, 240, 200],
+      D: ['Tiefe', 40, 140, 90],
+      H: ['Rückenhöhe', 38, 125, 60],
+      rim: ['Randhöhe', 9, 35, 16],
+      wall: ['Stärke', 3, 5, 4, 0.2],
+    },
+  },
+  cup: {
+    name: 'Stiftebecher',
+    color: 1,
+    params: {
+      W: ['Durchmesser', 52, 122, 84],
+      H: ['Höhe', 55, 175, 112],
+      wall: ['Wandstärke', 2, 5, 3, 0.2],
+    },
+  },
+  rack: {
+    name: 'Werkzeugleiste',
+    color: 3,
+    params: {
+      count: ['Bohrungen', 2, 8, 5, 1, ''],
+      hole: ['Loch-Ø', 6, 22, 18],
+      bridge: ['Stegbreite', 5, 12, 10],
+      H: ['Rückenhöhe', 38, 105, 52],
+      shelf: ['Stärke', 6, 22, 12],
+    },
+  },
+  hook: {
+    name: 'Haken',
+    color: 4,
+    params: {
+      D: ['Ausladung', 34, 95, 58],
+      H: ['Rückenhöhe', 44, 100, 66],
+      arm: ['Armbreite', 10, 26, 18],
+      rise: ['Hakenhöhe', 16, 38, 28],
+    },
+  },
+  test: { name: 'Passprobe', color: 6, params: {} },
+};
+const library = Object.keys(types).filter((k) => k !== 'test');
+const settings = {
+  pitch: ['Raster X', 30, 50, 40],
+  pitchY: ['Raster Y', 30, 50, 40],
+  shift: ['Versatz X', 10, 25, 20],
+  shiftY: ['Versatz Y', 10, 25, 20],
+  left: ['Rand links', 8, 60, 20],
+  top: ['Rand oben', 10, 60, 20],
+  right: ['Rand rechts', 8, 60, 20],
+  bottom: ['Rand unten', 10, 60, 20],
+  slotW: ['Lochbreite', 4, 7, 5],
+  slotH: ['Lochhöhe', 12, 20, 15],
+  boardT: ['Plattenstärke', 3, 9, 5.2],
+  sidePlay: ['Spiel je Seite', 0.15, 0.6, 0.3],
+  backPlay: ['Spiel hinten', 0.15, 1, 0.4],
+};
+const defaults = (schema) => Object.fromEntries(Object.entries(schema).map(([k, v]) => [k, v[3]]));
+const gridDefault = { ...defaults(settings), short: true, blocked: true };
+const params = (k) => defaults(types[k].params);
+const round = (x) => Math.round(x * 1e4) / 1e4;
+const clamp = (x, a, b) => Math.max(a, Math.min(x, b));
+function dims(item, g) {
+  let { kind: k, p } = item,
+    { W, H, D } = p;
+  if (k === 'rack') {
+    W = p.count * (p.hole + p.bridge) + 12;
+    D = p.hole + 20;
+  }
+  if (k === 'cup') D = W + 3;
+  if (k === 'hook') W = 32;
+  if (k === 'test') {
+    W = 24;
+    H = 32;
+    D = 3.6;
+  }
+  const maxWidth = k === 'cup' ? W - 22 : W - 21;
+  const span = ['hook', 'test'].includes(k)
+    ? 0
+    : round(g.pitch * Math.floor(maxWidth / g.pitch + 1e-8));
+  return { W, D, H, span, anchor: 12 };
+}
+function source(i, g) {
+  const { W, D, H, span, anchor } = dims(i, g);
+  const values = {
+    kind: i.kind,
+    ...i.p,
+    W,
+    D,
+    H,
+    span,
+    anchor,
+    slotW: g.slotW,
+    slotH: g.slotH,
+    boardT: g.boardT,
+    sidePlay: g.sidePlay,
+    backPlay: g.backPlay,
+  };
+  return (
+    Object.entries(values)
+      .map(([k, v]) => k + ' = ' + JSON.stringify(v) + ';')
+      .join('\n') +
+    '\n' +
+    SCAD
+  );
+}
+function holes(b, g) {
+  const rows = [],
+    list = [],
+    map = new Map();
+  for (let row = 0; ; row++) {
+    let y = round(g.top + Math.floor(row / 2) * g.pitchY + (row % 2 ? g.shiftY : 0));
+    if (y > b.h - g.bottom + 1e-6) break;
+    const offset = (row % 2 === 0) === g.short ? g.shift : 0,
+      line = [];
+    for (let col = 0; ; col++) {
+      let x = round(g.left + offset + col * g.pitch);
+      if (x > b.w - g.right + 1e-6) break;
+      let h = { x, y, row, col, blocked: false };
+      line.push(h);
+      list.push(h);
+      map.set(x + ',' + y, h);
+    }
+    rows.push(line);
+  }
+  if (g.blocked)
+    for (const r of [rows[0], rows.at(-1)])
+      if (r?.length) {
+        r[0].blocked = true;
+        r.at(-1).blocked = true;
+      }
+  return { list, map, rows };
+}
+function bounds(i, g) {
+  const { W, H, span, anchor } = dims(i, g);
+  return { x: i.x + span / 2 - W / 2, y: i.y - anchor, w: W, h: H };
+}
+const overlaps = (a, b, pad = 0) =>
+  a.x < b.x + b.w + pad - 1e-5 &&
+  a.x + a.w + pad > b.x + 1e-5 &&
+  a.y < b.y + b.h + pad - 1e-5 &&
+  a.y + a.h + pad > b.y + 1e-5;
+function fits(i, P, grid, others) {
+  const b = P.boards.find((b) => b.id === i.b),
+    g = P.grid,
+    r = bounds(i, g);
+  if (!b || r.x < 0 || r.y < 0 || r.x + r.w > b.w + 1e-5 || r.y + r.h > b.h + 1e-5) return false;
+  grid = grid || holes(b, g);
+  const { span } = dims(i, g);
+  for (const x of [i.x, round(i.x + span)]) {
+    let h = grid.map.get(x + ',' + i.y);
+    if (!h || h.blocked) return false;
+  }
+  // Freiraum für Schraubköpfe und zum Absenken beim Einhängen
+  if (g.blocked)
+    for (const row of [grid.rows[0], grid.rows.at(-1)])
+      if (row?.length)
+        for (const h of [row[0], row.at(-1)])
+          if (overlaps(r, { x: h.x - 9, y: h.y - 9, w: 18, h: 18 }, 2)) return false;
+  return !(others || P.items).some((j) => {
+    if (j.b !== i.b || j.id === i.id) return false;
+    const u = bounds(j, g);
+    return overlaps({ ...r, y: r.y - 5, h: r.h + 10 }, u, 2);
+  });
+}
+// Ziel ist der Mittelpunkt des Halters, gespeichert wird immer der linke Anker
+function nearest(item, b, x, y, P, radius = Infinity) {
+  const g = P.grid,
+    { H, span, anchor } = dims(item, g);
+  const grid = holes(b, g),
+    tx = x - span / 2,
+    ty = y - H / 2 + anchor;
+  const candidates = grid.list
+    .map((h) => [h, Math.hypot(tx - h.x, ty - h.y)])
+    .filter((a) => a[1] <= radius)
+    .sort((a, b) => a[1] - b[1]);
+  for (const [h] of candidates) {
+    const i = { ...item, b: b.id, x: h.x, y: h.y };
+    if (fits(i, P, grid)) return i;
+  }
+}
+const uid = () => Math.random().toString(36).slice(2, 11);
+const newItem = (kind) => ({ id: uid(), kind, p: params(kind), color: palette[types[kind].color] });
+const newBoard = (w = 760, h = 560) => ({ id: uid(), w, h, x: 0, y: 0, tone: 'white' });
+function empty() {
+  return { version: 1, title: 'Meine Wand', grid: { ...gridDefault }, boards: [newBoard()], items: [] };
+}
+function example() {
+  const P = empty(),
+    b = P.boards[0];
+  P.title = 'Werkstattwand';
+  const add = (k, x, y, p = {}, c) => {
+    let i = newItem(k);
+    Object.assign(i.p, p);
+    if (c != null) i.color = palette[c];
+    let n = nearest(i, b, x, y, P);
+    if (n) P.items.push(n);
+  };
+  add('bin', 171, 154);
+  add('rack', 414, 140, { count: 6 });
+  add('cup', 625, 163);
+  add('tray', 224, 359, { W: 220, H: 70 });
+  add('hook', 454, 338);
+  add('hook', 534, 338);
+  add('hook', 614, 338);
+  return P;
+}
+function validate(P) {
+  function check(ok, msg = 'Unbekanntes Projektformat') {
+    if (!ok) throw new Error(msg);
+  }
+  const range = (x, a, b) => Number.isFinite(x) && x >= a && x <= b;
+  check(
+    P &&
+      P.version === 1 &&
+      typeof P.title === 'string' &&
+      P.title.length <= 65 &&
+      P.title.trim() &&
+      Array.isArray(P.items) &&
+      Array.isArray(P.boards),
+  );
+  check(
+    P.boards.length >= 1 && P.boards.length <= 16 && P.items.length <= 160,
+    'Erlaubt sind 1–16 Platten und bis zu 160 Halter.',
+  );
+  const g = P.grid;
+  check(g && typeof g.short === 'boolean' && typeof g.blocked === 'boolean');
+  for (const [k, [n, m, M]] of Object.entries(settings))
+    check(
+      range(g[k], m, M) && Math.abs(g[k] * 100 - Math.round(g[k] * 100)) < 1e-6,
+      n + ' muss zwischen ' + m + ' und ' + M + ' mm liegen (max. 2 Dezimalstellen).',
+    );
+  check(
+    Math.min(g.shift, g.pitch - g.shift) >= g.slotW + 2 ||
+      Math.min(g.shiftY, g.pitchY - g.shiftY) >= g.slotH + 2,
+    'Lochreihen zu dicht beieinander.',
+  );
+  check(
+    g.slotW - 2 * g.sidePlay >= 3.2 &&
+      g.slotH - g.slotW + 2 * Math.sqrt(g.sidePlay * (g.slotW - g.sidePlay)) >= 9.6,
+    'Schlitz oder Hakensteg zu klein. Bitte Lochmaße und Spiel prüfen.',
+  );
+  const ids = new Set(),
+    grids = {};
+  function id(o) {
+    check(typeof o.id === 'string' && /^[a-z0-9]{1,20}$/.test(o.id) && !ids.has(o.id));
+    ids.add(o.id);
+  }
+  for (const b of P.boards) {
+    id(b);
+    check(
+      range(b.w, 100, 2000) &&
+        range(b.h, 100, 2000) &&
+        range(b.x, -10000, 10000) &&
+        range(b.y, -10000, 10000) &&
+        [b.w, b.h, b.x, b.y].every(Number.isInteger),
+      'Plattenmaß 100–2000 mm, Position ±10.000 mm, jeweils ganzzahlig.',
+    );
+    check(['white', 'black', 'wood'].includes(b.tone));
+    check(!P.boards.some((j) => j !== b && overlaps(j, b)), 'Die Platten überlappen sich.');
+    grids[b.id] = holes(b, g);
+    check(
+      grids[b.id].list.some((h) => !h.blocked),
+      'Kein Platz für das Lochraster.',
+    );
+  }
+  for (const i of P.items) {
+    id(i);
+    check(
+      library.includes(i.kind) &&
+        palette.includes(i.color) &&
+        i.p &&
+        typeof i.p === 'object' &&
+        Object.hasOwn(grids, i.b) &&
+        Number.isFinite(i.x) &&
+        Number.isFinite(i.y),
+    );
+    const spec = types[i.kind].params;
+    check(Object.keys(i.p).every((k) => Object.hasOwn(spec, k)));
+    for (const [k, [n, m, M, , step = 1]] of Object.entries(spec))
+      check(
+        range(i.p[k], m, M) && Math.abs(i.p[k] / step - Math.round(i.p[k] / step)) < 1e-5,
+        'Ungültiger Wert für ' + n,
+      );
+    check(
+      fits(i, P, grids[i.b]),
+      types[i.kind].name + ' passt hier nicht. Position oder Größe ändern.',
+    );
+  }
+  return P;
+}
+function extent(P) {
+  const x = Math.min(...P.boards.map((b) => b.x)),
+    y = Math.min(...P.boards.map((b) => b.y));
+  return {
+    x,
+    y,
+    w: Math.max(...P.boards.map((b) => b.x + b.w)) - x,
+    h: Math.max(...P.boards.map((b) => b.y + b.h)) - y,
+  };
+}
