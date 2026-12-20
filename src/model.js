@@ -83,6 +83,69 @@ types.driver = {
   params: { ...types.rack.params, hole: ['Hole Ø', 4, 14, 9], bridge: ['Web width', 14, 32, 24] },
 };
 types.cup.params.height[3] = 3;
+const reach = ['Reach', 32, 90, 50];
+const toolHeight = ['Height', 2, 4, 2, 1, '×'];
+const slots = ['Positions', 2, 6, 4];
+const hookParams = { D: reach, arm: ['Arm width', 8, 20, 12], height: toolHeight };
+Object.assign(types, {
+  drill: {
+    name: 'Drill bit index',
+    color: 4,
+    params: {
+      count: ['Bits', 3, 12, 8],
+      hole: ['First bit Ø', 1, 8, 3, 0.5],
+      increment: ['Diameter step', 0, 1, 1, 0.5],
+      play: ['Extra diameter', 0.2, 1, 0.6, 0.1],
+      shelf: ['Socket depth', 10, 26, 18],
+      height: toolHeight,
+    },
+  },
+  cable: {
+    name: 'Cable comb',
+    color: 2,
+    params: {
+      count: slots,
+      hole: ['Cable Ø', 3, 10, 5],
+      shelf: ['Thickness', 5, 10, 7],
+      height: toolHeight,
+    },
+  },
+  pliers: {
+    name: 'Pliers comb',
+    color: 1,
+    params: {
+      count: slots,
+      gap: ['Jaw slot', 10, 28, 16],
+      D: reach,
+      shelf: ['Thickness', 7, 14, 9],
+      height: toolHeight,
+    },
+  },
+  hammer: {
+    name: 'Hammer cradle',
+    color: 6,
+    params: {
+      gap: ['Handle gap', 22, 48, 34],
+      D: ['Reach', 50, 95, 70],
+      arm: ['Arm width', 13, 22, 17],
+      height: toolHeight,
+    },
+  },
+  gauge: {
+    name: 'Caliper sleeve',
+    color: 0,
+    params: {
+      gap: ['Beam width', 14, 42, 22],
+      D: ['Beam depth', 5, 18, 9],
+      rise: ['Sleeve height', 18, 30, 26],
+      height: toolHeight,
+    },
+  },
+  peg: { name: 'Straight hook', color: 3, params: hookParams },
+  jhook: { name: 'J hook', color: 1, params: { ...hookParams, rise: ['Lip height', 14, 38, 24] } },
+  slope: { name: 'Angled hook', color: 4, params: { ...hookParams, rise: ['Lift', 5, 22, 12] } },
+  twin: { name: 'Double hook', color: 2, params: { ...hookParams, rise: ['Lip height', 14, 32, 18] } },
+});
 const library = Object.keys(types).filter((k) => !['test', 'clip'].includes(k));
 const settings = {
   pitch: ['Pitch X', 30, 50, 40],
@@ -113,6 +176,22 @@ function dims(item, g) {
     W = round(g.pitch * Math.max(2, Math.ceil((p.count * (p.hole + p.bridge) + 14) / g.pitch)) - 2);
     D = p.hole + 20;
   }
+  if (k === 'drill') {
+    const largest = p.hole + (p.count - 1) * p.increment + p.play;
+    W = round(g.pitch * Math.max(2, Math.ceil((p.count * (largest + 4) + 12) / g.pitch)) - 2);
+    D = round(largest + 18);
+  }
+  if (k === 'cable' || k === 'pliers') {
+    const step = k === 'cable' ? p.hole + 15 : p.gap + 11;
+    W = round(g.pitch * Math.max(2, Math.ceil((p.count * step + 12) / g.pitch)) - 2);
+    if (k === 'cable') D = p.hole + 30;
+  }
+  if (k === 'hammer') W = round(3 * g.pitch - 2);
+  if (k === 'gauge') {
+    W = round(2 * g.pitch - 2);
+    D = p.D + 6;
+  }
+  if (['peg', 'jhook', 'slope', 'twin'].includes(k)) W = round((k === 'twin' ? 2 : 1) * g.pitch - 2);
   if (k === 'cup') D = W + 4.5;
   if (k === 'hook') W = 2 * g.pitch - 2;
   if (k === 'clip')
@@ -217,6 +296,27 @@ const newItem = (kind) => ({ id: uid(), kind, p: params(kind), color: palette[ty
 const newBoard = (w = 760, h = 560) => ({ id: uid(), w, h, x: 0, y: 0, tone: 'white' });
 function empty() {
   return { version: 1, title: 'My wall', grid: { ...gridDefault }, boards: [newBoard()], items: [] };
+}
+function workshop() {
+  const p = empty(),
+    b = p.boards[0];
+  p.title = 'Tool collection';
+  for (const [kind, x, y] of [
+    ['drill', 165, 120],
+    ['cable', 380, 120],
+    ['pliers', 590, 120],
+    ['hammer', 165, 280],
+    ['gauge', 365, 280],
+    ['hook', 590, 280],
+    ['peg', 140, 430],
+    ['jhook', 300, 430],
+    ['slope', 460, 430],
+    ['twin', 620, 430],
+  ]) {
+    const n = nearest(newItem(kind), b, x, y, p);
+    if (n) p.items.push(n);
+  }
+  return p;
 }
 function example() {
   const P = empty(),

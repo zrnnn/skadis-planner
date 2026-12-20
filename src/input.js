@@ -7,31 +7,36 @@ function point(e) {
   return { a, b, ...mapping.inverse(a, b), inside: a >= 0 && b >= 0 && a < r.width && b < r.height };
 }
 function pick(p) {
-  const item = hit.findLast((h) => inBox(p.a, p.b, h, 4))?.i;
+  const item = hit.findLast((h) => {
+    if (!inBox(p.a, p.b, h, cam.three ? 0 : 4)) return false;
+    if (!cam.three || !h.mask) return true;
+    return (
+      h.mask
+        .getContext('2d')
+        .getImageData(((p.a - h.x) * h.mask.width) / h.w, ((p.b - h.y) * h.mask.height) / h.h, 1, 1)
+        .data[3] > 0
+    );
+  })?.i;
   return item || boardHit.findLast((b) => inBox(p.x, p.y, b));
 }
 function pointerStart(e) {
-  if (!mapping || e.button > 1 || drag || modal.open) return;
+  if (!mapping || e.button > 2 || drag || modal.open) return;
   const entry = e.target.closest('[data-kind]');
   if (e.target !== wall && !entry) return;
   const p = point(e);
   let obj = entry ? newItem(entry.dataset.kind) : pick(p);
   let type = entry
     ? 'new'
-    : space || cam.hand || e.button === 1
+    : space || cam.hand || e.shiftKey || e.button !== 0
       ? 'pan'
-      : cam.three
+      : cam.three && !(e.ctrlKey && obj?.kind)
         ? 'orbit'
         : obj?.kind
           ? 'move'
           : obj
             ? 'board'
             : 'pan';
-  if (entry && cam.three) {
-    cam.three = false;
-    toggles();
-    paint();
-  }
+
   if (!entry) closePanels();
   drag = { type, obj, start: p, cam: { ...cam }, id: e.pointerId, moved: false };
   if (!entry) wall.setPointerCapture(e.pointerId);
@@ -61,8 +66,8 @@ function pointerMove(e) {
     cam.dy = drag.cam.dy + ay;
   }
   if (type === 'orbit') {
-    cam.yaw = clamp(drag.cam.yaw + ax * 0.006, -1.18, 1.18);
-    cam.elev = clamp(drag.cam.elev + ay * 0.006, -0.73, 0.95);
+    cam.yaw = clamp(drag.cam.yaw - ax * 0.0045, -1.18, 1.18);
+    cam.elev = clamp(drag.cam.elev + ay * 0.0045, -1.2, 1.28);
   }
   if (type === 'board') {
     let b = { ...obj, x: obj.x + Math.round(p.x - start.x), y: obj.y + Math.round(p.y - start.y) };
@@ -89,17 +94,13 @@ function pointerMove(e) {
       y = p.y + (off?.y || 0);
     const b = P.boards.find((j) => inBox(x, y, j));
     const n =
-      b &&
-      p.inside &&
-      nearest(obj, b, x - b.x, y - b.y, P, Math.max(P.grid.pitch, P.grid.pitchY) * 1.3);
+      b && p.inside && nearest(obj, b, x - b.x, y - b.y, P, Math.max(P.grid.pitch, P.grid.pitchY) * 1.3);
     ghost = { item: n, bad: !n };
     if (!n && b) {
       const { span, H, anchor } = dims(obj, P.grid);
       ghost.item = { ...obj, b: b.id, x: x - b.x - span / 2, y: y - b.y - H / 2 + anchor };
     }
-    $('#tip').textContent = n
-      ? 'Anchor at ' + fmt(n.x) + ' / ' + fmt(n.y) + ' mm'
-      : 'No space here';
+    $('#tip').textContent = n ? 'Anchor at ' + fmt(n.x) + ' / ' + fmt(n.y) + ' mm' : 'No space here';
   }
   refresh();
 }
@@ -118,7 +119,7 @@ function pointerEnd(e) {
       addAtFree(obj);
       return;
     }
-    if (!cam.hand && !space) select(obj?.id || null, !!obj);
+    if (e.button === 0 && !cam.hand && !space) select(obj?.id || null, !!obj);
     return;
   }
   if (tmp?.bad) {
@@ -135,6 +136,12 @@ function pointerEnd(e) {
     );
   }
 }
+wall.oncontextmenu = (e) => e.preventDefault();
+wall.ondblclick = (e) => {
+  const i = pick(point(e));
+  if (i?.kind) inspectPart(i).catch(fail);
+  else resetView();
+};
 document.addEventListener('pointerdown', pointerStart);
 document.addEventListener('pointermove', pointerMove);
 document.addEventListener('pointerup', pointerEnd);

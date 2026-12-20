@@ -34,6 +34,13 @@ def check(body,stock,x,z):
     assert mounted(x,z,96).common(body).Volume>.001
     assert mounted(x,z,90,-1).common(stock).Volume>.001
     print('Insertion, 0-90 degree sweep, stop and retention OK',x,z)
+for kind in ['drill','cable','pliers','hammer','gauge','peg','jhook','slope','twin']:
+    body=load(kind)
+    width=body.BoundBox.XLength
+    half=20*math.floor((width-21)/40)
+    slots=[-half,half] if half else [0]
+    panel=board(width+10,90,slots,65)
+    for x in slots:check(body,panel,x,65)
 fixture=board(48,42,[0],19)
 check(models['test'],fixture,0,19)
 panel=board(180,90,[-60,60],65)

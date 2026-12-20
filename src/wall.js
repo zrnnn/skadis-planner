@@ -44,7 +44,7 @@ function boardPaint(c, b, g, scale, three) {
   c.fill();
   c.restore();
   c.save();
-  c.translate(three ? Math.tan(cam.yaw) * g.boardT : 0, three ? -Math.tan(cam.elev) * g.boardT : 3);
+  c.translate(0, three ? 0 : 3);
   rad(c, 0, 0, w, h, 13);
   c.fillStyle = dark ? '#22232a' : wood ? '#ac8359' : '#c6c7c9';
   c.fill();
@@ -145,15 +145,7 @@ function boardImage(b, g, s) {
     0.12,
     Math.min(2.5, 2100 / Math.max(b.w, b.h), Math.ceil(s * devicePixelRatio * 2) / 2),
   );
-  const key = JSON.stringify([
-    b.w,
-    b.h,
-    b.tone,
-    g,
-    k,
-    cam.three ? cam.yaw : 0,
-    cam.three ? cam.elev : 0,
-  ]);
+  const key = JSON.stringify([b.w, b.h, b.tone, g, k, cam.three]);
   if (boardImages.has(key)) return boardImages.get(key);
   const cv = document.createElement('canvas'),
     p = 52;
@@ -220,14 +212,11 @@ function paint() {
     g = P.grid;
   const v = viewAt(three ? cam.yaw : 0, three ? cam.elev : 0);
   const edge = W < 530 ? (cam.measure && !three ? 66 : 34) : cam.measure && !three ? 114 : 74;
-  const ht = H < 500 ? 132 : 224;
+  const ht = H < 500 ? 132 : three ? 191 : 224;
   const zoom =
     Math.max(
       0.01,
-      Math.min(
-        (W - edge) / (e.w * v.c + (three ? 120 : 0)),
-        (H - ht) / (e.h * v.t + Math.abs(v.s * v.u) * e.w + (three ? 85 : 0)),
-      ),
+      Math.min((W - edge) / (e.w + (three ? 62 : 0)), (H - ht) / (e.h + (three ? e.w * 0.19 : 0))),
     ) * cam.zoom;
   const centerX = W / 2 + cam.dx + (cam.measure && !three ? 10 : 0),
     centerY = H / 2 + cam.dy - (cam.measure && !three ? 0 : 10);
@@ -247,6 +236,15 @@ function paint() {
     ctx.save();
     ctx.transform(zoom * v.c, zoom * v.s * v.u, 0, zoom * v.t, x, y);
     const im = boardImage(b, g, zoom);
+    if (three) {
+      ctx.fillStyle = '#787772';
+      const dx = Math.tan(cam.yaw) * g.boardT,
+        dy = (-Math.tan(cam.elev) * g.boardT) / v.c;
+      for (let j = 1; j <= 6; j++) {
+        rad(ctx, (dx * j) / 6, (dy * j) / 6, b.w, b.h, 13);
+        ctx.fill();
+      }
+    }
     ctx.drawImage(im.cv, -im.p, -im.p, im.w, im.h);
     if (b.id === selected && !three) {
       ctx.strokeStyle = ghost?.bad ? '#db4555' : '#655740';
@@ -297,7 +295,11 @@ function paint() {
       i.color,
       three ? cam.yaw : 0,
       three ? cam.elev : 0,
-      three && drag ? 230 : 420,
+      three && drag?.type === 'orbit'
+        ? 160
+        : three
+          ? Math.min(850, Math.max(420, Math.ceil(r.w * zoom * ratio)))
+          : 420,
       true,
     );
     const area = { x: x + img.x * zoom, y: y + img.y * zoom, w: img.w * zoom, h: img.h * zoom };
@@ -305,7 +307,18 @@ function paint() {
   }
   projected.sort((a, b) => a.z - b.z);
   for (const { i, b, img, area: r } of projected) {
-    const active = !three && (moving ? moving.id === i.id : i.id === selected);
+    const active = moving ? moving.id === i.id : i.id === selected;
+    if (active && three) {
+      const a = bounds(i, g);
+      const tl = screen(b.x + a.x - 5, b.y + a.y - 5);
+      ctx.save();
+      ctx.transform(zoom * v.c, zoom * v.s * v.u, 0, zoom * v.t, ...tl);
+      ctx.strokeStyle = ghost?.bad ? '#ce3d4d' : '#9c5945';
+      ctx.lineWidth = 2 / zoom;
+      rad(ctx, 0, 0, a.w + 10, a.h + 10, 9);
+      ctx.stroke();
+      ctx.restore();
+    }
     ctx.save();
     ctx.shadowOffsetY = Math.min(24, zoom * 11);
     ctx.shadowOffsetX = Math.min(12, zoom * 4);
@@ -314,7 +327,7 @@ function paint() {
     ctx.globalAlpha = moving === i ? 0.82 : 1;
     ctx.drawImage(img.canvas, r.x, r.y, r.w, r.h);
     ctx.restore();
-    if (active) {
+    if (active && !three) {
       ctx.save();
       ctx.strokeStyle = ghost?.bad ? '#ce3d4d' : '#9c5945';
       ctx.lineWidth = 1.7;
@@ -340,7 +353,7 @@ function paint() {
       }
       ctx.restore();
     }
-    hit.push({ ...r, i });
+    hit.push({ ...r, i, mask: img.canvas });
   }
   $('#percent').textContent = Math.round(cam.zoom * 100) + ' %';
 }

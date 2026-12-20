@@ -15,6 +15,17 @@ Stand 20. Dezember 2026 · Lokale Anwendung für den deutschen Markt
 
 **Tastatur und Maus** · Mausrad zoomt am Zeiger. Leer- oder mittlere Maustaste mit Ziehen verschiebt die Ansicht. F passt die Wand ein. H und V schalten zwischen Verschieben und Auswählen um. Pfeiltasten bewegen Halter innerhalb des Teilrasters oder Platten um 1 mm, mit Umschalt um 10 mm. Entf löscht. Strg/Cmd + S, O, D und Z speichern, laden, duplizieren und widerrufen. Strg/Cmd + Umschalt + Z wiederholt.
 
+## Werkzeugwand und 3D
+
+Über den Projektnamen **Tool collection** öffnen. Das Beispiel enthält die neuen Modelle und die bisherige Zangenablage. Vorher die eigene Planung speichern. Unter **Tools**, **Storage** und **Hooks** lassen sich die 16 Halter filtern. Der Kabelkamm liegt unter **Storage**.
+
+In **3D** dreht Ziehen die Wand. Mit der rechten Maustaste verschieben, mit dem Mausrad zoomen. Mit Strg und Ziehen einen vorhandenen Halter versetzen. Neue Halter direkt aus der Bibliothek auf die Platte ziehen. Die Wand zeigt die Vorderseite aus mehreren Winkeln. Für die Rückseite eines Teils dieses doppelklicken oder **Inspect** wählen. Im großen Fenster sind freie Drehung, feste Ansichten, Zoom und Verschieben möglich. **Hide clips** blendet die Clips aus. Doppelklick setzt die Ansicht zurück.
+
+- **Drill bit index** beginnt links mit dem ersten Nenndurchmesser und erhöht ihn je Position um **Diameter step**. Der Zuschlag **Extra diameter** gilt für den gesamten Durchmesser. Die Sacklöcher haben 3 mm Boden.
+- **Cable comb** hat vorne offene Schlitze. **Pliers comb** trägt mehrere Zangen an den Köpfen. Breite und Teilung vor dem Druck anhand der Werkzeuge prüfen.
+- **Caliper sleeve** ist unten offen. Breite und Tiefe der Messschiene mit Spiel angeben. Der Kopf muss auf der Oberkante aufliegen.
+- **Hammer cradle** ist ein Prototyp ohne Traglastnachweis. Bis zur mechanischen Prüfung keinen Hammer einhängen. Gerade, J-förmige und schräge Haken haben nur einen Clip und können sich unter einseitiger Last drehen. Der Doppelhaken hat zwei Clips.
+
 ## Welche Maße sind gesichert?
 
 IKEA Deutschland nennt für die weißen Wandplatten folgende Außenmaße. Die letzten beiden Spalten sind aus dem Modell berechnet. Andere Farben ändern im Planer nur die Darstellung.
@@ -40,7 +51,7 @@ IKEA Deutschland nennt für die weißen Wandplatten folgende Außenmaße. Die le
 
 Die Ränder geben das Mindestmaß bis zur Lochmitte an. Bei 20 mm und dem voreingestellten Langloch bleiben rechnerisch mindestens 17,5 mm bis zur seitlichen Schlitzkante und 12,5 mm bis zur oberen oder unteren Rundung. Bei Sondergrößen enden Reihen am letzten zulässigen Rasterpunkt. Die Frontansicht stellt die Halter maßstäblich ohne seitlichen oder vertikalen Blickwinkel dar. Der Plan enthält die maßgebenden Koordinaten.
 
-## CAD Beta 4 · Twist-Lock V2
+## CAD Beta 5 · Twist-Lock V2
 
 Einen Halter anklicken und unter **Properties** auf **2 Twist-Locks ↗** klicken. Der Regler zeigt die Montagebewegung. Die Clipauflage sitzt 2,5 mm tief in einem lokal erhöhten Rand. Der Griff ragt 9,3 mm darüber hinaus. Die Rückwand hat oben R7-Ecken, unten 45°-Schrägen und an der Außenkante eine 0,45-mm-Fase. Eine 0,85 mm tiefe rückseitige Tasche zwischen ausreichend weit auseinanderliegenden Clipaufnahmen spart Material. Unter den Aufnahmen bleiben 3 mm stehen.
 
@@ -74,12 +85,14 @@ Die Drehclips mit Griffmulden sind eine eigene Konstruktion. Keine garantierte A
 | [franpoli OpenSCADutil](https://github.com/franpoli/OpenSCADutil/blob/master/libraries/ikea_skadis_pegboard_accessories/ikea_skadis.scad) | Parametrisches Zubehör für OpenSCAD | GPL v3 laut Dateikopf |
 | [Springcraft Skadis Generator](https://marketplace.autodesk.com/apps/880f2e71-a0b1-41ec-b148-294452d2419c) | Fusion-Erweiterung für Verbinder und Langlöcher | Kommerzielles Angebot, nur Maßvergleich |
 
-Die sieben Formen und ihre Befestigungsprofile wurden für SKÅDIS Planner eigenständig entwickelt. Aus den Vergleichsprojekten wurden keine Modelle, Quelltexte oder Produktbilder übernommen. SKÅDIS Planner ist ein unabhängiges Werkzeug. IKEA und SKÅDIS dienen als Produktreferenzen.
+Die 16 Formen und ihre Befestigungsprofile wurden für SKÅDIS Planner eigenständig entwickelt. Aus den Vergleichsprojekten wurden keine Modelle, Quelltexte oder Produktbilder übernommen. SKÅDIS Planner ist ein unabhängiges Werkzeug. IKEA und SKÅDIS dienen als Produktreferenzen.
 
 [Replicad](https://github.com/sgenoud/replicad) erzeugt mit OpenCascade direkt im Browser CAD-Körper. Die Grundmodelle sind vorab berechnet. Geänderte Varianten werden lokal erzeugt. Die 3MF-Datei entsteht aus einem auf Zusammenhang, Volumen und gerichtete Kantenpaare geprüften Dreiecksnetz. Die Quelltexte der Beta 2 bleiben als ältere Referenz erhalten.
 
 ## Prüfung
 
-36 Modellvarianten und 196 Stichproben bestanden die Geometrieprüfung. FreeCAD hat die STEP-Körper der sieben Standardhalter sowie Clip, Teststück und Referenzrückenplatte eingelesen. Für die Standardbox und die Passprobe wurden Einführen, Drehen in 5°-Schritten, der Anschlag bei versuchtem Weiterdrehen und die Überdeckung hinter der Platte digital geprüft. Das ist keine Festigkeitsprüfung.
+72 Modellvarianten und 448 Stichproben bestanden die Geometrieprüfung. FreeCAD hat die STEP-Körper der 16 Standardhalter sowie Clip, Teststück und Referenzrückenplatte eingelesen. Für die neun neuen Halter, die Standardbox und die Passprobe wurden Einführen, Drehen in 5°-Schritten, der Anschlag bei versuchtem Weiterdrehen und die Überdeckung hinter der Platte digital geprüft. Das ist keine Festigkeitsprüfung.
 
 Bambu Studio hat die Passprobe und alle vier Platten der Beispielwand ohne Stützbahnen geslicet. Der Slicer markiert einzelne Brückenbahnen und protokollierte zwei interne ZFiller-Meldungen bei der Passprobe sowie drei beim Set. Alle Platten meldeten Erfolg. Die gespeicherte Vergleichsdatei hatte dieselben 21 Teile, Platten und 38.334 Dreiecke. Es wurde kein Druck gestartet.
+
+Das zusätzliche Bambu-Projekt „Tool collection“ mit 10 Haltern und 17 Clips wurde auf drei Platten ohne Stützbahnen geslicet. Der Slicer markierte Brücken und protokollierte sieben ZFiller-Meldungen. Die physische Passung, Belastbarkeit und Haltbarkeit sind offen.

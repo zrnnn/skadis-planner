@@ -101,6 +101,12 @@ function action(a) {
           option('load', 'folder-open', 'Open project', 'Open a JSON file') +
           option('save', 'save', 'Save project', 'Download an editable JSON file') +
           option('example', 'layout-template', 'Open sample wall') +
+          option(
+            'workshop',
+            'blocks',
+            'Tool collection',
+            'Drill bits, cables, pliers, hammer, caliper and hooks',
+          ) +
           '<p class="error"></p><p>This browser remembers your last wall when local storage is available. Save a file for a permanent copy.</p>',
       );
       $('#rename').onkeydown = (e) => {
@@ -112,8 +118,9 @@ function action(a) {
       else fail(Error('Enter a project name.'));
       break;
     case 'new':
+    case 'workshop':
     case 'example': {
-      const p = a === 'new' ? empty() : example();
+      const p = a === 'new' ? empty() : a === 'workshop' ? workshop() : example();
       cam.three = false;
       cam.hand = false;
       commit(p, p.items[0]?.id || p.boards[0].id, true);
@@ -282,8 +289,25 @@ function action(a) {
       cam.three = false;
       toggles();
       break;
+    case 'inspect':
+      inspectPart(current()).catch(fail);
+      break;
+    case 'leftView':
+    case 'rightView':
+    case 'highView':
+    case 'isoView': {
+      const [yaw, elev] = {
+        leftView: [-0.92, 0.28],
+        rightView: [0.92, 0.28],
+        highView: [0, 1.08],
+        isoView: [0.44, 0.36],
+      }[a];
+      Object.assign(cam, { yaw, elev });
+      refresh();
+      break;
+    }
     case 'orbit':
-      orbit = { yaw: 0.58, elev: 0.44 };
+      Object.assign(orbit, homePart());
       updatePreview(current());
       break;
     case 'deselect':
@@ -324,7 +348,7 @@ function action(a) {
       dialog(
         'Help &amp; sources',
         '<h3>Plan a wall</h3><p>Click the project name to start over or open the example. In Front view drag holders or boards. Alt disables edge snapping. Add board lets you arrange a row or grid.</p>' +
-          '<p>Arrow keys move the selection. Delete removes it. Ctrl+D duplicates it. Scroll to zoom, F to fit. Drag in 3D to orbit the wall or drag a holder preview to inspect it.</p>' +
+          '<p>Arrow keys move the selection. Delete removes it. Ctrl+D duplicates it. Scroll to zoom, F to fit. In 3D, drag to orbit, right-drag to pan and Ctrl-drag a holder to reposition it. Double-click a holder to inspect it. Use the project menu to open Tool collection.</p>' +
           '<h3>Measurements</h3><p><a target="_blank" rel="noopener" href="https://www.ikea.com/de/de/p/skadis-lochplatte-weiss-10321618/">IKEA Germany</a> lists widths of 36, 56 and 76 cm at 56 cm high. Slot estimates follow <a target="_blank" rel="noopener" href="https://vertex.mintmotive.com.au/learn/skadis">VERTEX</a> and <a target="_blank" rel="noopener" href="https://marketplace.autodesk.com/apps/880f2e71-a0b1-41ec-b148-294452d2419c">Skadis Generator</a>. Margins and four mounting points are estimated from photos. Adjust Grid &amp; fit before printing.</p>' +
           '<h3>Printing</h3><p>' +
           notice +

@@ -1,0 +1,89 @@
+[
+  [ 'bin', 100, 120, 120 ],
+  [ 'rack', 340, 120, 160 ],
+  [ 'cup', 620, 120, 40 ],
+  [ 'tray', 140, 320, 160 ],
+  [ 'hook', 440, 300, 40 ],
+  [ 'shelf', 420, 440, 160 ],
+  [ 'driver', 540, 280, 160 ]
+]
+360 229
+560 364
+760 499
+bin-std 1032 2068 119695.66
+bin-min 1002 2008 37452.65
+bin-max 1086 2176 1049869.40
+bin-custom 1032 2068 111546.34
+tray-std 950 1904 104155.94
+tray-min 924 1852 29518.90
+tray-max 986 1976 560781.64
+tray-custom 950 1904 95661.03
+cup-std 1186 2376 118038.81
+cup-min 1191 2386 58958.58
+cup-max 1318 2640 367878.36
+cup-custom 1159 2322 105022.72
+rack-std 1868 3760 83196.93
+rack-min 1300 2612 28749.91
+rack-max 2498 5032 325987.64
+rack-custom 1868 3760 96178.41
+hook-std 664 1332 33900.74
+hook-min 664 1332 24368.61
+hook-max 664 1332 63383.38
+hook-custom 664 1332 32206.94
+shelf-std 1098 2200 73737.03
+shelf-min 1090 2184 18294.17
+shelf-max 1094 2192 403385.74
+shelf-custom 1098 2200 67215.35
+driver-std 2043 4110 97277.44
+driver-min 1370 2752 28007.43
+driver-max 2498 5032 392520.70
+driver-custom 2043 4110 88225.48
+drill-std 2603 5210 110588.22
+drill-min 1650 3304 34542.37
+drill-max 3338 6680 388356.20
+drill-custom 2603 5210 100053.65
+cable-std 1546 3096 47668.68
+cable-min 1248 2500 29174.75
+cable-max 1838 3680 133799.45
+cable-custom 1546 3096 43103.95
+pliers-std 1274 2552 52928.57
+pliers-min 1038 2080 31212.40
+pliers-max 1502 3008 263743.11
+pliers-custom 1274 2552 68148.40
+hammer-std 668 1340 58676.27
+hammer-min 668 1340 44350.18
+hammer-max 668 1340 107368.54
+hammer-custom 668 1340 56529.90
+gauge-std 822 1648 21054.76
+gauge-min 822 1648 19637.10
+gauge-max 822 1648 42642.74
+gauge-custom 822 1648 19360.96
+peg-std 414 828 13988.97
+peg-min 414 828 11242.71
+peg-max 414 828 32409.17
+peg-custom 414 828 13142.07
+jhook-std 414 828 15249.14
+jhook-min 414 828 11482.88
+jhook-max 414 828 36609.30
+jhook-custom 414 828 14402.24
+slope-std 414 828 17121.88
+slope-min 414 828 11683.28
+slope-max 414 828 51030.27
+slope-custom 414 828 16274.98
+twin-std 660 1324 29990.48
+twin-min 660 1324 23538.04
+twin-max 660 1324 72503.26
+twin-custom 660 1324 28296.68
+test-std 388 776 3191.10
+test-min 388 776 3191.10
+test-max 388 776 3191.10
+test-custom 388 776 3185.14
+clip-std 722 1440 891.67
+clip-min 722 1440 891.67
+clip-max 722 1440 891.67
+clip-custom 722 1440 952.78
+72 exports passed
+Cannot chamfer between curves LINE (-33.87,14.96) - (-31,14) LINE (-31,14) - (-13,8)
+448 Modelle, 0 Fehler
+28 Modelle, 0 Fehler
+Beim ersten Durchlauf lagen zwei Kanten eines schrägen Hakens auf einer Geraden. Der überflüssige Zwischenpunkt entfällt jetzt. Die 28 Varianten dieses Hakens wurden anschließend mit identischen Parametern ohne Warnung erneut geprüft.

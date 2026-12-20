@@ -32,8 +32,7 @@ let P,
   undo = [],
   redo = [],
   toastTimer,
-  orbit = { yaw: 0.58, elev: 0.44 },
-  orbitMove,
+  orbit = homePart(),
   previewRequest = 0,
   selectedAnchor = false;
 try {
@@ -129,7 +128,7 @@ function showPanel(where) {
 function select(id, mobile = false) {
   selectedAnchor = false;
   if (id !== selected) {
-    orbit = { yaw: 0.58, elev: 0.44 };
+    orbit = homePart();
     selected = id;
   }
   inspector();
@@ -145,7 +144,6 @@ function addAtFree(i, b = board()) {
     if (n) break;
   }
   if (!n) return toast('No space for this holder.');
-  cam.three = false;
   cam.hand = false;
   if (commit({ ...P, items: [...P.items, n] }, n.id)) {
     closePanels();
@@ -196,12 +194,32 @@ function layout(cols, rows, gap) {
   cam.three = false;
   commit({ ...P, boards }, board().id, true);
 }
+let category = 'All';
+const sections = {
+  All: library,
+  Tools: ['drill', 'pliers', 'hammer', 'gauge', 'hook', 'rack', 'driver'],
+  Storage: ['bin', 'tray', 'shelf', 'cup', 'cable'],
+  Hooks: ['peg', 'jhook', 'slope', 'twin'],
+};
 function renderLibrary() {
+  $('#categories').hidden = mode !== 'holders';
+  $('#categories').replaceChildren();
+  if (mode === 'holders')
+    for (const key of Object.keys(sections)) {
+      const tab = document.createElement('button');
+      tab.textContent = key;
+      tab.classList.toggle('active', key === category);
+      tab.onclick = () => {
+        category = key;
+        renderLibrary();
+      };
+      $('#categories').append(tab);
+    }
   for (let m of ['holders', 'boards'])
     $('[data-act="' + m + '"]').classList.toggle('active', m === mode);
   if (mode === 'holders') {
     $('#library').innerHTML =
-      library
+      sections[category]
         .map((k) => {
           const i = newItem(k),
             { W, D, H } = dims(i, P.grid);
@@ -309,20 +327,20 @@ function swatches(arr, val) {
     '</div>'
   );
 }
-function updatePreview(i) {
+function updatePreview(i, fast = false) {
   const cv = $('#model');
   if (!cv) return;
   const req = ++previewRequest,
     m = meshCache.get(meshKey(i, P.grid));
   $('#pending').textContent = '';
-  if (m) drawPreview(cv, m, i.color, orbit.yaw, orbit.elev, true);
+  if (m) partView(cv, m, i, orbit, fast);
   else {
     $('#pending').textContent = 'Rendering…';
     getMesh(i, P.grid)
       .then((mesh) => {
         if (req === previewRequest && cv === $('#model')) {
           $('#pending').textContent = '';
-          drawPreview(cv, mesh, i.color, orbit.yaw, orbit.elev, true);
+          partView(cv, mesh, i, orbit);
           refresh();
         }
       })
@@ -342,7 +360,8 @@ function inspector() {
     const d = dims(i, P.grid);
     panel.innerHTML =
       head('Properties') +
-      '<div class="preview"><canvas title="Drag to rotate" id="model" width="640" height="420"></canvas><span class="muted" id="pending"></span>' +
+      '<div class="preview"><canvas title="Drag to rotate · Scroll to zoom · Double-click to inspect" id="model" width="640" height="420"></canvas><span class="muted" id="pending"></span>' +
+      btn('inspect', 'scan', 'Open large 3D view', 'expand', 'Inspect') +
       btn('orbit', 'rotate-3d', 'Reset 3D view') +
       '</div>' +
       '<div class="row"><h3 class="name">' +
@@ -355,6 +374,11 @@ function inspector() {
       ' mm</span><button class="lockLink" data-act="lockPreview" title="Inspect the quarter-turn mechanism">' +
       (d.span ? '2 Twist-Locks' : '1 Twist-Lock') +
       ' ↗</button></div>' +
+      (i.kind === 'hammer'
+        ? '<p class="hint">Prototype · Load capacity untested. Do not hang a hammer until mounting and strength are verified.</p>'
+        : d.span === 0
+          ? '<p class="hint">One clip · May rotate under uneven loads.</p>'
+          : '') +
       swatches(
         palette.map((c) => [c, c, colors[c]]),
         i.color,
@@ -414,18 +438,8 @@ function inspector() {
       }
     };
     updatePreview(i);
-    $('#model').onpointerdown = (e) => {
-      e.preventDefault();
-      orbitMove = { x: e.clientX, y: e.clientY, ...orbit };
-      e.target.setPointerCapture(e.pointerId);
-    };
-    $('#model').onpointermove = (e) => {
-      if (!orbitMove) return;
-      orbit.yaw = orbitMove.yaw + (e.clientX - orbitMove.x) * 0.016;
-      orbit.elev = clamp(orbitMove.elev + (e.clientY - orbitMove.y) * 0.014, -1.55, 1.55);
-      updatePreview(i);
-    };
-    $('#model').onlostpointercapture = () => (orbitMove = null);
+    controls($('#model'), orbit, (fast) => updatePreview(i, fast));
+    $('#model').ondblclick = () => inspectPart(i).catch(fail);
   } else if (selected === b.id) {
     const stock = [360, 560, 760].includes(b.w) && b.h === 560;
     panel.innerHTML =
@@ -533,7 +547,7 @@ function render() {
   document.title = P.title + ' · SKÅDIS Planner';
   $('[data-act="undo"]').disabled = !undo.length;
   $('[data-act="redo"]').disabled = !redo.length;
-  $('#summary').textContent =
+  $('#summary').dataset.info =
     P.boards.length +
     (P.boards.length === 1 ? ' Board' : ' Boards') +
     '　·　' +
@@ -558,11 +572,12 @@ function toggles() {
     b.classList.toggle('active', on);
     b.setAttribute('aria-pressed', String(on));
   }
-  $('#tip').textContent = cam.hand
-    ? 'Drag to pan'
-    : cam.three
-      ? 'Drag to rotate · Edit in Front view'
-      : '';
+  $('#views').hidden = !cam.three;
+  $('#summary').textContent = cam.three
+    ? 'Drag to orbit · Right-drag to pan · Ctrl-drag to move · Double-click to inspect'
+    : $('#summary').dataset.info;
+  $('[data-act="pointer"]').title = cam.three ? 'Orbit and select (V)' : 'Select (V)';
+  $('#tip').textContent = cam.hand ? 'Drag to pan' : '';
   wall.style.cursor = cam.hand || cam.three ? 'grab' : 'default';
   refresh();
 }

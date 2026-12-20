@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 const read = (p) => fs.readFileSync(p, 'utf8'),
   js = (p) => read('src/' + p + '.js');
-const files = ['model', 'mesh', 'render', 'app', 'wall', 'input', 'export', 'dialog'];
+const files = ['model', 'mesh', 'render', 'inspect', 'app', 'wall', 'input', 'export', 'dialog'];
 const app = files.map(js).join('\n;\n'),
   html = read('src/index.html');
 const icons =

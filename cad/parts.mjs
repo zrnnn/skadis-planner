@@ -146,6 +146,61 @@ function body({ W, H, D, kind }, p) {
     }
     return ledge;
   }
+  if (kind === 'drill') {
+    const thick = p.shelf + 3;
+    let block = xy(W, d, 7, thick, 0, mid, 0);
+    const step = D - 14;
+    for (let n = 0; n < p.count; n++) {
+      const radius = (p.hole + p.increment * n + p.play) / 2;
+      block = block.cut(cyl(radius, thick, [(n - (p.count - 1) / 2) * step, mid - 1, 3]));
+    }
+    return block.chamfer(0.45, (f) => f.inPlane('XY', thick));
+  }
+  if (kind === 'cable' || kind === 'pliers') {
+    const cable = kind === 'cable',
+      gap = cable ? p.hole + 0.8 : p.gap;
+    const step = cable ? p.hole + 15 : p.gap + 11;
+    let comb = xy(W, d, 7, p.shelf, 0, mid, 0);
+    for (let n = 0; n < p.count; n++) {
+      const x = (n - (p.count - 1) / 2) * step,
+        y = cable ? mid - 1 : -10 - gap / 2;
+      const mouth = box(x - gap / 2, -D - 1, -1, gap, D + y + 1, p.shelf + 2);
+      const seat = cyl(gap / 2 + (cable ? 2 : 0), p.shelf + 2, [x, y, -1]);
+      comb = comb.cut(mouth.fuse(seat));
+    }
+    return comb.chamfer(0.6, (f) => f.inPlane('XY', p.shelf));
+  }
+  if (kind === 'gauge') {
+    // Open through the bottom for a sliding beam, scale visible from the front.
+    const outer = xy(p.gap + 6, d, 4, p.rise, 0, mid, 0);
+    const pocket = box(-p.gap / 2, -D + 3, -1, p.gap, p.D + 2, p.rise + 2);
+    const window = box(-p.gap / 4, -D - 1, -1, p.gap / 2, 6, p.rise + 2);
+    return outer.cut(pocket.fuse(window)).chamfer(0.45, (f) => f.inPlane('XY', p.rise));
+  }
+  if (['hammer', 'peg', 'jhook', 'slope', 'twin'].includes(kind)) {
+    const heavy = kind === 'hammer',
+      t = heavy ? 13 : 8;
+    const lift = kind === 'slope' ? p.rise : 0;
+    const tip = heavy ? 23 : kind === 'peg' ? 10 : kind === 'slope' ? t + lift : p.rise;
+    const outline = draw([-1, 0])
+      .lineTo([-D, 0])
+      .lineTo([-D, tip])
+      .lineTo([-D + 6, tip]);
+    // Omit an exactly collinear point before breaking the edges.
+    if (kind !== 'slope' || 3 * (lift - 1) !== D - 22) outline.lineTo([-D + 9, t + lift - 1]);
+    const profile = outline
+      .lineTo([-13, t])
+      .lineTo([-1, heavy ? 27 : 18])
+      .close()
+      .chamfer(0.85);
+    const arm = (x) =>
+      profile
+        .clone()
+        .sketchOnPlane('YZ', [x - p.arm / 2, 0, 0])
+        .extrude(p.arm);
+    const offset = heavy ? (p.gap + p.arm) / 2 : kind === 'twin' ? W / 4 : 0;
+    return offset ? arm(-offset).fuse(arm(offset)) : arm(0);
+  }
   if (kind === 'hook') {
     const arm = (x) =>
       draw([-1, 0])

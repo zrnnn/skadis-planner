@@ -81,7 +81,7 @@ function renderPart(mesh, color, yaw, elev, maxPx = 440, hideTabs = false) {
     .match(/../g)
     .map((v) => parseInt(v, 16));
   const offsets = [];
-  for (let j = 0; j < 20; j++) {
+  for (let j = 0; j < (maxPx <= 210 ? 0 : maxPx <= 410 ? 5 : 20); j++) {
     const a = j * 2.39996,
       q = 2 + Math.pow(j / 19, 1.8) * maxPx * 0.15;
     offsets.push([Math.round(Math.cos(a) * q), Math.round(Math.sin(a) * q), q]);
@@ -108,7 +108,8 @@ function renderPart(mesh, color, yaw, elev, maxPx = 440, hideTabs = false) {
     }
   ctx.putImageData(img, 0, 0);
   const result = { canvas, x: l - 2 / k, y: t - 2 / k, w: w / k, h: h / k };
-  if (images.size > 65) images.delete(images.keys().next().value);
+  if (maxPx > 900 || maxPx <= 210) return result;
+  if (images.size > 48) images.delete(images.keys().next().value);
   images.set(key, result);
   return result;
 }

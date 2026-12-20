@@ -60,10 +60,12 @@ Front view uses the same orthographic projection for the panels and installed pa
 
 For a round-trip test, start the built site locally and run the Chromium test with PLANNER_URL pointing at the server. Open output/playwright/Bambu.3mf as a project in Bambu Studio and save another copy without rearranging. Run `python3 test/project.py output/playwright/Bambu.3mf copy.3mf` to compare component paths, triangle counts, part names and plate assignments. Use `bash test/plates.sh output/playwright/Fit-test.3mf output/playwright/Bambu.3mf` to slice without auto-arrange. The test printer is an X1 Carbon. Verify your actual printer, filament, supports and plate before printing.
 
-## CAD Beta 4
+## CAD Beta 5
 
 The model specifications in src/model.js drive cad/parts.mjs. The same solid feeds preview triangulation and STEP export. Preserve the editable planner JSON. The older OpenSCAD code under legacy is for reference only.
 
 After building, run `python3 cad/check_fit.py build` in an environment with FreeCAD and Part on PYTHONPATH. This checks the default STEP bodies, simulates insertion, tests rotation in 5° steps and writes Workshop.FCStd with a two-slot board sample. The four solids are snapshots. The standard mounting face is 3 mm thick with 0.45 mm perimeter chamfers and R7 upper corners. An open saddle with a sloped underside provides the 2.5 mm recess. A single integral stop limits clockwise motion. Test fit and load on real hardware before use.
 
 Print holders and the test plate upright, clips flat, as exported. Use a brim on the narrow test plate if adhesion is poor. Supports are disabled in both the project and the slicing test. The mesh checks in test/check.mjs and test/sweep.mjs reject downward exterior faces shallower than 45° above the bed, allowing 0.001 mm² total for triangulation noise. The plates script checks for support paths on every plate with test/no-support.py. Internal bridging over infill can still occur. These checks cannot verify adhesion, cooling or strength.
+
+The project menu includes Tool collection with ten holders and 17 clips. The 3D wall uses a fixed orthographic scale during orbit. Use Ctrl-drag to reposition a part and double-click to open the inspector. The inspector supports unrestricted yaw, a centre pivot, wheel zoom, right-drag pan and a separate clip visibility control. The wall draws depth-sorted assemblies, so overlapping silhouettes at steep angles can still have ordering artifacts.

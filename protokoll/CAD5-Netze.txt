@@ -1,0 +1,85 @@
+bin-custom.3mf 2068 111546.3
+bin-max.3mf 2176 1049869.4
+bin-min.3mf 2008 37452.6
+bin-std.3mf 2068 119695.7
+cable-custom.3mf 3096 43104.0
+cable-max.3mf 3680 133799.4
+cable-min.3mf 2500 29174.8
+cable-std.3mf 3096 47668.7
+clip-custom.3mf 1440 952.8
+clip-max.3mf 1440 891.7
+clip-min.3mf 1440 891.7
+clip-std.3mf 1440 891.7
+cup-custom.3mf 2322 105022.7
+cup-max.3mf 2640 367878.4
+cup-min.3mf 2386 58958.6
+cup-std.3mf 2376 118038.8
+drill-custom.3mf 5210 100053.7
+drill-max.3mf 6680 388356.2
+drill-min.3mf 3304 34542.4
+drill-std.3mf 5210 110588.2
+driver-custom.3mf 4110 88225.5
+driver-max.3mf 5032 392520.7
+driver-min.3mf 2752 28007.4
+driver-std.3mf 4110 97277.4
+gauge-custom.3mf 1648 19361.0
+gauge-max.3mf 1648 42642.7
+gauge-min.3mf 1648 19637.1
+gauge-std.3mf 1648 21054.8
+hammer-custom.3mf 1340 56529.9
+hammer-max.3mf 1340 107368.5
+hammer-min.3mf 1340 44350.2
+hammer-std.3mf 1340 58676.3
+hook-custom.3mf 1332 32206.9
+hook-max.3mf 1332 63383.4
+hook-min.3mf 1332 24368.6
+hook-std.3mf 1332 33900.7
+jhook-custom.3mf 828 14402.2
+jhook-max.3mf 828 36609.3
+jhook-min.3mf 828 11482.9
+jhook-std.3mf 828 15249.1
+peg-custom.3mf 828 13142.1
+peg-max.3mf 828 32409.2
+peg-min.3mf 828 11242.7
+peg-std.3mf 828 13989.0
+pliers-custom.3mf 2552 68148.4
+pliers-max.3mf 3008 263743.1
+pliers-min.3mf 2080 31212.4
+pliers-std.3mf 2552 52928.6
+rack-custom.3mf 3760 96178.4
+rack-max.3mf 5032 325987.6
+rack-min.3mf 2612 28749.9
+rack-std.3mf 3760 83196.9
+shelf-custom.3mf 2200 67215.4
+shelf-max.3mf 2192 403385.7
+shelf-min.3mf 2184 18294.2
+shelf-std.3mf 2200 73737.0
+slope-custom.3mf 828 16275.0
+slope-max.3mf 828 51030.3
+slope-min.3mf 828 11683.3
+slope-std.3mf 828 17121.9
+test-custom.3mf 776 3185.1
+test-max.3mf 776 3191.1
+test-min.3mf 776 3191.1
+test-std.3mf 776 3191.1
+tray-custom.3mf 1904 95661.0
+tray-max.3mf 1976 560781.6
+tray-min.3mf 1852 29518.9
+tray-std.3mf 1904 104155.9
+twin-custom.3mf 1324 28296.7
+twin-max.3mf 1324 72503.3
+twin-min.3mf 1324 23538.0
+twin-std.3mf 1324 29990.5
+00-Fit test.3mf 776 3191.1
+00-Twist-Lock.3mf 1440 891.7
+01-Drill bit index.3mf 5210 110588.2
+02-Cable comb.3mf 3096 47668.7
+03-Pliers comb.3mf 2552 52928.6
+04-Hammer cradle.3mf 1340 58676.3
+05-Caliper sleeve.3mf 1648 21054.8
+06-Pliers rack.3mf 1332 33900.7
+07-Straight hook.3mf 828 13989.0
+08-J hook.3mf 828 15249.1
+09-Angled hook.3mf 828 17121.9
+10-Double hook.3mf 1324 29990.5
+84 OK
