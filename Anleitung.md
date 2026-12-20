@@ -2,6 +2,7 @@
 
 Stand 20. Dezember 2026 · Lokale Anwendung für den deutschen Markt
 
+Die [Bibliothek der Beta 6](Bibliothek.md) beschreibt Galerie, neue Modelle, Referenzen und Drucktests.
 ## Start und Arbeitsablauf
 
 1. **index.html** mit einem aktuellen Desktop-Browser öffnen. Die Datei enthält Oberfläche, Schriften, Replicad, OpenCascade und den 3MF-Export. Sie funktioniert offline. Die Beispielwand erscheint beim ersten Start.
@@ -17,7 +18,7 @@ Stand 20. Dezember 2026 · Lokale Anwendung für den deutschen Markt
 
 ## Werkzeugwand und 3D
 
-Über den Projektnamen **Tool collection** öffnen. Das Beispiel enthält die neuen Modelle und die bisherige Zangenablage. Vorher die eigene Planung speichern. Unter **Tools**, **Storage** und **Hooks** lassen sich die 16 Halter filtern. Der Kabelkamm liegt unter **Storage**.
+Über den Projektnamen **Tool collection** öffnen. Das Beispiel enthält die neuen Modelle und die bisherige Zangenablage. Vorher die eigene Planung speichern. Unter **Tools**, **Storage** und **Hooks** lassen sich die ersten 16 Halter filtern. Der Kabelkamm liegt unter **Storage**.
 
 In **3D** dreht Ziehen die Wand. Mit der rechten Maustaste verschieben, mit dem Mausrad zoomen. Mit Strg und Ziehen einen vorhandenen Halter versetzen. Neue Halter direkt aus der Bibliothek auf die Platte ziehen. Die Wand zeigt die Vorderseite aus mehreren Winkeln. Für die Rückseite eines Teils dieses doppelklicken oder **Inspect** wählen. Im großen Fenster sind freie Drehung, feste Ansichten, Zoom und Verschieben möglich. **Hide clips** blendet die Clips aus. Doppelklick setzt die Ansicht zurück.
 
@@ -51,7 +52,7 @@ IKEA Deutschland nennt für die weißen Wandplatten folgende Außenmaße. Die le
 
 Die Ränder geben das Mindestmaß bis zur Lochmitte an. Bei 20 mm und dem voreingestellten Langloch bleiben rechnerisch mindestens 17,5 mm bis zur seitlichen Schlitzkante und 12,5 mm bis zur oberen oder unteren Rundung. Bei Sondergrößen enden Reihen am letzten zulässigen Rasterpunkt. Die Frontansicht stellt die Halter maßstäblich ohne seitlichen oder vertikalen Blickwinkel dar. Der Plan enthält die maßgebenden Koordinaten.
 
-## CAD Beta 5 · Twist-Lock V2
+## CAD Beta 6 · Twist-Lock V2
 
 Einen Halter anklicken und unter **Properties** auf **2 Twist-Locks ↗** klicken. Der Regler zeigt die Montagebewegung. Die Clipauflage sitzt 2,5 mm tief in einem lokal erhöhten Rand. Der Griff ragt 9,3 mm darüber hinaus. Die Rückwand hat oben R7-Ecken, unten 45°-Schrägen und an der Außenkante eine 0,45-mm-Fase. Eine 0,85 mm tiefe rückseitige Tasche zwischen ausreichend weit auseinanderliegenden Clipaufnahmen spart Material. Unter den Aufnahmen bleiben 3 mm stehen.
 
@@ -85,11 +86,11 @@ Die Drehclips mit Griffmulden sind eine eigene Konstruktion. Keine garantierte A
 | [franpoli OpenSCADutil](https://github.com/franpoli/OpenSCADutil/blob/master/libraries/ikea_skadis_pegboard_accessories/ikea_skadis.scad) | Parametrisches Zubehör für OpenSCAD | GPL v3 laut Dateikopf |
 | [Springcraft Skadis Generator](https://marketplace.autodesk.com/apps/880f2e71-a0b1-41ec-b148-294452d2419c) | Fusion-Erweiterung für Verbinder und Langlöcher | Kommerzielles Angebot, nur Maßvergleich |
 
-Die 16 Formen und ihre Befestigungsprofile wurden für SKÅDIS Planner eigenständig entwickelt. Aus den Vergleichsprojekten wurden keine Modelle, Quelltexte oder Produktbilder übernommen. SKÅDIS Planner ist ein unabhängiges Werkzeug. IKEA und SKÅDIS dienen als Produktreferenzen.
+Die 28 Formen und ihre Befestigungsprofile wurden für SKÅDIS Planner eigenständig entwickelt. Aus den Vergleichsprojekten wurden keine Modelle, Quelltexte oder Produktbilder übernommen. SKÅDIS Planner ist ein unabhängiges Werkzeug. IKEA und SKÅDIS dienen als Produktreferenzen.
 
 [Replicad](https://github.com/sgenoud/replicad) erzeugt mit OpenCascade direkt im Browser CAD-Körper. Die Grundmodelle sind vorab berechnet. Geänderte Varianten werden lokal erzeugt. Die 3MF-Datei entsteht aus einem auf Zusammenhang, Volumen und gerichtete Kantenpaare geprüften Dreiecksnetz. Die Quelltexte der Beta 2 bleiben als ältere Referenz erhalten.
 
-## Prüfung
+## Prüfung der Beta 5
 
 72 Modellvarianten und 448 Stichproben bestanden die Geometrieprüfung. FreeCAD hat die STEP-Körper der 16 Standardhalter sowie Clip, Teststück und Referenzrückenplatte eingelesen. Für die neun neuen Halter, die Standardbox und die Passprobe wurden Einführen, Drehen in 5°-Schritten, der Anschlag bei versuchtem Weiterdrehen und die Überdeckung hinter der Platte digital geprüft. Das ist keine Festigkeitsprüfung.
 

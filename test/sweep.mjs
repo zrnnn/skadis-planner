@@ -16,8 +16,10 @@ const rng = () => {
 };
 let bad = 0,
   count = 0;
-for (let kind of library)
-  for (let n = 0; n < 28; n++) {
+for (let kind of library.filter(
+  (k) => !process.argv.slice(2).length || process.argv.slice(2).includes(k),
+))
+  for (let n = 0; n < Number(process.env.SAMPLES || 28); n++) {
     const i = newItem(kind),
       g = { ...gridDefault };
     if (n % 2)

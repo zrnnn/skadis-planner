@@ -94,6 +94,114 @@ function body({ W, H, D, kind }, p) {
   const h = H - 28,
     d = D - 1.6,
     mid = -D + d / 2;
+  // Upright accessories. Keep tall stored objects clear of the latch grips.
+  const row = (n, pitch, fn) => {
+    for (let j = 0; j < n; j++) fn((j - (n - 1) / 2) * pitch, j);
+  };
+  const finish = (s, z) => s.chamfer(0.35, (f) => f.inPlane('XY', z));
+  const pad = (z) => xy(W, d, 7, z, 0, mid, 0);
+  if (['bits', 'allen', 'media', 'bottles', 'deburr', 'tweezer'].includes(kind)) {
+    const top = kind === 'media' ? 13 : kind === 'allen' || kind === 'tweezer' ? 8 : p.rise + 3;
+    let stock = pad(top);
+    const cut = (s) => {
+      stock = stock.cut(s);
+    };
+    if (kind === 'bits' || kind === 'allen') {
+      const bank = kind === 'bits';
+      row(p.count, bank ? 14 : 18, (x, n) => {
+        const across = (bank ? p.gap : p.hole + n * p.increment) + p.play;
+        const r = across / Math.sqrt(3);
+        for (let j = 0; j < (bank ? p.rows : 1); j++) {
+          let hex = draw([r, 0]);
+          for (let a = 1; a < 6; a++)
+            hex = hex.lineTo([r * Math.cos((a * Math.PI) / 3), r * Math.sin((a * Math.PI) / 3)]);
+          cut(
+            hex
+              .close()
+              .sketchOnPlane('XY', [x, bank ? -24 - 14 * j : -26, bank ? 3 : -1])
+              .extrude(top + 2),
+          );
+        }
+      });
+    }
+    if (kind === 'media') {
+      // Deep rear row for plugs, shallower card rows to leave a finger grip.
+      for (const [count, pitch, w, t, y, depth] of [
+        [p.usb, 18, 12.2, 4.6, -22, 9],
+        [p.sd, 30, 24, 2.1, -33, 10],
+        [p.micro, 16, 11, 1, -43, 6],
+      ])
+        row(count, pitch, (x) =>
+          cut(
+            box(
+              x - (w + p.play) / 2,
+              y - (t + p.play) / 2,
+              top - depth,
+              w + p.play,
+              t + p.play,
+              depth + 1,
+            ),
+          ),
+        );
+    }
+    if (kind === 'bottles')
+      row(p.count, p.hole + 4, (x) => cut(cyl(p.hole / 2, top, [x, -D + 5 + p.hole / 2, 3])));
+    if (kind === 'deburr') {
+      const start = -(p.hole + p.count * 11) / 2,
+        y = -D + 5 + p.hole / 2;
+      cut(cyl(p.hole / 2, top, [start + p.hole / 2, y, 3]));
+      for (let j = 0; j < p.count; j++) cut(cyl(p.slot / 2, top, [start + p.hole + 8 + j * 11, y, 3]));
+    }
+    if (kind === 'tweezer')
+      row(p.count, p.gap + 8, (x) => cut(xy(p.gap, p.slot, 1, top + 2, x, -D + 6 + p.slot / 2, -1)));
+    return finish(stock, top);
+  }
+  if (kind === 'socket') {
+    let rail = pad(5);
+    row(p.count, p.spacing, (x) => {
+      const post = xy(p.gap, p.gap, 0.8, p.rise + 1, x, -D + p.spacing / 2, -1 + 5);
+      rail = rail.fuse(post.chamfer(0.4, (f) => f.inPlane('XY', 5 + p.rise)));
+    });
+    return rail;
+  }
+  if (kind === 'ties' || kind === 'scraper') {
+    const ties = kind === 'ties',
+      n = ties ? p.count : 1;
+    const w = n * (p.gap + 3) + 3,
+      top = ties ? h : p.rise + 3;
+    let unit = xy(w, d, 5, top, 0, mid, 0);
+    row(n, p.gap + 3, (x, j) => {
+      const depth = ties ? D - 7 : p.slot;
+      const start = ties ? top - j * Math.min(9, (top - 22) / (n - 1)) : top;
+      unit = unit.cut(box(x - p.gap / 2, -D + 3, 3, p.gap, depth, top + 1));
+      if (ties && j) unit = unit.cut(box(x - p.gap / 2 - 1, -D - 1, start, p.gap + 5, D + 2, top));
+    });
+    return unit;
+  }
+  if (kind === 'plates' || kind === 'pcb' || kind === 'tape') {
+    let rail = pad(4);
+    if (kind === 'plates') {
+      // Two separated guide blocks share the bed and the mounting plate.
+      for (const x of [-W / 2 + 17, W / 2 - 17]) {
+        let block = xy(20, D - 17, 2, p.rise + 1, x, -D + (D - 17) / 2, 3);
+        for (let j = 0; j < p.count; j++)
+          block = block.cut(box(x - 11, -D + 4 + j * (p.slot + 4), 4, 22, p.slot, p.rise + 1));
+        rail = rail.fuse(finish(block, 4 + p.rise));
+      }
+    } else {
+      const tape = kind === 'tape',
+        step = tape ? p.gap + 3 : p.slot + 5;
+      const height = tape ? Math.round(p.hole * 0.31) : p.rise;
+      row(p.count + 1, step, (x) => {
+        const fin = xy(tape ? 3 : 5, D - 8, 1, height + 1, x, -D / 2 - 2, 3);
+        rail = rail.fuse(finish(fin, 4 + height));
+      });
+      if (tape) {
+        for (const y of [-D + 4, -18]) rail = rail.fuse(xy(W - 14, 4, 1, 10, 0, y, 3));
+      }
+    }
+    return rail;
+  }
   if (kind === 'bin' || kind === 'tray') {
     const t = p.wall,
       b = kind === 'bin' ? h : p.rim;

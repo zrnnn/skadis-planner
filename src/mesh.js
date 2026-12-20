@@ -46,13 +46,19 @@ function meshXml(mesh) {
     '</triangles></mesh>'
   );
 }
+const xmlLabel = (value) =>
+  String(value)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
 function make3mf(mesh, name) {
   const { strToU8, zipSync } = fflate;
   const xml = '<?xml version="1.0" encoding="UTF-8"?>';
   const text =
     xml +
     '<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><resources><object id="1" type="model" name="' +
-    name +
+    xmlLabel(name) +
     '">' +
     meshXml(mesh) +
     '</object></resources><build><item objectid="1"/></build></model>';
@@ -143,7 +149,7 @@ function makeProject(parts) {
       '" p:UUID="' +
       uuid() +
       '" type="model" name="' +
-      name +
+      xmlLabel(name) +
       '"><components><component p:path="/' +
       path +
       '" objectid="' +
@@ -151,7 +157,7 @@ function makeProject(parts) {
       '" p:UUID="' +
       uuid() +
       '" transform="1 0 0 0 1 0 0 0 1 0 0 0"/></components></object>';
-    const label = '<metadata key="name" value="' + name + '"/>';
+    const label = '<metadata key="name" value="' + xmlLabel(name) + '"/>';
     config +=
       '<object id="' +
       id +
@@ -182,7 +188,7 @@ function makeProject(parts) {
       '<plate><metadata key="plater_id" value="' +
       (index + 1) +
       '"/><metadata key="plater_name" value="' +
-      group +
+      xmlLabel(group) +
       ' ' +
       (index + 1) +
       '"/>';

@@ -85,14 +85,14 @@ types.driver = {
 types.cup.params.height[3] = 3;
 const reach = ['Reach', 32, 90, 50];
 const toolHeight = ['Height', 2, 4, 2, 1, '×'];
-const slots = ['Positions', 2, 6, 4];
+const slots = ['Positions', 2, 6, 4, 1, ''];
 const hookParams = { D: reach, arm: ['Arm width', 8, 20, 12], height: toolHeight };
 Object.assign(types, {
   drill: {
     name: 'Drill bit index',
     color: 4,
     params: {
-      count: ['Bits', 3, 12, 8],
+      count: ['Bits', 3, 12, 8, 1, ''],
       hole: ['First bit Ø', 1, 8, 3, 0.5],
       increment: ['Diameter step', 0, 1, 1, 0.5],
       play: ['Extra diameter', 0.2, 1, 0.6, 0.1],
@@ -146,6 +146,151 @@ Object.assign(types, {
   slope: { name: 'Angled hook', color: 4, params: { ...hookParams, rise: ['Lift', 5, 22, 12] } },
   twin: { name: 'Double hook', color: 2, params: { ...hookParams, rise: ['Lip height', 14, 32, 18] } },
 });
+const tall = ['Height', 3, 5, 3, 1, '×'],
+  clearance = ['Extra width', 0.2, 1, 0.6, 0.1];
+const makerTypes = {
+  bits: {
+    name: 'Hex bit bank',
+    color: 4,
+    tags: '1/4 driver screwdriver torx phillips bits',
+    params: {
+      count: ['Columns', 3, 12, 8, 1, ''],
+      rows: ['Rows', 1, 3, 2, 1, ''],
+      gap: ['Across flats', 4, 8, 6.35, 0.05],
+      play: clearance,
+      rise: ['Socket depth', 6, 18, 11],
+      height: toolHeight,
+    },
+  },
+  allen: {
+    name: 'Hex key rail',
+    color: 3,
+    tags: 'allen wrench inbus metric',
+    params: {
+      count: ['Keys', 3, 9, 7, 1, ''],
+      hole: ['First size', 1.5, 4, 2, 0.5],
+      increment: ['Size step', 0.5, 1, 1, 0.5],
+      play: clearance,
+      height: toolHeight,
+    },
+  },
+  media: {
+    name: 'USB & SD dock',
+    color: 2,
+    tags: 'microSD memory cards drive storage electronics',
+    params: {
+      usb: ['USB-A', 1, 6, 4, 1, ''],
+      sd: ['SD cards', 1, 5, 3, 1, ''],
+      micro: ['microSD', 1, 8, 5, 1, ''],
+      play: clearance,
+      height: toolHeight,
+    },
+  },
+  ties: {
+    name: 'Zip tie towers',
+    color: 0,
+    tags: 'cable tie bundle wire organizer',
+    params: {
+      count: ['Towers', 2, 5, 3, 1, ''],
+      gap: ['Inside width', 15, 36, 24],
+      D: ['Depth', 24, 52, 32],
+      height: tall,
+    },
+  },
+  tape: {
+    name: 'Tape roll cradle',
+    color: 1,
+    tags: 'masking electrical adhesive rolls',
+    params: {
+      count: ['Rolls', 1, 5, 3, 1, ''],
+      gap: ['Roll width', 12, 50, 24],
+      hole: ['Roll Ø', 36, 105, 66],
+      height: tall,
+    },
+  },
+  scraper: {
+    name: 'Scraper guard',
+    color: 6,
+    tags: 'bambu spatula blade putty knife',
+    params: {
+      gap: ['Blade width', 30, 100, 60],
+      slot: ['Blade slot', 2, 10, 5, 0.5],
+      rise: ['Pocket depth', 16, 38, 25],
+      height: tall,
+    },
+  },
+  plates: {
+    name: 'Build plate rack',
+    color: 4,
+    tags: 'bambu pei print bed sheets printer printing',
+    params: {
+      width: ['Width', 3, 6, 5, 1, '×'],
+      count: ['Plates', 1, 6, 3, 1, ''],
+      slot: ['Slot width', 2, 7, 3, 0.5],
+      rise: ['Slot depth', 18, 39, 29],
+      height: tall,
+    },
+  },
+  bottles: {
+    name: 'Glue bottle caddy',
+    color: 0,
+    tags: 'glue stick paint dropper bottles adhesive',
+    params: {
+      count: ['Bottles', 1, 5, 3, 1, ''],
+      hole: ['Pocket Ø', 16, 52, 30],
+      rise: ['Pocket depth', 10, 30, 18],
+      height: tall,
+    },
+  },
+  tweezer: {
+    name: 'Tweezers rail',
+    color: 1,
+    tags: 'precision forceps electronics solder tools',
+    params: {
+      count: ['Pairs', 2, 8, 5, 1, ''],
+      gap: ['Slot width', 5, 18, 10],
+      slot: ['Slot depth', 3, 12, 6],
+      height: toolHeight,
+    },
+  },
+  socket: {
+    name: 'Socket posts',
+    color: 3,
+    tags: 'ratchet wrench square drive',
+    params: {
+      count: ['Sockets', 2, 9, 5, 1, ''],
+      gap: ['Square post', 5, 13, 6, 0.1],
+      spacing: ['Spacing', 20, 38, 25],
+      rise: ['Post height', 6, 19, 11],
+      height: toolHeight,
+    },
+  },
+  deburr: {
+    name: 'Deburring station',
+    color: 2,
+    tags: 'deburr cutter blade reamer cleanup filament',
+    params: {
+      hole: ['Handle Ø', 10, 26, 17],
+      count: ['Spare blades', 2, 6, 4, 1, ''],
+      slot: ['Spare Ø', 3, 6, 4, 0.5],
+      rise: ['Pocket depth', 14, 36, 25],
+      height: tall,
+    },
+  },
+  pcb: {
+    name: 'PCB file',
+    color: 6,
+    tags: 'circuit boards electronics prototyping perfboard',
+    params: {
+      count: ['Boards', 2, 9, 5, 1, ''],
+      slot: ['Slot width', 2, 8, 3, 0.5],
+      D: ['Depth', 35, 95, 58],
+      rise: ['Guide height', 12, 25, 18],
+      height: toolHeight,
+    },
+  },
+};
+Object.assign(types, makerTypes);
 const library = Object.keys(types).filter((k) => !['test', 'clip'].includes(k));
 const settings = {
   pitch: ['Pitch X', 30, 50, 40],
@@ -175,6 +320,56 @@ function dims(item, g) {
   if (['driver', 'rack'].includes(k)) {
     W = round(g.pitch * Math.max(2, Math.ceil((p.count * (p.hole + p.bridge) + 14) / g.pitch)) - 2);
     D = p.hole + 20;
+  }
+  if (Object.hasOwn(makerTypes, k)) {
+    const gridWidth = (n) => round(Math.max(2, Math.ceil((n + 2) / g.pitch)) * g.pitch - 2);
+    switch (k) {
+      case 'bits':
+        W = gridWidth(12 + p.count * 14);
+        D = 22 + p.rows * 14;
+        break;
+      case 'allen':
+        W = gridWidth(14 + p.count * 18);
+        D = 39;
+        break;
+      case 'media':
+        W = gridWidth(12 + Math.max(p.usb * 18, p.sd * 30, p.micro * 16));
+        D = 49;
+        break;
+      case 'ties':
+        W = gridWidth(12 + p.count * (p.gap + 3));
+        break;
+      case 'tape':
+        W = gridWidth(12 + p.count * (p.gap + 3));
+        D = p.hole + 24;
+        break;
+      case 'scraper':
+        W = gridWidth(p.gap + 14);
+        D = p.slot + 23;
+        break;
+      case 'plates':
+        D = 24 + p.count * (p.slot + 4);
+        break;
+      case 'bottles':
+        W = gridWidth(12 + p.count * (p.hole + 4));
+        D = p.hole + 24;
+        break;
+      case 'tweezer':
+        W = gridWidth(12 + p.count * (p.gap + 8));
+        D = p.slot + 29;
+        break;
+      case 'socket':
+        W = gridWidth(p.count * p.spacing + 4);
+        D = p.spacing + 18;
+        break;
+      case 'deburr':
+        W = gridWidth(22 + p.hole + p.count * 11);
+        D = p.hole + 24;
+        break;
+      case 'pcb':
+        W = gridWidth(12 + p.count * (p.slot + 5));
+        break;
+    }
   }
   if (k === 'drill') {
     const largest = p.hole + (p.count - 1) * p.increment + p.play;
@@ -296,6 +491,40 @@ const newItem = (kind) => ({ id: uid(), kind, p: params(kind), color: palette[ty
 const newBoard = (w = 760, h = 560) => ({ id: uid(), w, h, x: 0, y: 0, tone: 'white' });
 function empty() {
   return { version: 1, title: 'My wall', grid: { ...gridDefault }, boards: [newBoard()], items: [] };
+}
+function completeSet() {
+  const result = empty();
+  result.title = 'Complete library';
+  result.boards = [];
+  const used = new Set();
+  for (const group of [makerWall(), workshop(), example()]) {
+    const b = group.boards[0];
+    b.x = result.boards.length * 780;
+    result.boards.push(b);
+    for (const i of group.items)
+      if (!used.has(i.kind)) {
+        used.add(i.kind);
+        result.items.push(i);
+      }
+  }
+  return result;
+}
+function makerWall() {
+  const p = empty(),
+    b = p.boards[0];
+  p.title = 'Maker station';
+  const rows = [
+    ['plates', 'ties', 'tape', 'pcb'],
+    ['scraper', 'bottles', 'deburr', 'media'],
+    ['bits', 'allen', 'socket', 'tweezer'],
+  ];
+  for (const [j, row] of rows.entries())
+    for (const [n, k] of row.entries()) {
+      const part = nearest(newItem(k), b, [120, 310, 490, 660][n], [104, 286, 452][j], p);
+      if (!part) throw Error('Sample placement failed: ' + k);
+      p.items.push(part);
+    }
+  return p;
 }
 function workshop() {
   const p = empty(),

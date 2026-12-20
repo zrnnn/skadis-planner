@@ -1,0 +1,73 @@
+clip 0.892 cm3
+test 3.191 cm3
+bin 119.703 cm3
+tray 104.158 cm3
+shelf 73.737 cm3
+cup 118.014 cm3
+rack 83.178 cm3
+driver 97.273 cm3
+hook 33.9 cm3
+plate 32.601 cm3
+bits 128.752 cm3
+Insertion, 0-90 degree sweep, stop and retention OK -60 65.00000000000094
+Insertion, 0-90 degree sweep, stop and retention OK 60 65.00000000000094
+allen 76.139 cm3
+Insertion, 0-90 degree sweep, stop and retention OK -60 65.00000000000094
+Insertion, 0-90 degree sweep, stop and retention OK 60 65.00000000000094
+media 90.608 cm3
+Insertion, 0-90 degree sweep, stop and retention OK -40 65.00000000000094
+Insertion, 0-90 degree sweep, stop and retention OK 40 65.00000000000094
+ties 94.034 cm3
+Insertion, 0-90 degree sweep, stop and retention OK -40 105.00000000000435
+Insertion, 0-90 degree sweep, stop and retention OK 40 105.00000000000435
+tape 105.142 cm3
+Insertion, 0-90 degree sweep, stop and retention OK -40 105.00000000000094
+Insertion, 0-90 degree sweep, stop and retention OK 40 105.00000000000094
+scraper 66.206 cm3
+Insertion, 0-90 degree sweep, stop and retention OK -20 105.00000000000435
+Insertion, 0-90 degree sweep, stop and retention OK 20 105.00000000000435
+plates 114.226 cm3
+Insertion, 0-90 degree sweep, stop and retention OK -80 105.00000000000094
+Insertion, 0-90 degree sweep, stop and retention OK 80 105.00000000000094
+bottles 125.543 cm3
+Insertion, 0-90 degree sweep, stop and retention OK -40 105.00000000000094
+Insertion, 0-90 degree sweep, stop and retention OK 40 105.00000000000094
+tweezer 53.004 cm3
+Insertion, 0-90 degree sweep, stop and retention OK -40 65.00000000000094
+Insertion, 0-90 degree sweep, stop and retention OK 40 65.00000000000094
+socket 66.005 cm3
+Insertion, 0-90 degree sweep, stop and retention OK -60 65.00000000000094
+Insertion, 0-90 degree sweep, stop and retention OK 60 65.00000000000094
+deburr 155.755 cm3
+Insertion, 0-90 degree sweep, stop and retention OK -40 105.00000000000094
+Insertion, 0-90 degree sweep, stop and retention OK 40 105.00000000000094
+pcb 62.465 cm3
+Insertion, 0-90 degree sweep, stop and retention OK -20 65.00000000000094
+Insertion, 0-90 degree sweep, stop and retention OK 20 65.00000000000094
+drill 110.582 cm3
+Insertion, 0-90 degree sweep, stop and retention OK -60 65.00000000000094
+Insertion, 0-90 degree sweep, stop and retention OK 60 65.00000000000094
+cable 47.667 cm3
+Insertion, 0-90 degree sweep, stop and retention OK -40 65.00000000000094
+Insertion, 0-90 degree sweep, stop and retention OK 40 65.00000000000094
+pliers 52.925 cm3
+Insertion, 0-90 degree sweep, stop and retention OK -40 65.00000000000094
+Insertion, 0-90 degree sweep, stop and retention OK 40 65.00000000000094
+hammer 58.676 cm3
+Insertion, 0-90 degree sweep, stop and retention OK -40 65.00000000000094
+Insertion, 0-90 degree sweep, stop and retention OK 40 65.00000000000094
+gauge 21.055 cm3
+Insertion, 0-90 degree sweep, stop and retention OK -20 65.00000000000162
+Insertion, 0-90 degree sweep, stop and retention OK 20 65.00000000000162
+peg 13.989 cm3
+Insertion, 0-90 degree sweep, stop and retention OK 0 65.00000000000094
+jhook 15.249 cm3
+Insertion, 0-90 degree sweep, stop and retention OK 0 65.00000000000094
+slope 17.122 cm3
+Insertion, 0-90 degree sweep, stop and retention OK 0 65.00000000000094
+twin 29.99 cm3
+Insertion, 0-90 degree sweep, stop and retention OK -20 65.00000000000094
+Insertion, 0-90 degree sweep, stop and retention OK 20 65.00000000000094
+Insertion, 0-90 degree sweep, stop and retention OK 0 19
+Insertion, 0-90 degree sweep, stop and retention OK -60 65
+Insertion, 0-90 degree sweep, stop and retention OK 60 65

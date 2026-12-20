@@ -9,7 +9,7 @@
 </head>
 <body>
 <header>
- <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#9c5945"/><path stroke="white" stroke-width="3.7" stroke-linecap="round" d="M10 9v5m8 1.5v5M26 9v5M10 22v5m16-5v5"/></svg><span>SKÅDIS Planner<small>CAD · Beta 5</small></span></div>
+ <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#9c5945"/><path stroke="white" stroke-width="3.7" stroke-linecap="round" d="M10 9v5m8 1.5v5M26 9v5M10 22v5m16-5v5"/></svg><span>SKÅDIS Planner<small>CAD · Beta 6</small></span></div>
  <div class="divider"></div>
  <button id="title" data-act="project"><span id="projectName"></span><i data-icon="chevron-down"></i></button>
  <div class="history">
@@ -23,9 +23,9 @@
 </header>
 <main>
  <aside id="left">
-  <div class="heading"><h2>Library</h2><button class="mobile" data-act="closePanels" title="Close"><i data-icon="x"></i></button></div>
+  <div class="heading"><h2>Library</h2><button data-act="catalog" title="Browse all holders"><i data-icon="layout-grid"></i>Browse</button><button class="mobile" data-act="closePanels" title="Close"><i data-icon="x"></i></button></div>
   <div class="tabs"><button data-act="holders" class="active">Holders</button><button data-act="boards">Boards</button></div>
-  <div id="categories"></div><div id="library"></div>
+  <input id="findHolder" type="search" placeholder="Search holders…" aria-label="Search holders"><div id="categories"></div><div id="library"></div>
   <div class="asideFoot">
    <button data-act="settings"><i data-icon="settings-2"></i>Grid &amp; fit</button>
    <button data-act="help"><i data-icon="circle-help"></i>Help &amp; sources</button>

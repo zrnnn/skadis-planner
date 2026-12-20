@@ -34,7 +34,12 @@ def inspect(filename):
         return outcome
 
 example = inspect(sys.argv[1])
-assert list(map(len,example)) == [3,3,1,14]
+if len(example[-1]) == 53:
+    assert sum(map(len,example[:-1])) == 28
+elif len(example[-1]) == 24:
+    assert sum(map(len,example[:-1])) == 12
+else:
+    assert list(map(len,example)) == [3,3,1,14]
 assert all(name.startswith('Twist-Lock') for name, _ in example[-1])
 if len(sys.argv)>2:
     assert example == inspect(sys.argv[2]), 'Bambu round-trip changed the geometry or assignments'

@@ -50,7 +50,7 @@ function gridDialog(g) {
     true,
   );
 }
-const val = (k) => $('#n-' + k).valueAsNumber;
+const val = (k) => $('#modal #n-' + k).valueAsNumber;
 function setGrid() {
   const grid = { short: $('#short').checked, blocked: $('#blocked').checked };
   for (let k in settings) grid[k] = val(k);
@@ -89,6 +89,9 @@ function action(a) {
     case 'redo':
       historyMove(redo, undo);
       break;
+    case 'catalog':
+      catalog();
+      break;
     case 'project':
       dialog(
         'Project',
@@ -100,6 +103,18 @@ function action(a) {
           option('new', 'file-plus-2', 'New project', 'Start with an empty board') +
           option('load', 'folder-open', 'Open project', 'Open a JSON file') +
           option('save', 'save', 'Save project', 'Download an editable JSON file') +
+          option(
+            'completeSet',
+            'panels-top-left',
+            'Complete library',
+            'One of each holder across three boards',
+          ) +
+          option(
+            'makerWall',
+            'layout-grid',
+            'Maker station',
+            '12 holders for printing, electronics and tools',
+          ) +
           option('example', 'layout-template', 'Open sample wall') +
           option(
             'workshop',
@@ -118,9 +133,20 @@ function action(a) {
       else fail(Error('Enter a project name.'));
       break;
     case 'new':
+    case 'completeSet':
+    case 'makerWall':
     case 'workshop':
     case 'example': {
-      const p = a === 'new' ? empty() : a === 'workshop' ? workshop() : example();
+      const p =
+        a === 'new'
+          ? empty()
+          : a === 'completeSet'
+            ? completeSet()
+            : a === 'makerWall'
+              ? makerWall()
+              : a === 'workshop'
+                ? workshop()
+                : example();
       cam.three = false;
       cam.hand = false;
       commit(p, p.items[0]?.id || p.boards[0].id, true);
@@ -391,4 +417,58 @@ async function previewLock() {
     drawPreview(cv, model, '#94b49f', 0.42, 0.24, true);
   };
   slider.oninput();
+}
+
+function catalog(term = '', pos = 0) {
+  dialog(
+    'Holder library',
+    '<div class="catalogSearch"><input type="search" id="catalogQuery" placeholder="Search by tool or accessory" aria-label="Filter catalog"><span id="matches"></span></div><div id="gallery"></div>',
+  );
+  modal.classList.add('catalog');
+  const search = $('#catalogQuery'),
+    gallery = $('#gallery');
+  function filter() {
+    const keys = filterHolders(library, search.value);
+    $('#matches').textContent = keys.length + ' of ' + library.length;
+    for (const tile of gallery.children) tile.hidden = !keys.includes(tile.dataset.key);
+  }
+  for (const k of library) {
+    const item = newItem(k),
+      { W, D, H } = dims(item, P.grid);
+    const tile = document.createElement('article');
+    tile.dataset.key = k;
+    tile.innerHTML =
+      '<button class="look" title="Inspect ' +
+      types[k].name +
+      '"><canvas width="320" height="210"></canvas><b>' +
+      types[k].name +
+      '</b></button><div><small>' +
+      [W, D, H].map(fmt).join(' × ') +
+      ' mm</small><button title="Add ' +
+      types[k].name +
+      '">' +
+      icon('plus') +
+      '</button></div>';
+    const [look, add] = tile.querySelectorAll('button');
+    look.onclick = () => {
+      const pos = gallery.scrollTop,
+        term = search.value;
+      inspectPart(item).catch(fail);
+      const back = document.createElement('button');
+      back.textContent = '← Library';
+      back.onclick = () => catalog(term, pos);
+      modal.querySelector('.heading').prepend(back);
+    };
+    add.onclick = () => {
+      modal.close();
+      addAtFree(item);
+    };
+    gallery.append(tile);
+    drawPreview(tile.querySelector('canvas'), DEFAULTS[k], item.color);
+  }
+  search.value = term;
+  search.oninput = filter;
+  filter();
+  search.focus();
+  gallery.scrollTop = pos;
 }

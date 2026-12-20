@@ -1176,3 +1176,104 @@ dialog.viewer {
 #categories[hidden] {
   display: none;
 }
+#findHolder {
+  width: 100%;
+  margin: 2px 0 5px;
+  padding: 8px 11px;
+  font-size: 13px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  flex-shrink: 0;
+}
+#findHolder[hidden],
+#gallery article[hidden] {
+  display: none;
+}
+[data-act='catalog'] {
+  margin-left: auto;
+  font-size: 12px;
+  gap: 5px;
+  color: #774433;
+}
+[data-act='catalog'] svg {
+  width: 16px;
+}
+dialog.catalog {
+  width: min(1150px, 94vw);
+}
+.catalogSearch {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: sticky;
+  top: -24px;
+  background: white;
+  padding: 10px 0 16px;
+  z-index: 1;
+}
+.catalogSearch input {
+  width: min(80%, 420px);
+}
+#matches,
+#gallery small {
+  color: var(--sub);
+  font-size: 12px;
+}
+#gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(182px, 1fr));
+  gap: 14px;
+}
+#gallery article {
+  background: #f6f5f1;
+  border-radius: 14px;
+  padding: 9px 12px;
+}
+#gallery .look {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0;
+  white-space: normal;
+  font-size: 13px;
+}
+#gallery canvas {
+  display: block;
+  width: 100%;
+  height: 124px;
+  object-fit: contain;
+  margin-bottom: 7px;
+}
+#gallery article > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+#gallery article > div button {
+  background: white;
+  border-radius: 50%;
+  padding: 5px;
+  min-height: 28px;
+}
+#gallery article > div button:hover {
+  background: #9c5945;
+  color: white;
+}
+#gallery svg {
+  width: 18px;
+  height: 18px;
+}
+dialog.catalog[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.catalog #gallery {
+  overflow-y: auto;
+  min-height: 0;
+  padding-right: 6px;
+  scrollbar-width: thin;
+}
+.catalog .catalogSearch {
+  position: static;
+}

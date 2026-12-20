@@ -69,3 +69,7 @@ After building, run `python3 cad/check_fit.py build` in an environment with Free
 Print holders and the test plate upright, clips flat, as exported. Use a brim on the narrow test plate if adhesion is poor. Supports are disabled in both the project and the slicing test. The mesh checks in test/check.mjs and test/sweep.mjs reject downward exterior faces shallower than 45° above the bed, allowing 0.001 mm² total for triangulation noise. The plates script checks for support paths on every plate with test/no-support.py. Internal bridging over infill can still occur. These checks cannot verify adhesion, cooling or strength.
 
 The project menu includes Tool collection with ten holders and 17 clips. The 3D wall uses a fixed orthographic scale during orbit. Use Ctrl-drag to reposition a part and double-click to open the inspector. The inspector supports unrestricted yaw, a centre pivot, wheel zoom, right-drag pan and a separate clip visibility control. The wall draws depth-sorted assemblies, so overlapping silhouettes at steep angles can still have ordering artifacts.
+
+## CAD Beta 6
+
+[Library, sources and validation notes](Bibliothek.md). Choose Browse for searchable previews or open Maker station / Complete library in the project menu. The latter creates three boards with one of each model. Run node test/check.mjs before building to update all 30 default meshes. Run node test/sweep.mjs to test all types or specify individual type names and set SAMPLES to choose a sample size.

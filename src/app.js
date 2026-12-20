@@ -197,11 +197,30 @@ function layout(cols, rows, gap) {
 let category = 'All';
 const sections = {
   All: library,
-  Tools: ['drill', 'pliers', 'hammer', 'gauge', 'hook', 'rack', 'driver'],
-  Storage: ['bin', 'tray', 'shelf', 'cup', 'cable'],
+  Tools: ['drill', 'pliers', 'hammer', 'gauge', 'hook', 'rack', 'driver', 'bits', 'socket', 'allen'],
+  Storage: ['bin', 'tray', 'shelf', 'cup', 'cable', 'ties', 'tape'],
+  Printing: ['plates', 'scraper', 'bottles', 'deburr'],
+  Electronics: ['pcb', 'media', 'tweezer'],
   Hooks: ['peg', 'jhook', 'slope', 'twin'],
 };
+const filterHolders = (list, term) =>
+  list.filter((k) =>
+    term
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .every((word) =>
+        (types[k].name + ' ' + k + ' ' + (types[k].tags || '')).toLowerCase().includes(word),
+      ),
+  );
+const findHolder = $('#findHolder');
+findHolder.oninput = () => {
+  category = 'All';
+  renderLibrary();
+};
 function renderLibrary() {
+  findHolder.hidden = mode !== 'holders';
+  const visible = filterHolders(sections[category], findHolder.value);
   $('#categories').hidden = mode !== 'holders';
   $('#categories').replaceChildren();
   if (mode === 'holders')
@@ -211,6 +230,7 @@ function renderLibrary() {
       tab.classList.toggle('active', key === category);
       tab.onclick = () => {
         category = key;
+        findHolder.value = '';
         renderLibrary();
       };
       $('#categories').append(tab);
@@ -219,7 +239,7 @@ function renderLibrary() {
     $('[data-act="' + m + '"]').classList.toggle('active', m === mode);
   if (mode === 'holders') {
     $('#library').innerHTML =
-      sections[category]
+      visible
         .map((k) => {
           const i = newItem(k),
             { W, D, H } = dims(i, P.grid);
@@ -237,7 +257,10 @@ function renderLibrary() {
             '</button>'
           );
         })
-        .join('') + '<p class="hint">Drag onto the board or click to add.</p>';
+        .join('') +
+      (visible.length
+        ? '<p class="hint">Drag onto the board or click to add.</p>'
+        : '<p class="hint">No match. Try another term.</p>');
     $$('.entry').forEach((b) => {
       let k = b.dataset.kind;
       drawPreview(b.querySelector('canvas'), DEFAULTS[k], newItem(k).color);
@@ -374,6 +397,13 @@ function inspector() {
       ' mm</span><button class="lockLink" data-act="lockPreview" title="Inspect the quarter-turn mechanism">' +
       (d.span ? '2 Twist-Locks' : '1 Twist-Lock') +
       ' ↗</button></div>' +
+      (i.kind === 'plates'
+        ? '<p class="hint">Prototype · Check sheet thickness and leave overhead clearance. Load capacity untested.</p>'
+        : i.kind === 'pcb'
+          ? '<p class="hint">Bare boards only. Allow clearance for components and connectors.</p>'
+          : i.kind === 'scraper'
+            ? '<p class="hint">Measure the blade with clearance. Storage only, not a safety cover.</p>'
+            : '') +
       (i.kind === 'hammer'
         ? '<p class="hint">Prototype · Load capacity untested. Do not hang a hammer until mounting and strength are verified.</p>'
         : d.span === 0
