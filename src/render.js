@@ -1,4 +1,4 @@
-// Orthografische Projektion für Wand, Bibliothek und die drehbare Detailansicht.
+// Orthografische Projection für Wand, Library and die drehbare Detailansicht.
 // Software-Z-Puffer, damit auch Browser ohne WebGL offline nutzbar sind.
 function viewAt(yaw, elev) {
   const s = Math.sin(yaw),
@@ -49,7 +49,7 @@ function renderPart(mesh, color, yaw, elev, maxPx = 440, hideTabs = false) {
       len = Math.hypot(nx, ny, nz);
     const diffuse = (-0.48 * nx - 0.79 * ny + 0.36 * nz) / len;
     const spec = Math.pow(Math.max(0, (-0.29 * nx - 0.48 * ny + 0.825 * nz) / len), 20);
-    const tone = 0.79 + 0.44 * diffuse + 0.14 * spec;
+    const tone = (0.78 + 0.45 * diffuse + 0.16 * spec) * (a >= mesh.clipStart ? 0.53 : 1);
     const x0 = Math.max(0, Math.floor(Math.min(x, x1, x2))),
       xmax = Math.min(w - 1, Math.ceil(Math.max(x, x1, x2)));
     for (
@@ -161,8 +161,8 @@ function getMesh(i, g) {
     };
     worker.onerror = (e) => {
       URL.revokeObjectURL(url);
-      console.error(e.message || 'Fehler beim Öffnen des Workers.');
-      for (const j of jobs.values()) j.reject(Error('OpenSCAD konnte nicht starten.'));
+      console.error(e.message || 'Could not load geometry engine.');
+      for (const j of jobs.values()) j.reject(Error('Could not start OpenSCAD.'));
       jobs.clear();
       worker.terminate();
       worker = null;

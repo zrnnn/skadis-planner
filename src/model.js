@@ -1,12 +1,12 @@
-// Schema für Bibliothek, Eingabefelder und OpenSCAD-Parameter
+// Schema für Library, Eingabefelder and OpenSCAD-Parameter
 const colors = {
-  '#6487ec': 'Kornblume',
-  '#f5935c': 'Aprikose',
-  '#66b6a1': 'Eukalyptus',
-  '#edbd55': 'Honig',
-  '#bd9be0': 'Flieder',
-  '#f1f0eb': 'Kreide',
-  '#525866': 'Graphit',
+  '#92a992': 'Sage',
+  '#d18464': 'Clay',
+  '#66b6a1': 'Eucalyptus',
+  '#dcb670': 'Honey',
+  '#90a7b3': 'Mist',
+  '#f1f0eb': 'Chalk',
+  '#525866': 'Graphite',
 };
 const palette = Object.keys(colors);
 const types = {
@@ -14,90 +14,90 @@ const types = {
     name: 'Box',
     color: 0,
     params: {
-      width: ['Breite', 2, 10, 4, 1, '×'],
-      D: ['Tiefe', 42, 140, 80],
-      height: ['Gesamthöhe', 2, 4, 2, 1, '×'],
-      wall: ['Wandstärke', 2, 5, 3, 0.2],
-      dividers: ['Trennwände', 0, 8, 2, 1, ''],
+      width: ['Width', 2, 10, 4, 1, '×'],
+      D: ['Depth', 42, 140, 80],
+      height: ['Total height', 2, 4, 2, 1, '×'],
+      wall: ['Wall thickness', 2, 5, 3, 0.2],
+      dividers: ['Dividers', 0, 8, 2, 1, ''],
     },
   },
   tray: {
-    name: 'Sortierschale',
+    name: 'Sorting tray',
     color: 2,
     params: {
-      width: ['Breite', 2, 10, 4, 1, '×'],
-      D: ['Tiefe', 40, 140, 90],
-      height: ['Gesamthöhe', 2, 4, 2, 1, '×'],
-      dividers: ['Trennwände', 0, 6, 1, 1, ''],
-      rim: ['Randhöhe', 9, 35, 16],
-      wall: ['Stärke', 3, 5, 4, 0.2],
+      width: ['Width', 2, 10, 4, 1, '×'],
+      D: ['Depth', 40, 140, 90],
+      height: ['Total height', 2, 4, 2, 1, '×'],
+      dividers: ['Dividers', 0, 6, 1, 1, ''],
+      rim: ['Rim height', 9, 35, 16],
+      wall: ['Thickness', 3, 5, 4, 0.2],
     },
   },
   cup: {
-    name: 'Stiftebecher',
+    name: 'Pen cup',
     color: 1,
     params: {
-      width: ['Durchmesser', 2, 3, 2, 1, '×'],
-      height: ['Gesamthöhe', 2, 4, 2, 1, '×'],
-      wall: ['Wandstärke', 2, 5, 3, 0.2],
+      width: ['Diameter', 2, 3, 2, 1, '×'],
+      height: ['Total height', 2, 4, 2, 1, '×'],
+      wall: ['Wall thickness', 2, 5, 3, 0.2],
     },
   },
   rack: {
-    name: 'Werkzeugleiste',
+    name: 'Tool rail',
     color: 3,
     params: {
-      count: ['Bohrungen', 2, 8, 5, 1, ''],
-      hole: ['Loch-Ø', 6, 22, 18],
-      bridge: ['Stegbreite', 5, 12, 10],
-      height: ['Gesamthöhe', 2, 4, 2, 1, '×'],
-      shelf: ['Stärke', 6, 22, 12],
+      count: ['Holes', 2, 8, 5, 1, ''],
+      hole: ['Hole Ø', 6, 22, 18],
+      bridge: ['Web width', 5, 12, 10],
+      height: ['Total height', 2, 4, 2, 1, '×'],
+      shelf: ['Thickness', 6, 22, 12],
     },
   },
   hook: {
-    name: 'Zangenhalter',
+    name: 'Pliers rack',
     color: 4,
     params: {
-      D: ['Ausladung', 34, 95, 58],
-      height: ['Gesamthöhe', 2, 4, 2, 1, '×'],
-      gap: ['Öffnung', 10, 30, 20],
-      arm: ['Armbreite', 8, 13, 12],
-      rise: ['Anschlag', 16, 38, 28],
+      D: ['Reach', 34, 95, 58],
+      height: ['Total height', 2, 4, 2, 1, '×'],
+      gap: ['Opening', 10, 30, 20],
+      arm: ['Arm width', 8, 13, 12],
+      rise: ['Tip height', 16, 38, 28],
     },
   },
   clip: { name: 'Twist-Lock', color: 6, params: {} },
-  test: { name: 'Passprobe', color: 6, params: {} },
+  test: { name: 'Fit test', color: 6, params: {} },
 };
 types.shelf = {
-  name: 'Regal',
+  name: 'Shelf',
   color: 5,
   params: {
-    width: ['Breite', 2, 10, 5, 1, '×'],
-    height: ['Gesamthöhe', 1, 3, 1, 1, '×'],
-    D: ['Tiefe', 35, 120, 65],
-    wall: ['Stärke', 3, 6, 4, 0.2],
+    width: ['Width', 2, 10, 5, 1, '×'],
+    height: ['Total height', 1, 3, 1, 1, '×'],
+    D: ['Depth', 35, 120, 65],
+    wall: ['Thickness', 3, 6, 4, 0.2],
   },
 };
 types.driver = {
-  name: 'Schraubendreher',
+  name: 'Driver rack',
   color: 6,
-  params: { ...types.rack.params, hole: ['Loch-Ø', 4, 14, 9], bridge: ['Stegbreite', 14, 32, 24] },
+  params: { ...types.rack.params, hole: ['Hole Ø', 4, 14, 9], bridge: ['Web width', 14, 32, 24] },
 };
 types.cup.params.height[3] = 3;
 const library = Object.keys(types).filter((k) => !['test', 'clip'].includes(k));
 const settings = {
-  pitch: ['Raster X', 30, 50, 40],
-  pitchY: ['Raster Y', 30, 50, 40],
-  shift: ['Versatz X', 10, 25, 20],
-  shiftY: ['Versatz Y', 10, 25, 20],
-  left: ['Rand links', 8, 60, 20],
-  top: ['Rand oben', 10, 60, 20],
-  right: ['Rand rechts', 8, 60, 20],
-  bottom: ['Rand unten', 10, 60, 20],
-  slotW: ['Lochbreite', 4, 7, 5],
-  slotH: ['Lochhöhe', 12, 20, 15],
-  boardT: ['Plattenstärke', 3, 9, 5.2],
-  sidePlay: ['Spiel je Seite', 0.15, 0.6, 0.3],
-  backPlay: ['Spiel hinten', 0.15, 1, 0.4],
+  pitch: ['Pitch X', 30, 50, 40],
+  pitchY: ['Pitch Y', 30, 50, 40],
+  shift: ['Offset X', 10, 25, 20],
+  shiftY: ['Offset Y', 10, 25, 20],
+  left: ['Left margin', 8, 60, 20],
+  top: ['Top margin', 10, 60, 20],
+  right: ['Right margin', 8, 60, 20],
+  bottom: ['Bottom margin', 10, 60, 20],
+  slotW: ['Slot width', 4, 7, 5],
+  slotH: ['Slot height', 12, 20, 15],
+  boardT: ['Board thickness', 3, 9, 5.2],
+  sidePlay: ['Side clearance', 0.15, 0.6, 0.3],
+  backPlay: ['Rear clearance', 0.15, 1, 0.4],
 };
 const defaults = (schema) => Object.fromEntries(Object.entries(schema).map(([k, v]) => [k, v[3]]));
 const gridDefault = { ...defaults(settings), short: true, blocked: true };
@@ -126,7 +126,7 @@ function dims(item, g) {
   if (k === 'test') {
     W = 24;
     H = 32;
-    D = 3.6;
+    D = 5.4;
   }
   const maxWidth = k === 'cup' ? W - 22 : W - 21;
   const span = ['test'].includes(k) ? 0 : round(g.pitch * Math.floor(maxWidth / g.pitch + 1e-8));
@@ -216,7 +216,7 @@ function fits(i, P, grid, others) {
     return overlaps(r, u, 2);
   });
 }
-// Ziel ist der Mittelpunkt des Halters, gespeichert wird immer der linke Anker
+// Ziel ist der Mittelpunkt des Holders, gespeichert wird immer der linke Anchor
 function nearest(item, b, x, y, P, radius = Infinity) {
   const g = P.grid,
     { H, span, anchor } = dims(item, g);
@@ -236,12 +236,12 @@ const uid = () => Math.random().toString(36).slice(2, 11);
 const newItem = (kind) => ({ id: uid(), kind, p: params(kind), color: palette[types[kind].color] });
 const newBoard = (w = 760, h = 560) => ({ id: uid(), w, h, x: 0, y: 0, tone: 'white' });
 function empty() {
-  return { version: 1, title: 'Meine Wand', grid: { ...gridDefault }, boards: [newBoard()], items: [] };
+  return { version: 1, title: 'My wall', grid: { ...gridDefault }, boards: [newBoard()], items: [] };
 }
 function example() {
   const P = empty(),
     b = P.boards[0];
-  P.title = 'Werkstattwand';
+  P.title = 'Workshop wall';
   const add = (k, x, y, p = {}, c) => {
     let i = newItem(k);
     Object.assign(i.p, p);
@@ -259,7 +259,7 @@ function example() {
   return P;
 }
 function validate(P) {
-  function check(ok, msg = 'Unbekanntes Projektformat') {
+  function check(ok, msg = 'Unknown project format') {
     if (!ok) throw new Error(msg);
   }
   const range = (x, a, b) => Number.isFinite(x) && x >= a && x <= b;
@@ -274,23 +274,23 @@ function validate(P) {
   );
   check(
     P.boards.length >= 1 && P.boards.length <= 16 && P.items.length <= 160,
-    'Erlaubt sind 1–16 Platten und bis zu 160 Halter.',
+    'Use 1–16 boards and up to 160 holders.',
   );
   const g = P.grid;
   check(g && typeof g.short === 'boolean' && typeof g.blocked === 'boolean');
   for (const [k, [n, m, M]] of Object.entries(settings))
     check(
       range(g[k], m, M) && Math.abs(g[k] * 100 - Math.round(g[k] * 100)) < 1e-6,
-      n + ' muss zwischen ' + m + ' und ' + M + ' mm liegen (max. 2 Dezimalstellen).',
+      n + ' must be between ' + m + ' and ' + M + ' mm (up to 2 decimal places).',
     );
   check(
     Math.min(g.shift, g.pitch - g.shift) >= g.slotW + 2 ||
       Math.min(g.shiftY, g.pitchY - g.shiftY) >= g.slotH + 2,
-    'Lochreihen zu dicht beieinander.',
+    'Slot rows are too close.',
   );
   check(
     g.slotW - 2 * g.sidePlay >= 3.2 && g.slotH - g.slotW + 1 >= g.slotW + 3,
-    'Schlitz oder Clip zu klein. Bitte Lochmaße und Spiel prüfen.',
+    'Slot or clip too small. Check dimensions and clearance.',
   );
   const ids = new Set(),
     grids = {};
@@ -306,21 +306,21 @@ function validate(P) {
         range(b.x, -10000, 10000) &&
         range(b.y, -10000, 10000) &&
         [b.w, b.h, b.x, b.y].every(Number.isInteger),
-      'Plattenmaß 100–2000 mm, Position ±10.000 mm, jeweils ganzzahlig.',
+      'Board size 100–2000 mm, position ±10,000 mm. Whole numbers only.',
     );
     check(['white', 'black', 'wood', 'blue', 'wine'].includes(b.tone));
-    check(!P.boards.some((j) => j !== b && overlaps(j, b)), 'Die Platten überlappen sich.');
+    check(!P.boards.some((j) => j !== b && overlaps(j, b)), 'Boards overlap.');
     grids[b.id] = holes(b, g);
     check(
       grids[b.id].list.some((h) => !h.blocked),
-      'Kein Platz für das Lochraster.',
+      'Not enough space for this grid.',
     );
   }
   for (const i of P.items) {
     id(i);
     check(
       library.includes(i.kind) &&
-        palette.includes(i.color) &&
+        (palette.includes(i.color) || ['#6487ec', '#f5935c', '#edbd55', '#bd9be0'].includes(i.color)) &&
         i.p &&
         typeof i.p === 'object' &&
         Object.hasOwn(grids, i.b) &&
@@ -332,9 +332,9 @@ function validate(P) {
     for (const [k, [n, m, M, , step = 1]] of Object.entries(spec))
       check(
         range(i.p[k], m, M) && Math.abs(i.p[k] / step - Math.round(i.p[k] / step)) < 1e-5,
-        'Ungültiger Wert für ' + n,
+        'Invalid value for ' + n,
       );
-    check(fits(i, P, grids[i.b]), types[i.kind].name + ' passt hier nicht. Position oder Größe ändern.');
+    check(fits(i, P, grids[i.b]), types[i.kind].name + ' does not fit. Change its position or size.');
   }
   return P;
 }

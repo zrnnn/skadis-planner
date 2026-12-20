@@ -2,14 +2,14 @@
 function readMesh(off) {
   const lines = off.trim().split(/\r?\n/);
   const [fmt, n, m] = lines[0].split(/\s+/);
-  if (fmt !== 'OFF' || !(n > 3 && m > 3)) throw Error('OpenSCAD hat kein Netz geliefert.');
+  if (fmt !== 'OFF' || !(n > 3 && m > 3)) throw Error('OpenSCAD returned no mesh.');
   const v = lines.slice(1, 1 + Number(n)).map((l) => l.trim().split(/\s+/).slice(0, 3).map(Number));
   const f = lines.slice(1 + Number(n)).map((l) => {
     const [size, a, b, c] = l.trim().split(/\s+/).map(Number);
-    if (size !== 3) throw Error('Keine Dreiecksfläche');
+    if (size !== 3) throw Error('Non-triangular face');
     return [a, b, c];
   });
-  if (f.length !== Number(m)) throw Error('Unvollständiges Netz');
+  if (f.length !== Number(m)) throw Error('Incomplete mesh');
   // OFF rounds vertices to six significant digits. Weld duplicates within a nanometer.
   const index = new Map(),
     vertices = [];
@@ -49,7 +49,7 @@ function verifyMesh({ v, f }) {
       ny = (c - z) * (d - x) - (a - x) * (h - z),
       nz = (a - x) * (e - y) - (b - y) * (d - x);
     if (!(Math.hypot(nx, ny, nz) > 1e-8))
-      throw Error('Entartetes Dreieck ' + JSON.stringify([v[i], v[j], v[k]]));
+      throw Error('Degenerate triangle ' + JSON.stringify([v[i], v[j], v[k]]));
     volume += (x * nx + y * ny + z * nz) / 6;
     edge(i, j);
     edge(j, k);
@@ -60,26 +60,29 @@ function verifyMesh({ v, f }) {
     parent.some((_, i) => root(i) !== root(0)) ||
     [...edges.values()].some(([n, s]) => n !== 2 || s !== 0)
   )
-    throw Error('Kein zusammenhängender, geschlossener Volumenkörper');
+    throw Error('Expected a single closed solid');
   return volume;
 }
-function make3mf(mesh, name) {
+function meshXml(mesh) {
   verifyMesh(mesh);
-  const xml = '<?xml version="1.0" encoding="UTF-8"?>';
-  const { strToU8, zipSync } = fflate;
-  const text =
-    xml +
-    '<model unit="millimeter" xml:lang="de-DE" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">' +
-    '<metadata name="Title">' +
-    name +
-    '</metadata><metadata name="Application">SKÅDIS Planner</metadata>' +
-    '<resources><object id="1" type="model" name="' +
-    name +
-    '"><mesh><vertices>' +
+  return (
+    '<mesh><vertices>' +
     mesh.v.map(([x, y, z]) => '<vertex x="' + x + '" y="' + y + '" z="' + z + '"/>').join('') +
     '</vertices><triangles>' +
     mesh.f.map(([a, b, c]) => '<triangle v1="' + a + '" v2="' + b + '" v3="' + c + '"/>').join('') +
-    '</triangles></mesh></object></resources><build><item objectid="1"/></build></model>';
+    '</triangles></mesh>'
+  );
+}
+function make3mf(mesh, name) {
+  const { strToU8, zipSync } = fflate;
+  const xml = '<?xml version="1.0" encoding="UTF-8"?>';
+  const text =
+    xml +
+    '<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><resources><object id="1" type="model" name="' +
+    name +
+    '">' +
+    meshXml(mesh) +
+    '</object></resources><build><item objectid="1"/></build></model>';
   return zipSync({
     '[Content_Types].xml': strToU8(
       xml +
@@ -96,7 +99,15 @@ function make3mf(mesh, name) {
 // Row packing on 256 mm plates. Clips begin on a fresh plate except for the fit test.
 function makeProject(parts) {
   const { unzipSync, strFromU8, strToU8, zipSync } = fflate;
-  let files,
+  const xml = '<?xml version="1.0" encoding="UTF-8"?>';
+  const model =
+    xml +
+    '<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:BambuStudio="http://schemas.bambulab.com/package/2021" xmlns:p="http://schemas.microsoft.com/3dmanufacturing/production/2015/06" requiredextensions="p">';
+  const version = '<metadata name="BambuStudio:3mfVersion">1</metadata>';
+  const uuid = () => crypto.randomUUID();
+  if (!parts.length) throw Error('Add a holder first.');
+  const files = unzipSync(make3mf(parts[0].mesh, parts[0].name));
+  let rels = '',
     objects = '',
     build = '',
     config = '',
@@ -105,7 +116,8 @@ function makeProject(parts) {
     row = 0,
     plates = [];
   for (const [n, { name, mesh, group }] of parts.entries()) {
-    const id = n + 1;
+    const id = 2 * (n + 1),
+      part = id - 1;
     const xs = mesh.v.map((v) => v[0]),
       ys = mesh.v.map((v) => v[1]);
     const left = Math.min(...xs),
@@ -115,7 +127,7 @@ function makeProject(parts) {
     if (w > 240 || d > 240)
       throw Error(
         name +
-          ' überschreitet 240 mm Nutzfläche. Verkleinern oder einzeln für ein größeres Druckbett exportieren.',
+          ' exceeds the 240 mm usable area. Reduce the size or export separately for a larger printer.',
       );
     if (x + w > 248) {
       x = 8;
@@ -127,21 +139,70 @@ function makeProject(parts) {
       x = y = 8;
       row = 0;
     }
-    plates.at(-1).items.push({ id, x: x - left, y: y - bottom });
+    const cx = left + w / 2,
+      cy = bottom + d / 2,
+      cz = Math.max(...mesh.v.map((v) => v[2])) / 2;
+    plates.at(-1).items.push({ id, x: x + w / 2, y: y + d / 2, z: cz });
     x += w + 7;
     row = Math.max(row, d);
-    files = unzipSync(make3mf(mesh, name));
-    objects += strFromU8(files['3D/3dmodel.model'])
-      .match(/<object .*?<\/object>/)[0]
-      .replace('id="1"', 'id="' + id + '"');
+    const path = '3D/Objects/object_' + (n + 1) + '.model';
+    const centered = { v: mesh.v.map(([a, b, c]) => [a - cx, b - cy, c - cz]), f: mesh.f };
+    files[path] = strToU8(
+      model +
+        version +
+        '<resources><object id="' +
+        part +
+        '" p:UUID="' +
+        uuid() +
+        '" type="model">' +
+        meshXml(centered) +
+        '</object></resources><build/></model>',
+    );
+    rels +=
+      '<Relationship Target="/' +
+      path +
+      '" Id="rel-' +
+      id +
+      '" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>';
+    objects +=
+      '<object id="' +
+      id +
+      '" p:UUID="' +
+      uuid() +
+      '" type="model" name="' +
+      name +
+      '"><components><component p:path="/' +
+      path +
+      '" objectid="' +
+      part +
+      '" p:UUID="' +
+      uuid() +
+      '" transform="1 0 0 0 1 0 0 0 1 0 0 0"/></components></object>';
+    const label = '<metadata key="name" value="' + name + '"/>';
     config +=
       '<object id="' +
       id +
-      '"><metadata key="name" value="' +
-      name +
-      '"/><metadata key="extruder" value="1"/></object>';
+      '">' +
+      label +
+      '<metadata key="extruder" value="1"/><metadata face_count="' +
+      mesh.f.length +
+      '"/><part id="' +
+      part +
+      '" subtype="normal_part" uuid="' +
+      uuid() +
+      '">' +
+      label +
+      '<metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/><mesh_stat face_count="' +
+      mesh.f.length +
+      '" edges_fixed="0" degenerate_facets="0" facets_removed="0" facets_reversed="0" backwards_edges="0"/></part></object>';
   }
-  if (plates.length > 36) throw Error('Zu viele Platten. Bitte Projekt aufteilen.');
+  files['3D/_rels/3dmodel.model.rels'] = strToU8(
+    xml +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      rels +
+      '</Relationships>',
+  );
+  if (plates.length > 36) throw Error('Too many print plates. Split the project.');
   const cols = Math.ceil(Math.sqrt(plates.length));
   plates.forEach(({ group, items }, index) => {
     config +=
@@ -152,17 +213,21 @@ function makeProject(parts) {
       ' ' +
       (index + 1) +
       '"/>';
-    for (const { id, x, y } of items) {
+    for (const { id, x, y, z } of items) {
       const tx = x + (index % cols) * 307.2,
         ty = y - Math.floor(index / cols) * 307.2;
       build +=
         '<item objectid="' +
         id +
+        '" p:UUID="' +
+        uuid() +
         '" transform="1 0 0 0 1 0 0 0 1 ' +
         tx +
         ' ' +
         ty +
-        ' 0" printable="1"/>';
+        ' ' +
+        z +
+        '" printable="1"/>';
       config +=
         '<model_instance><metadata key="object_id" value="' +
         id +
@@ -172,12 +237,15 @@ function makeProject(parts) {
     }
     config += '</plate>';
   });
-  const xml = '<?xml version="1.0" encoding="UTF-8"?>';
   files['3D/3dmodel.model'] = strToU8(
-    xml +
-      '<model unit="millimeter" xml:lang="de-DE" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:BambuStudio="http://schemas.bambulab.com/package/2021"><metadata name="Application">BambuStudio-02.00.00.00</metadata><metadata name="BambuStudio:3mfVersion">1</metadata><metadata name="Designer">SKÅDIS Planner</metadata><resources>' +
+    model +
+      '<metadata name="Application">BambuStudio-02.00.00.00</metadata>' +
+      version +
+      '<metadata name="Designer">SKÅDIS Planner</metadata><resources>' +
       objects +
-      '</resources><build>' +
+      '</resources><build p:UUID="' +
+      uuid() +
+      '">' +
       build +
       '</build></model>',
   );
@@ -185,8 +253,12 @@ function makeProject(parts) {
   files['Metadata/project_settings.config'] = strToU8(
     JSON.stringify({
       version: '02.00.00.00',
-      printer_settings_id: 'SKADIS 256',
-      print_settings_id: 'SKADIS Preview',
+      printer_model: 'Bambu Lab X1 Carbon',
+      printer_settings_id: 'Bambu Lab X1 Carbon 0.4 nozzle',
+      print_settings_id: '0.20mm Standard @BBL X1C',
+      layer_height: '0.2',
+      wall_loops: '3',
+      print_sequence: 'by layer',
       printable_area: ['0x0', '256x0', '256x256', '0x256'],
       printable_height: '256',
       nozzle_diameter: ['0.4'],
@@ -209,5 +281,15 @@ function makeProject(parts) {
       '<Default Extension="config" ContentType="application/xml"/><Override PartName="/Metadata/project_settings.config" ContentType="application/json"/></Types>',
     ),
   );
+  // Reject malformed package XML before the download reaches the slicer.
+  const parser = new DOMParser();
+  for (const key of [
+    '3D/3dmodel.model',
+    'Metadata/model_settings.config',
+    '3D/_rels/3dmodel.model.rels',
+  ]) {
+    const doc = parser.parseFromString(strFromU8(files[key]), 'application/xml');
+    if (doc.querySelector('parsererror')) throw Error('Invalid project XML in ' + key);
+  }
   return zipSync(files);
 }

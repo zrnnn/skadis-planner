@@ -81,7 +81,7 @@ function pointerMove(e) {
           }
         }
     ghost = { board: b, bad: !p.inside || P.boards.some((j) => j.id !== b.id && overlaps(j, b)) };
-    $('#tip').textContent = ghost.bad ? 'Position belegt' : b.x + ' / ' + b.y + ' mm';
+    $('#tip').textContent = ghost.bad ? 'Position occupied' : b.x + ' / ' + b.y + ' mm';
   }
   if (type === 'new' || type === 'move') {
     if (type === 'new') $('#left').classList.add('dragging');
@@ -98,8 +98,8 @@ function pointerMove(e) {
       ghost.item = { ...obj, b: b.id, x: x - b.x - span / 2, y: y - b.y - H / 2 + anchor };
     }
     $('#tip').textContent = n
-      ? 'Anker bei ' + fmt(n.x) + ' / ' + fmt(n.y) + ' mm'
-      : 'Hier ist kein Platz';
+      ? 'Anchor at ' + fmt(n.x) + ' / ' + fmt(n.y) + ' mm'
+      : 'No space here';
   }
   refresh();
 }
@@ -122,7 +122,7 @@ function pointerEnd(e) {
     return;
   }
   if (tmp?.bad) {
-    toast('Position nicht verfügbar.');
+    toast('Position unavailable.');
     return;
   }
   if (tmp?.board) changeBoard(tmp.board);
@@ -180,7 +180,7 @@ $('#right').addEventListener('change', (e) => {
   if (!k) return;
   clearTimeout(sliding);
   if (!el.checkValidity()) {
-    toast('Wert außerhalb des Bereichs oder ungültiger Schritt.');
+    toast('Value out of range or invalid step.');
     inspector();
     return;
   }
@@ -189,7 +189,7 @@ $('#right').addEventListener('change', (e) => {
     const i = { ...current(), [k === 'ax' ? 'x' : 'y']: v };
     if (fits(i, P)) commit(replaceItem(i));
     else {
-      toast('Kein passendes freies Loch an dieser Position.');
+      toast('No matching slot at this position.');
       inspector();
     }
   } else if (current()) changeItem(paramValue(current(), k, v));
@@ -236,7 +236,7 @@ document.addEventListener('keydown', (e) => {
     if (i) {
       const j = { ...i, x: round(i.x + dx * P.grid.pitch), y: round(i.y + dy * P.grid.pitchY) };
       if (fits(j, P)) commit(replaceItem(j));
-      else toast('Kein freier Befestigungspunkt.');
+      else toast('No available mounting point.');
     } else
       changeBoard({ ...b, x: b.x + dx * (e.shiftKey ? 10 : 1), y: b.y + dy * (e.shiftKey ? 10 : 1) });
   }

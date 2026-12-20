@@ -47,7 +47,7 @@ async function drag(x, y, a, b) {
   await page.waitForTimeout(110);
 }
 try {
-  await page.goto(pathToFileURL('build/index.html').href);
+  await page.goto(process.env.PLANNER_URL || pathToFileURL('build/index.html').href);
   await page.waitForSelector('#model');
   await page.waitForTimeout(800);
   await shot('desktop');
@@ -140,7 +140,7 @@ try {
   assert.equal(s.grid.pitch, 39.5);
   await button('export');
   let data = unzipSync(await save('bundle', 'custom.zip'));
-  assert.deepEqual(JSON.parse(strFromU8(data['Projekt.json'])), s);
+  assert.deepEqual(JSON.parse(strFromU8(data['Project.json'])), s);
   assert(strFromU8(data['OpenSCAD/01-Box.scad']).includes('span = 118.5;'));
   for (let [k, d] of Object.entries(data))
     if (k.endsWith('.3mf')) await fs.writeFile(dir + 'parts/' + k.slice(4), d);
@@ -148,20 +148,23 @@ try {
   await button('undo');
   await button('export');
   const projectFiles = unzipSync(await save('bambu', 'Bambu.3mf'));
+  assert.equal(Object.keys(projectFiles).filter((s) => s.startsWith('3D/Objects/')).length, 21);
+  for (let n = 1; n <= 21; n++)
+    assert(strFromU8(projectFiles['3D/Objects/object_' + n + '.model']).includes('<triangle '));
   assert.equal(
     strFromU8(projectFiles['Metadata/model_settings.config']).match(/<model_instance>/g).length,
     21,
   );
   await button('export');
-  await save('sample', 'Passprobe.3mf');
+  await save('sample', 'Fit-test.3mf');
   await button('export');
   let test = unzipSync(await save('bundle', 'Beispiel.zip'));
   assert.equal(Object.keys(test).length, 21);
   await fs.mkdir(dir + 'original', { recursive: true });
   for (const [k, d] of Object.entries(test))
     if (k.endsWith('.3mf')) await fs.writeFile(dir + 'original/' + k.slice(4), d);
-  await fs.writeFile(dir + 'Plan.html', test['Wandplan.html']);
-  assert.deepEqual(JSON.parse(strFromU8(test['Projekt.json'])), p);
+  await fs.writeFile(dir + 'Plan.html', test['Wall plan.html']);
+  assert.deepEqual(JSON.parse(strFromU8(test['Project.json'])), p);
   await page.reload();
   await page.waitForTimeout(300);
   assert.deepEqual(await project(), p);

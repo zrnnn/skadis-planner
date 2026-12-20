@@ -12,7 +12,7 @@ onmessage = async ({ data: { id, code } }) => {
     ).getInstance();
     cad.FS.writeFile('/input.scad', code);
     const ret = cad.callMain(['--backend=Manifold', '-o', '/part.off', '/input.scad']);
-    if (ret !== 0 || errors.length) throw Error(errors.join(' ') || 'OpenSCAD-Fehler ' + ret);
+    if (ret !== 0 || errors.length) throw Error(errors.join(' ') || 'OpenSCAD error ' + ret);
     postMessage({ id, mesh: readMesh(cad.FS.readFile('/part.off', { encoding: 'utf8' })) });
   } catch (e) {
     postMessage({ id, error: String(e.message || e) });

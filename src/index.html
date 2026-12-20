@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -13,47 +13,47 @@
  <div class="divider"></div>
  <button id="title" data-act="project"><span id="projectName"></span><i data-icon="chevron-down"></i></button>
  <div class="history">
-  <button data-act="undo" title="Rückgängig (Strg+Z)"><i data-icon="undo-2"></i></button>
-  <button data-act="redo" title="Wiederholen (Strg+Umschalt+Z)"><i data-icon="redo-2"></i></button>
+  <button data-act="undo" title="Undo (Ctrl+Z)"><i data-icon="undo-2"></i></button>
+  <button data-act="redo" title="Redo (Ctrl+Shift+Z)"><i data-icon="redo-2"></i></button>
  </div>
  <div class="grow"></div>
- <button class="openFile" data-act="load" title="Projekt laden (Strg+O)"><i data-icon="folder-open"></i><span>Laden</span></button>
- <button class="save" data-act="save" title="Projekt speichern (Strg+S)"><i data-icon="save"></i><span>Speichern</span></button>
- <button class="primary" data-act="export"><i data-icon="download"></i>Exportieren</button>
+ <button class="openFile" data-act="load" title="Open project (Ctrl+O)"><i data-icon="folder-open"></i><span>Open</span></button>
+ <button class="save" data-act="save" title="Save project (Ctrl+S)"><i data-icon="save"></i><span>Save</span></button>
+ <button class="primary" data-act="export"><i data-icon="download"></i>Export</button>
 </header>
 <main>
  <aside id="left">
-  <div class="heading"><h2>Bibliothek</h2><button class="mobile" data-act="closePanels" title="Schließen"><i data-icon="x"></i></button></div>
-  <div class="tabs"><button data-act="holders" class="active">Halter</button><button data-act="boards">Platten</button></div>
+  <div class="heading"><h2>Library</h2><button class="mobile" data-act="closePanels" title="Close"><i data-icon="x"></i></button></div>
+  <div class="tabs"><button data-act="holders" class="active">Holders</button><button data-act="boards">Boards</button></div>
   <div id="library"></div>
   <div class="asideFoot">
-   <button data-act="settings"><i data-icon="settings-2"></i>Raster &amp; Passung</button>
-   <button data-act="help"><i data-icon="circle-help"></i>Hilfe &amp; Quellen</button>
+   <button data-act="settings"><i data-icon="settings-2"></i>Grid &amp; fit</button>
+   <button data-act="help"><i data-icon="circle-help"></i>Help &amp; sources</button>
   </div>
  </aside>
  <section id="workspace">
-  <canvas id="wall" tabindex="0" aria-label="SKÅDIS-Wand. Halter aus der Bibliothek ziehen. Pfeiltasten bewegen die Auswahl."></canvas>
+  <canvas id="wall" tabindex="0" aria-label="SKÅDIS wall. Drag a holder from the library. Use arrow keys to move the selection."></canvas>
   <div id="tools">
    <div class="float mode"><button data-act="front" class="active"><i data-icon="panels-top-left"></i>Front</button><button data-act="three"><i data-icon="box"></i>3D</button></div>
-   <button class="float" data-act="addBoard"><i data-icon="plus"></i>Platte</button>
+   <button class="float" data-act="addBoard"><i data-icon="plus"></i>Board</button>
   </div>
   <div id="tip"></div>
   <div class="float" id="zoom">
-   <button data-act="pointer" title="Auswählen (V)" class="active"><i data-icon="mouse-pointer-2"></i></button>
-   <button data-act="hand" title="Ansicht verschieben (H oder Leertaste)"><i data-icon="hand"></i></button>
+   <button data-act="pointer" title="Select (V)" class="active"><i data-icon="mouse-pointer-2"></i></button>
+   <button data-act="hand" title="Pan (H or Space)"><i data-icon="hand"></i></button>
    <span class="divider"></span>
-   <button data-act="minus" title="Verkleinern"><i data-icon="minus"></i></button>
-   <button data-act="fit" id="percent" title="Ganze Wand einpassen"></button>
-   <button data-act="plus" title="Vergrößern"><i data-icon="plus"></i></button>
-   <button data-act="fit" title="Ganze Wand einpassen (F)"><i data-icon="scan"></i></button>
+   <button data-act="minus" title="Zoom out"><i data-icon="minus"></i></button>
+   <button data-act="fit" id="percent" title="Fit wall"></button>
+   <button data-act="plus" title="Zoom in"><i data-icon="plus"></i></button>
+   <button data-act="fit" title="Fit wall (F)"><i data-icon="scan"></i></button>
    <span class="divider"></span>
-   <button data-act="measure" class="active" title="Wandmaße ein- oder ausblenden"><i data-icon="ruler"></i></button>
+   <button data-act="measure" class="active" title="Toggle dimensions"><i data-icon="ruler"></i></button>
   </div>
   <div id="summary"></div>
  </section>
  <aside id="right"></aside>
 </main>
-<nav class="mobile"><button data-act="showLib"><i data-icon="blocks"></i>Bibliothek</button><button data-act="showProps"><i data-icon="sliders-horizontal"></i>Eigenschaften</button></nav>
+<nav class="mobile"><button data-act="showLib"><i data-icon="blocks"></i>Library</button><button data-act="showProps"><i data-icon="sliders-horizontal"></i>Properties</button></nav>
 <div id="toast" role="status"></div>
 <input id="file" type="file" accept=".json,application/json" hidden>
 <dialog id="modal"></dialog>

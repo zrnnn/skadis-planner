@@ -1,6 +1,6 @@
 const wall = document.querySelector('#wall'),
   ctx = wall.getContext('2d');
-const cam = { zoom: 1, dx: 0, dy: 0, three: false, yaw: 0.52, elev: 0.34, measure: true, hand: false };
+const cam = { zoom: 1, dx: 0, dy: 0, three: false, yaw: 0.36, elev: 0.29, measure: true, hand: false };
 let mapping,
   hit = [],
   boardHit = [],
@@ -16,7 +16,7 @@ function refresh() {
     });
 }
 function resetView() {
-  Object.assign(cam, { dx: 0, dy: 0, zoom: 1, yaw: 0.52, elev: 0.34 });
+  Object.assign(cam, { dx: 0, dy: 0, zoom: 1, yaw: 0.36, elev: 0.29 });
   refresh();
 }
 const rad = (c, x, y, w, h, r) => {
@@ -168,6 +168,28 @@ function boardImage(b, g, s) {
   boardImages.set(key, im);
   return im;
 }
+// Combine the printed parts for display only. Exports keep each clip separate.
+const assemblies = new WeakMap();
+function installed(body, item, g) {
+  const key = meshKey(newItem('clip'), g),
+    clip = meshCache.get(key);
+  if (!clip) {
+    if (!jobs.has(key)) getMesh(newItem('clip'), g).then(refresh).catch(fail);
+    return body;
+  }
+  const cached = assemblies.get(body);
+  if (cached?.clip === clip) return cached;
+  const { H, span, anchor } = dims(item, g);
+  const model = { v: body.v.slice(), f: body.f.slice(), clipStart: body.v.length, clip };
+  const half = Math.max(...clip.v.map((p) => p[2])) / 2;
+  for (const x of span ? [-span / 2, span / 2] : [0]) {
+    const base = model.v.length;
+    model.v.push(...clip.v.map(([a, b, c]) => [x + a, b - 3.6, H - anchor + c - half]));
+    model.f.push(...clip.f.map((face) => face.map((n) => n + base)));
+  }
+  assemblies.set(body, model);
+  return model;
+}
 function paint() {
   const W = wall.clientWidth,
     H = wall.clientHeight,
@@ -257,10 +279,10 @@ function paint() {
       continue;
     }
     const img = renderPart(
-      mesh,
+      installed(mesh, i, g),
       i.color,
-      three ? cam.yaw : -0.065,
-      three ? cam.elev : 0.29,
+      three ? cam.yaw : 0,
+      three ? cam.elev : 0,
       three && drag ? 230 : 420,
       true,
     );

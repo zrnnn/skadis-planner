@@ -7,7 +7,7 @@ const esc = (s) =>
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
   );
 const fmt = (x) =>
-  Number(x.toFixed(3)).toLocaleString('de-DE', { maximumFractionDigits: 3, useGrouping: false });
+  Number(x.toFixed(3)).toLocaleString('en-US', { maximumFractionDigits: 3, useGrouping: false });
 const icon = (k) =>
   '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
   ICONS[k] +
@@ -106,12 +106,12 @@ function changeItem(i, show = true) {
       Math.max(85, dims(i, P.grid).W / 2),
     );
     if (!next) {
-      toast('Hier fehlt Platz. Halter zuerst verschieben.');
+      toast('Move the holder to make room.');
       render();
       return;
     }
     i = next;
-    if (show) toast('Am nächsten passenden Loch eingerastet.');
+    if (show) toast('Snapped to the nearest available slot.');
   }
   commit(replaceItem(i), i.id);
 }
@@ -144,7 +144,7 @@ function addAtFree(i, b = board()) {
     n = nearest(i, j, prev ? prev.x + dims(prev, P.grid).W : j.w / 2, prev ? prev.y : j.h / 2, P);
     if (n) break;
   }
-  if (!n) return toast('Kein freier Platz für diesen Halter.');
+  if (!n) return toast('No space for this holder.');
   cam.three = false;
   cam.hand = false;
   if (commit({ ...P, items: [...P.items, n] }, n.id)) {
@@ -160,10 +160,7 @@ function remove() {
       boards: P.boards.filter((b) => b.id !== selected),
       items: P.items.filter((i) => i.b !== selected),
     };
-    if (
-      P.items.length === next.items.length ||
-      confirm('Platte mit allen zugehörigen Haltern entfernen?')
-    )
+    if (P.items.length === next.items.length || confirm('Remove this board and all its holders?'))
       commit(next, next.boards[0].id, true);
   }
 }
@@ -177,8 +174,9 @@ function addBoard(w = 760, h = 560) {
   }
 }
 function layout(cols, rows, gap) {
-  if (!Number.isInteger(gap) || gap < 0 || gap > 500) return fail(Error('Abstand 0 bis 500 mm.'));
-  if (cols * rows < P.boards.length) return fail(Error('Zu viele Platten für diese Anordnung.'));
+  if (!Number.isInteger(gap) || gap < 0 || gap > 500)
+    return fail(Error('Choose a gap from 0 to 500 mm.'));
+  if (cols * rows < P.boards.length) return fail(Error('Too many boards for this layout.'));
   let boards = P.boards.map((b) => ({ ...b }));
   while (boards.length < cols * rows) boards.push({ ...board(), id: uid() });
   let y = 0;
@@ -212,7 +210,7 @@ function renderLibrary() {
             k +
             '" title="' +
             types[k].name +
-            ' ziehen oder hinzufügen"><span><canvas width="210" height="192"></canvas></span><span><b>' +
+            ' · drag or click to add"><span><canvas width="210" height="192"></canvas></span><span><b>' +
             types[k].name +
             '</b><small>' +
             [W, D, H].join(' × ') +
@@ -221,7 +219,7 @@ function renderLibrary() {
             '</button>'
           );
         })
-        .join('') + '<p class="hint">Auf die Platte ziehen oder zum Hinzufügen anklicken.</p>';
+        .join('') + '<p class="hint">Drag onto the board or click to add.</p>';
     $$('.entry').forEach((b) => {
       let k = b.dataset.kind;
       drawPreview(b.querySelector('canvas'), DEFAULTS[k], newItem(k).color);
@@ -242,10 +240,10 @@ function renderLibrary() {
             '</button>',
         )
         .join('') +
-      btn('custom', 'plus', 'Eigene Maße', 'border wide', 'Eigene Maße') +
+      btn('custom', 'plus', 'Custom size', 'border wide', 'Custom size') +
       '<hr>' +
-      btn('layout', 'layout-grid', 'Wand anordnen', 'soft wide', 'Anordnen') +
-      '<p class="hint">Platten in der Frontansicht direkt verschieben oder als Reihe und Raster anordnen.</p>';
+      btn('layout', 'layout-grid', 'Arrange boards', 'soft wide', 'Arrange') +
+      '<p class="hint">Drag boards in Front view or arrange them in rows and columns.</p>';
   }
 }
 function number(k, name, val, min, max, step = 1, unit = 'mm', slider = false) {
@@ -319,7 +317,7 @@ function updatePreview(i) {
   $('#pending').textContent = '';
   if (m) drawPreview(cv, m, i.color, orbit.yaw, orbit.elev, true);
   else {
-    $('#pending').textContent = 'Berechne …';
+    $('#pending').textContent = 'Rendering…';
     getMesh(i, P.grid)
       .then((mesh) => {
         if (req === previewRequest && cv === $('#model')) {
@@ -329,7 +327,7 @@ function updatePreview(i) {
         }
       })
       .catch((e) => {
-        if (req === previewRequest && cv === $('#model')) $('#pending').textContent = 'Modellfehler';
+        if (req === previewRequest && cv === $('#model')) $('#pending').textContent = 'Model error';
         fail(e);
       });
   }
@@ -339,18 +337,18 @@ function inspector() {
     b = board(),
     panel = $('#right');
   const head = (t) =>
-    '<div class="heading"><h2>' + t + '</h2>' + btn('deselect', 'x', 'Auswahl schließen') + '</div>';
+    '<div class="heading"><h2>' + t + '</h2>' + btn('deselect', 'x', 'Clear selection') + '</div>';
   if (i) {
     const d = dims(i, P.grid);
     panel.innerHTML =
-      head('Eigenschaften') +
-      '<div class="preview"><canvas title="Zum Drehen ziehen" id="model" width="640" height="420"></canvas><span class="muted" id="pending"></span>' +
-      btn('orbit', 'rotate-3d', '3D-Ansicht zurücksetzen') +
+      head('Properties') +
+      '<div class="preview"><canvas title="Drag to rotate" id="model" width="640" height="420"></canvas><span class="muted" id="pending"></span>' +
+      btn('orbit', 'rotate-3d', 'Reset 3D view') +
       '</div>' +
       '<div class="row"><h3 class="name">' +
       types[i.kind].name +
       '</h3>' +
-      btn('type', 'chevrons-up-down', 'Haltertyp wechseln') +
+      btn('type', 'chevrons-up-down', 'Change holder type') +
       '</div>' +
       '<div class="caption"><span id="size">' +
       [d.W, d.D, d.H].join(' × ') +
@@ -369,19 +367,19 @@ function inspector() {
       (selectedAnchor ? 'open' : '') +
       '><summary class="subline">' +
       icon('magnet') +
-      '<span>Platte ' +
+      '<span>Board ' +
       (P.boards.indexOf(b) + 1) +
       ' · ' +
-      (d.span ? 'Abstand ' + fmt(d.span) + ' mm' : 'Einzelclip') +
+      (d.span ? 'Spacing ' + fmt(d.span) + ' mm' : 'Single clip') +
       '</span>' +
       icon('chevron-down') +
       '</summary>' +
-      '<p class="hint">Lochmitte ab links oben. ' +
-      (d.span ? 'Zweiter Twist-Lock bei X = ' + fmt(i.x + d.span) + ' mm.' : '') +
+      '<p class="hint">Slot center from the top left. ' +
+      (d.span ? 'Second twist lock at X = ' + fmt(i.x + d.span) + ' mm.' : '') +
       '</p>' +
-      number('ax', 'Anker X', i.x, 0, b.w, 0.01) +
-      number('ay', 'Anker Y', i.y, 0, b.h, 0.01) +
-      '<div class="field"><label for="which">Auf Platte</label><select id="which">' +
+      number('ax', 'Anchor X', i.x, 0, b.w, 0.01) +
+      number('ay', 'Anchor Y', i.y, 0, b.h, 0.01) +
+      '<div class="field"><label for="which">Move to board</label><select id="which">' +
       P.boards
         .map(
           (a, n) =>
@@ -389,16 +387,16 @@ function inspector() {
             a.id +
             '" ' +
             (a.id === i.b ? 'selected' : '') +
-            '>Platte ' +
+            '>Board ' +
             (n + 1) +
             '</option>',
         )
         .join('') +
       '</select></div></details>' +
-      btn('one', 'download', 'Halter als 3MF speichern', 'soft wide', '3MF · Einzelteil') +
+      btn('one', 'download', 'Save holder as 3MF', 'soft wide', '3MF · Single part') +
       '<div class="actions">' +
-      btn('clone', 'copy', 'Halter duplizieren', 'border', 'Duplizieren') +
-      btn('delete', 'trash-2', 'Halter löschen', 'border danger square') +
+      btn('clone', 'copy', 'Duplicate holder', 'border', 'Duplicate') +
+      btn('delete', 'trash-2', 'Delete holder', 'border danger square') +
       '</div></div>';
     $('.anchors').ontoggle = (e) => {
       if (e.target.isConnected) selectedAnchor = e.target.open;
@@ -411,7 +409,7 @@ function inspector() {
         commit(replaceItem(n));
         resetView();
       } else {
-        toast('Auf dieser Platte fehlt Platz.');
+        toast('No room on this board.');
         inspector();
       }
     };
@@ -431,8 +429,8 @@ function inspector() {
   } else if (selected === b.id) {
     const stock = [360, 560, 760].includes(b.w) && b.h === 560;
     panel.innerHTML =
-      head('Platte ' + (P.boards.indexOf(b) + 1)) +
-      '<div class="field"><label for="stock">Größe</label><select id="stock">' +
+      head('Board ' + (P.boards.indexOf(b) + 1)) +
+      '<div class="field"><label for="stock">Size</label><select id="stock">' +
       [360, 560, 760]
         .map(
           (n) =>
@@ -447,33 +445,33 @@ function inspector() {
         .join('') +
       '<option value="0" ' +
       (!stock ? 'selected' : '') +
-      '>Eigene Maße</option></select></div>' +
-      number('w', 'Breite', b.w, 100, 2000) +
-      number('h', 'Höhe', b.h, 100, 2000) +
+      '>Custom size</option></select></div>' +
+      number('w', 'Width', b.w, 100, 2000) +
+      number('h', 'Height', b.h, 100, 2000) +
       swatches(
         [
-          ['white', '#f4f3ef', 'Weiß'],
-          ['black', '#34353b', 'Schwarz'],
-          ['wood', '#d9b78c', 'Holz'],
+          ['white', '#f4f3ef', 'White'],
+          ['black', '#34353b', 'Black'],
+          ['wood', '#d9b78c', 'Wood'],
           ...(b.h !== 560 || b.w !== 560
             ? [
-                ['blue', '#475765', 'Dunkelblaugrau'],
-                ['wine', '#713d49', 'Dunkelrot'],
+                ['blue', '#475765', 'Blue grey'],
+                ['wine', '#713d49', 'Burgundy'],
               ]
             : []),
         ],
         b.tone,
       ) +
-      '<hr><h3>Position an der Wand</h3><p class="hint">Linke obere Ecke in Millimetern</p>' +
+      '<hr><h3>Wall position</h3><p class="hint">Top left corner in millimeters</p>' +
       number('x', 'Horizontal', b.x, -10000, 10000) +
-      number('y', 'Vertikal', b.y, -10000, 10000) +
+      number('y', 'Vertical', b.y, -10000, 10000) +
       '<p class="hint">' +
       holes(b, P.grid).list.filter((h) => !h.blocked).length +
-      ' nutzbare Lochpositionen vor Belegung</p><hr>' +
-      btn('layout', 'layout-grid', 'Wand anordnen', 'border wide', 'Wand anordnen') +
+      ' usable slots in total</p><hr>' +
+      btn('layout', 'layout-grid', 'Arrange boards', 'border wide', 'Arrange boards') +
       '<div class="actions">' +
-      btn('clone', 'copy', 'Leere Platte duplizieren', 'border', 'Duplizieren') +
-      (P.boards.length > 1 ? btn('delete', 'trash-2', 'Platte löschen', 'border danger square') : '') +
+      btn('clone', 'copy', 'Duplicate empty board', 'border', 'Duplicate') +
+      (P.boards.length > 1 ? btn('delete', 'trash-2', 'Delete board', 'border danger square') : '') +
       '</div>';
     $('#stock').onchange = (e) => {
       const w = Number(e.target.value);
@@ -483,12 +481,12 @@ function inspector() {
     };
   } else {
     panel.innerHTML =
-      head('Meine Wand') +
+      head('My wall') +
       '<div class="subline">' +
       icon('ruler') +
       sizeText() +
       '</div>' +
-      btn('layout', 'layout-grid', 'Wand anordnen', 'border wide', 'Wand anordnen') +
+      btn('layout', 'layout-grid', 'Arrange boards', 'border wide', 'Arrange boards') +
       '<hr>' +
       P.boards
         .map(
@@ -497,7 +495,7 @@ function inspector() {
             a.id +
             '">' +
             icon('panels-top-left') +
-            'Platte ' +
+            'Board ' +
             (n + 1) +
             ' · ' +
             fmt(a.w / 10) +
@@ -522,7 +520,7 @@ function inspector() {
         )
         .join('') +
       '<div class="bottom">' +
-      btn('addBoard', 'plus', 'Platte hinzufügen', 'soft wide', 'Platte hinzufügen') +
+      btn('addBoard', 'plus', 'Add board', 'soft wide', 'Add board') +
       '</div>';
   }
 }
@@ -537,10 +535,10 @@ function render() {
   $('[data-act="redo"]').disabled = !redo.length;
   $('#summary').textContent =
     P.boards.length +
-    (P.boards.length === 1 ? ' Platte' : ' Platten') +
+    (P.boards.length === 1 ? ' Board' : ' Boards') +
     '　·　' +
     P.items.length +
-    ' Halter　·　' +
+    ' holders　·　' +
     sizeText();
   toggles();
   inspector();
@@ -561,9 +559,9 @@ function toggles() {
     b.setAttribute('aria-pressed', String(on));
   }
   $('#tip').textContent = cam.hand
-    ? 'Ziehen zum Verschieben'
+    ? 'Drag to pan'
     : cam.three
-      ? 'Ziehen zum Drehen · In Front bearbeiten'
+      ? 'Drag to rotate · Edit in Front view'
       : '';
   wall.style.cursor = cam.hand || cam.three ? 'grab' : 'default';
   refresh();

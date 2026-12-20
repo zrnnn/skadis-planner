@@ -1,7 +1,7 @@
 function dialog(title, content, big = false) {
   modal.className = big ? 'big' : '';
   modal.innerHTML =
-    '<div class="heading"><h2>' + title + '</h2>' + btn('close', 'x', 'Schließen') + '</div>' + content;
+    '<div class="heading"><h2>' + title + '</h2>' + btn('close', 'x', 'Close') + '</div>' + content;
   if (!modal.open) modal.showModal();
   modal.scrollTop = 0;
 }
@@ -28,29 +28,25 @@ function footer(a, t, extra = '') {
 function gridDialog(g) {
   let fields = Object.entries(settings).map(([k, [n, m, M]]) => number(k, n, g[k], m, M, 0.01));
   dialog(
-    'Raster &amp; Passung',
-    '<p>Gemeinsam für alle Platten. Die Außenmaße der Standardplatten stammen von IKEA. Lochmaße und Clips sind <b>unbestätigte Richtwerte</b>. Bitte nachmessen.</p>' +
-      '<h3>Lochmitten und Versatz</h3><div class="dual">' +
+    'Grid &amp; fit',
+    '<p>Applies to all boards. Standard sizes come from IKEA. Slot and clip dimensions are <b>estimates</b>. Measure before printing.</p>' +
+      '<h3>Spacing and offset</h3><div class="dual">' +
       fields.slice(0, 4).join('') +
       '</div>' +
-      '<h3>Ränder bis zur Lochmitte</h3><p>Links und oben beginnen die beiden Teilraster. Rechts und unten gilt ein Mindestabstand.</p><div class="dual">' +
+      '<h3>Margins to slot centers</h3><p>Left and top define the origin. Right and bottom are minimum margins.</p><div class="dual">' +
       fields.slice(4, 8).join('') +
       '</div>' +
       '<label class="check"><input id="short" type="checkbox" ' +
       (g.short ? 'checked' : '') +
-      '>Erste Reihe nach rechts versetzen</label>' +
+      '>Offset first row to the right</label>' +
       '<label class="check"><input id="blocked" type="checkbox" ' +
       (g.blocked ? 'checked' : '') +
-      '>Äußere Löcher oben und unten für Montage sperren</label>' +
-      '<h3>Langloch und Befestigung</h3><div class="dual">' +
+      '>Reserve four outer slots for mounting</label>' +
+      '<h3>Slots and mounting</h3><div class="dual">' +
       fields.slice(8).join('') +
       '</div>' +
-      '<p>Endradius = halbe Lochbreite. Hüllkreis des Clips = Lochbreite abzüglich beider Seitenspiele. Halter behalten Reihe und Loch, soweit möglich.</p>' +
-      footer(
-        'setGrid',
-        'Übernehmen',
-        btn('defaultGrid', null, 'Standardwerte', 'border', 'Standardwerte'),
-      ),
+      '<p>Slot radius is half its width. The clip shaft allows clearance on both sides. Holders keep their slot where possible.</p>' +
+      footer('setGrid', 'Apply', btn('defaultGrid', null, 'Defaults', 'border', 'Defaults')),
     true,
   );
 }
@@ -73,13 +69,10 @@ function setGrid() {
       const r = bounds(i, P.grid);
       j = nearest(i, b, r.x + r.w / 2, r.y + r.h / 2, p, 100);
     }
-    if (!j)
-      return fail(
-        Error('Kein passendes Loch für ' + types[i.kind].name + '. Zuerst mehr Platz schaffen.'),
-      );
+    if (!j) return fail(Error('No matching slot for ' + types[i.kind].name + '. Make room first.'));
     p.items.push(j);
   }
-  if (commit(p)) toast('Raster übernommen. Positionen vor dem Druck prüfen.');
+  if (commit(p)) toast('Grid updated. Check positions before printing.');
 }
 function action(a) {
   if (a.startsWith('add-')) return addBoard(+a.slice(4));
@@ -98,17 +91,17 @@ function action(a) {
       break;
     case 'project':
       dialog(
-        'Projekt',
-        '<div class="row"><input type="text" aria-label="Projektname" maxlength="65" id="rename" value="' +
+        'Project',
+        '<div class="row"><input type="text" aria-label="Project name" maxlength="65" id="rename" value="' +
           esc(P.title) +
           '">' +
-          btn('rename', 'check', 'Umbenennen', 'primary') +
+          btn('rename', 'check', 'Rename', 'primary') +
           '</div><hr>' +
-          option('new', 'file-plus-2', 'Neues Projekt', 'Mit einer leeren Platte beginnen') +
-          option('load', 'folder-open', 'Projekt laden', 'JSON-Datei öffnen') +
-          option('save', 'save', 'Projekt speichern', 'Bearbeitbare JSON-Datei herunterladen') +
-          option('example', 'layout-template', 'Beispielwand öffnen') +
-          '<p class="error"></p><p>Der Browser merkt sich die letzte Wand, sofern lokaler Speicher verfügbar ist. Für eine dauerhafte Kopie als Datei speichern.</p>',
+          option('new', 'file-plus-2', 'New project', 'Start with an empty board') +
+          option('load', 'folder-open', 'Open project', 'Open a JSON file') +
+          option('save', 'save', 'Save project', 'Download an editable JSON file') +
+          option('example', 'layout-template', 'Open sample wall') +
+          '<p class="error"></p><p>This browser remembers your last wall when local storage is available. Save a file for a permanent copy.</p>',
       );
       $('#rename').onkeydown = (e) => {
         if (e.key === 'Enter') action('rename');
@@ -116,7 +109,7 @@ function action(a) {
       break;
     case 'rename':
       if ($('#rename').value.trim()) commit({ ...P, title: $('#rename').value.trim() });
-      else fail(Error('Projektname fehlt.'));
+      else fail(Error('Enter a project name.'));
       break;
     case 'new':
     case 'example': {
@@ -130,37 +123,40 @@ function action(a) {
     case 'save':
       download(projectJSON(P), filename(P.title) + '.json', 'application/json');
       modal.close();
-      toast('Projekt als JSON gespeichert.');
+      toast('Project saved as JSON.');
       break;
     case 'load':
       $('#file').click();
       break;
     case 'export':
       dialog(
-        'Exportieren',
+        'Export',
         (P.items.length
           ? option(
               'bambu',
               'layout-grid',
-              'Bambu-Projekt · 3MF',
-              P.items.length + ' Halter und ' + clipCount(P) + ' Clips auf 256-mm-Platten',
+              'Bambu Studio project · 3MF',
+              P.items.length +
+                ' holders and ' +
+                clipCount(P) +
+                ' clips · X1 Carbon 256 mm · select your printer in Studio',
             )
           : '') +
           option(
             'bundle',
             'package',
-            'Druckpaket · ZIP',
-            P.items.length + ' Halter, Clip, Passprobe, OpenSCAD, Plan und Projekt',
+            'Print kit · ZIP',
+            P.items.length + ' holders, clip, fit test, OpenSCAD, plan and project',
           ) +
           (current()
-            ? option('one', 'box', types[current().kind].name + ' · 3MF', 'Einzelteil ohne Clips')
+            ? option('one', 'box', types[current().kind].name + ' · 3MF', 'Geometry only, without clips')
             : '') +
-          option('sample', 'ruler', 'Passprobe · 3MF', 'Rückenplatte und einen Twist-Lock testen') +
+          option('sample', 'ruler', 'Fit test · 3MF', 'One mounting plate and one quarter-turn clip') +
           option(
             'plan',
             'clipboard-list',
-            'Wandplan · HTML',
-            'Maße, Anker und Stückliste. Als PDF druckbar.',
+            'Wall plan · HTML',
+            'Dimensions, anchors and parts list. Print to PDF.',
           ) +
           '<hr><p>' +
           notice +
@@ -188,22 +184,22 @@ function action(a) {
       break;
     case 'addBoard':
       dialog(
-        'Platte hinzufügen',
+        'Add board',
         [360, 560, 760]
           .map((w) => option('add-' + w, 'plus', 'SKÅDIS · ' + w / 10 + ' × 56 cm'))
           .join('') +
-          option('custom', 'ruler', 'Eigene Maße') +
+          option('custom', 'ruler', 'Custom size') +
           '<hr>' +
-          option('layout', 'layout-grid', 'Wand anordnen', 'Reihe, Spalte oder 2 × 2') +
+          option('layout', 'layout-grid', 'Arrange boards', 'Row, column or 2 × 2') +
           '<div class="error"></div>',
       );
       break;
     case 'custom':
       dialog(
-        'Eigene Maße',
-        number('customW', 'Breite', 600, 100, 2000) +
-          number('customH', 'Höhe', 400, 100, 2000) +
-          footer('applyCustom', 'Hinzufügen'),
+        'Custom size',
+        number('customW', 'Width', 600, 100, 2000) +
+          number('customH', 'Height', 400, 100, 2000) +
+          footer('applyCustom', 'Add'),
       );
       break;
     case 'applyCustom':
@@ -211,8 +207,8 @@ function action(a) {
       break;
     case 'layout':
       dialog(
-        'Wand anordnen',
-        '<p>Vorhandene Platten mit Haltern neu anordnen. Fehlende Platten werden im Format der gewählten Platte ergänzt.</p>' +
+        'Arrange boards',
+        '<p>Move boards with their holders. Extra boards match the selected size.</p>' +
           '<div class="layout">' +
           [
             [2, 1],
@@ -223,10 +219,10 @@ function action(a) {
             .map(([x, y]) => btn('arr' + x + y, null, x + ' × ' + y, 'border', x + ' × ' + y))
             .join('') +
           '</div>' +
-          number('cols', 'Spalten', Math.min(4, P.boards.length), 1, 16, 1, '') +
-          number('rows', 'Reihen', Math.ceil(P.boards.length / 4), 1, 16, 1, '') +
-          number('gap', 'Abstand', 10, 0, 500) +
-          footer('applyLayout', 'Anordnen'),
+          number('cols', 'Columns', Math.min(4, P.boards.length), 1, 16, 1, '') +
+          number('rows', 'Rows', Math.ceil(P.boards.length / 4), 1, 16, 1, '') +
+          number('gap', 'Spacing', 10, 0, 500) +
+          footer('applyLayout', 'Arrange'),
       );
       break;
     case 'arr21':
@@ -240,7 +236,7 @@ function action(a) {
       const c = val('cols'),
         r = val('rows');
       if (!(Number.isInteger(c) && Number.isInteger(r) && c > 0 && r > 0 && c * r <= 16))
-        return fail(Error('1 bis 16 Platten möglich.'));
+        return fail(Error('Choose between 1 and 16 boards.'));
       layout(c, r, val('gap'));
       break;
     }
@@ -293,7 +289,7 @@ function action(a) {
       break;
     case 'type':
       dialog(
-        'Halter wechseln',
+        'Change holder',
         library
           .filter((k) => k !== current().kind)
           .map((k) => option('kind-' + k, 'box', types[k].name))
@@ -314,14 +310,14 @@ function action(a) {
       break;
     case 'help':
       dialog(
-        'Hilfe &amp; Quellen',
-        '<h3>Wand planen</h3><p>Über den Projektnamen eine leere Wand anlegen, laden oder umbenennen. In der Frontansicht Halter und Platten ziehen. Alt löst die Kantenausrichtung. Mit „+ Platte“ lassen sich ganze Reihen oder 2 × 2 anlegen. Die Hintergrundpunkte dienen der Orientierung.</p>' +
-          '<p>Die Auswahl mit Pfeiltasten bewegen, mit Entf löschen und mit Strg+D duplizieren. Mausrad zoomt, F passt die Wand ein. Unter „Platte“ im Eigenschaftenfenster Ankerkoordinaten bearbeiten oder die Zielplatte wechseln. In 3D die Wand ziehen. Im Eigenschaftenfenster lässt sich auch die Rückseite des Halters betrachten.</p>' +
-          '<h3>Maße prüfen</h3><p><a target="_blank" rel="noopener" href="https://www.ikea.com/de/de/p/skadis-lochplatte-weiss-10321618/">IKEA Deutschland</a> führt 36, 56 und 76 cm Breite bei 56 cm Höhe. Die Lochgeometrie folgt <a target="_blank" rel="noopener" href="https://vertex.mintmotive.com.au/learn/skadis">VERTEX</a> und dem <a target="_blank" rel="noopener" href="https://marketplace.autodesk.com/apps/880f2e71-a0b1-41ec-b148-294452d2419c">Skadis Generator</a>. Die Randmaße und vier Montagepositionen sind aus dem Produktfoto geschätzt. Unter „Raster &amp; Passung“ anpassen.</p>' +
-          '<h3>3D-Druck</h3><p>' +
+        'Help &amp; sources',
+        '<h3>Plan a wall</h3><p>Click the project name to start over or open the example. In Front view drag holders or boards. Alt disables edge snapping. Add board lets you arrange a row or grid.</p>' +
+          '<p>Arrow keys move the selection. Delete removes it. Ctrl+D duplicates it. Scroll to zoom, F to fit. Drag in 3D to orbit the wall or drag a holder preview to inspect it.</p>' +
+          '<h3>Measurements</h3><p><a target="_blank" rel="noopener" href="https://www.ikea.com/de/de/p/skadis-lochplatte-weiss-10321618/">IKEA Germany</a> lists widths of 36, 56 and 76 cm at 56 cm high. Slot estimates follow <a target="_blank" rel="noopener" href="https://vertex.mintmotive.com.au/learn/skadis">VERTEX</a> and <a target="_blank" rel="noopener" href="https://marketplace.autodesk.com/apps/880f2e71-a0b1-41ec-b148-294452d2419c">Skadis Generator</a>. Margins and four mounting points are estimated from photos. Adjust Grid &amp; fit before printing.</p>' +
+          '<h3>Printing</h3><p>' +
           notice +
-          ' Die Vorderansicht zeigt die Tiefe leicht von oben. Für Lochkoordinaten den Wandplan verwenden. Oberhalb der Halter Platz zum Drehen und für Werkzeuge lassen.</p>' +
-          '<p>Unabhängiger Planer ohne Verbindung zu IKEA. OpenSCAD im Browser, keine Datenübertragung. <a href="https://github.com/lorenzowritescode/openscad-wasm" target="_blank" rel="noopener">OpenSCAD WASM</a> · GPL-2.0-or-later.</p><details><summary>Lizenztexte</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px">' +
+          ' Leave space above tools for removal.</p>' +
+          '<p>Independent of IKEA. All geometry is processed locally with <a href="https://github.com/lorenzowritescode/openscad-wasm" target="_blank" rel="noopener">OpenSCAD WASM</a> · GPL-2.0-or-later.</p><details><summary>Licenses</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px">' +
           esc(NOTICES) +
           '</pre></details>',
         true,

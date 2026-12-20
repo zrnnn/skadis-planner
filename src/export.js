@@ -9,13 +9,13 @@ function download(data, name, type = 'application/octet-stream') {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
-const filename = (s) => s.replace(/[^\p{L}\p{N}._-]+/gu, '-').slice(0, 65) || 'Wand';
+const filename = (s) => s.replace(/[^\p{L}\p{N}._-]+/gu, '-').slice(0, 65) || 'Wall';
 const baseName = (i, n) => String(n + 1).padStart(2, '0') + '-' + types[i.kind].name;
 const projectJSON = (p) => JSON.stringify(p, null, 2);
 const notice =
-  'Befestigung vorab mit der Passprobe prüfen. Plattenstärke und Freiraum hinter der Platte messen. Montageleisten und Schrauben vor Ort berücksichtigen. Keine geprüfte Traglast. Twist-Lock senkrecht einstecken und 90° drehen. Prototyp ohne Rastung. Drucker, Material und Stützen im Slicer prüfen.';
+  'Print the fit test first. Check board thickness and rear clearance. Insert the grip vertically and turn clockwise to the stops (90°). No detent or tested load rating. Check your printer, supports and material before slicing.';
 const planText =
-  'Koordinaten in mm ab der linken oberen Ecke, X nach rechts und Y nach unten. Die Plattenposition bezieht sich auf den Projektursprung. Die Anker bezeichnen Lochmitten auf der jeweiligen Platte. Die Halter sind von vorn als Rechtecke dargestellt. Platz für Werkzeug und Drehgriff einplanen.';
+  'Coordinates are in mm from the top left, X right and Y down. Board positions use the project origin. Anchors are slot centers relative to each board. Allow space for tools and grips.';
 function plan(p) {
   const e = extent(p),
     g = p.grid;
@@ -89,20 +89,18 @@ function plan(p) {
       ' × ' +
       b.h +
       ' · ' +
-      { white: 'Weiß', wood: 'Holz', black: 'Schwarz', blue: 'Dunkelblaugrau', wine: 'Dunkelrot' }[
-        b.tone
-      ] +
+      { white: 'White', wood: 'Wood', black: 'Black', blue: 'Blue grey', wine: 'Burgundy' }[b.tone] +
       '</td><td>' +
       b.x +
       ' / ' +
       b.y +
       '</td><td>' +
       grid.rows.length +
-      ' Reihen, ' +
+      ' rows, ' +
       grid.list.length +
-      ' Positionen, davon ' +
+      ' slots, ' +
       grid.list.filter((h) => h.blocked).length +
-      ' gesperrt</td></tr>';
+      ' reserved</td></tr>';
   }
   for (const [n, i] of p.items.entries()) {
     const d = dims(i, g);
@@ -124,56 +122,58 @@ function plan(p) {
       [d.W, d.D, d.H].join(' × ') +
       '</td><td>' +
       Object.entries(i.p)
-        .map(([k, v]) => types[i.kind].params[k][0] + ' ' + fmt(v) + (types[i.kind].params[k][5] ?? ' mm'))
+        .map(
+          ([k, v]) => types[i.kind].params[k][0] + ' ' + fmt(v) + (types[i.kind].params[k][5] ?? ' mm'),
+        )
         .join(', ') +
       '</td></tr>';
   }
   return (
-    '<!DOCTYPE html><html lang="de"><meta charset="utf-8"><title>' +
+    '<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>' +
     esc(p.title) +
-    ' · Wandplan</title><style>body{max-width:1000px;margin:32px auto;font:14px/1.5 system-ui;color:#19243b;padding:0 12px}h1{margin-bottom:0}h2{font-size:17px;margin:18px 0 6px}svg{display:block;width:100%;height:auto;max-height:59vh;margin:24px auto}table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}th,td{border-bottom:1px solid #dfe4ed;padding:7px}thead{background:#edf1fa}small{color:#556075}tr,h2,svg{break-inside:avoid}h2{break-after:avoid}@media print{body{margin:0;font-size:10pt}svg{max-height:125mm}table{font-size:9pt}h2.parts{break-before:page;margin-top:0}td:nth-child(4),td:nth-child(5),th:nth-child(4){white-space:nowrap}thead{display:table-header-group}*{print-color-adjust:exact}}</style><body><small>SKÅDIS Planner · SKÅDIS · Belegungsplan · alle Maße in mm</small><h1>' +
+    ' · Wall plan</title><style>body{max-width:1000px;margin:32px auto;font:14px/1.5 system-ui;color:#19243b;padding:0 12px}h1{margin-bottom:0}h2{font-size:17px;margin:18px 0 6px}svg{display:block;width:100%;height:auto;max-height:59vh;margin:24px auto}table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}th,td{border-bottom:1px solid #dfe4ed;padding:7px}thead{background:#edf1fa}small{color:#556075}tr,h2,svg{break-inside:avoid}h2{break-after:avoid}@media print{body{margin:0;font-size:10pt}svg{max-height:125mm}table{font-size:9pt}h2.parts{break-before:page;margin-top:0}td:nth-child(4),td:nth-child(5),th:nth-child(4){white-space:nowrap}thead{display:table-header-group}*{print-color-adjust:exact}}</style><body><small>SKÅDIS Planner · SKÅDIS · Layout · dimensions in mm</small><h1>' +
     esc(p.title) +
-    '</h1>Gesamtmaß ' +
+    '</h1>Overall size ' +
     e.w +
     ' × ' +
     e.h +
     ' mm · ' +
     p.boards.length +
-    (p.boards.length === 1 ? ' Platte' : ' Platten') +
+    (p.boards.length === 1 ? ' Board' : ' Boards') +
     ' · ' +
     p.items.length +
-    ' Halter' +
+    ' holders' +
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' +
     [e.x - 5, e.y - 5, e.w + 10, e.h + 10].join(' ') +
     '">' +
     svg +
     '</svg><p>' +
     planText +
-    ' Weiße Punkte markieren die Anker, graue Kreise gesperrte Positionen. Keine Bohrschablone.</p>' +
-    '<h2>Platten und Positionen</h2><table><thead><tr><th>Nr.</th><th>B × H</th><th>X / Y</th><th>Raster</th></tr></thead>' +
+    ' White dots indicate anchors. Grey circles are reserved. Do not use as a drilling template.</p>' +
+    '<h2>Boards and positions</h2><table><thead><tr><th>No.</th><th>W × H</th><th>X / Y</th><th>Grid</th></tr></thead>' +
     boards +
     '</table>' +
-    '<h2 class="parts">Stückliste und Clippositionen · ' +
+    '<h2 class="parts">Parts and clip locations · ' +
     esc(p.title) +
-    '</h2><table><thead><tr><th>Nr.</th><th>Halter</th><th>Platte</th><th>Anker X / Y</th><th>B × T × H¹</th><th>Parameter</th></tr></thead>' +
+    '</h2><table><thead><tr><th>No.</th><th>Holder</th><th>Board</th><th>Anchor X / Y</th><th>W × D × H¹</th><th>Parameters</th></tr></thead>' +
     items +
     '</table>' +
     '<p><b>' +
     clipCount(p) +
-    ' × Twist-Lock</b> zusätzlich drucken.</p><p>¹ Breite × Tiefe × Höhe ohne Befestigung. Die Twist-Locks ragen ' +
+    ' × Twist-Lock</b> additional pieces.</p><p>¹ Width × Depth × Height excluding clips. Twist locks extend ' +
     fmt(g.boardT + g.backPlay + 3) +
-    ' mm hinter die Vorderfläche. Farben dienen der Planung. Dateinummern entsprechen den Haltern.</p>' +
-    '<h2>Raster und Passung · nicht von IKEA bestätigt</h2>' +
+    ' mm behind the front face. Colors are for planning only. File numbers match holder IDs.</p>' +
+    '<h2>Grid and fit · estimates only</h2>' +
     Object.entries(settings)
       .map(([k, [n]]) => n + ' ' + fmt(g[k]))
       .join(' · ') +
-    '. Randwerte bis zur Lochmitte, rechts und unten als Mindestmaß. Erste Reihe ' +
-    (g.short ? 'mit' : 'ohne') +
-    ' X-Versatz. Endradius ' +
+    '. Margins to slot centers. Right and bottom are minimum values. First row ' +
+    (g.short ? 'with' : 'without') +
+    ' horizontal offset. End radius ' +
     fmt(g.slotW / 2) +
-    ' mm. Clip-Hüllkreis ' +
+    ' mm. Clip shaft envelope ' +
     fmt(g.slotW - 2 * g.sidePlay) +
-    ' mm.<h2>Vor dem Druck</h2><p>' +
+    ' mm.<h2>Before printing</h2><p>' +
     notice +
     '</p></body></html>'
   );
@@ -190,7 +190,7 @@ async function exportFiles(mode) {
   if (['one', 'sample', 'bambu'].includes(mode)) {
     const sample = mode === 'sample';
     modal.close();
-    toast('3MF wird geprüft …');
+    toast('Checking 3MF…');
     try {
       if (mode === 'one') {
         download(
@@ -201,7 +201,7 @@ async function exportFiles(mode) {
         return;
       }
       const parts = [],
-        group = sample ? 'Passprobe' : 'Halter';
+        group = sample ? 'Fit test' : 'Holders';
       for (const [n, i] of (sample ? [newItem('test')] : p.items).entries()) {
         parts.push({ name: baseName(i, n), mesh: await getMesh(i, p.grid), group });
       }
@@ -209,48 +209,48 @@ async function exportFiles(mode) {
       const total = sample ? 1 : clipCount(p);
       for (let n = 1; n <= total; n++)
         parts.push({ name: 'Twist-Lock ' + n, mesh, group: sample ? group : 'Clips' });
-      download(makeProject(parts), name + (sample ? '-Passprobe' : '-Bambu') + '.3mf', 'model/3mf');
-      toast('3MF erstellt. Druckprofil im Slicer wählen.');
+      download(makeProject(parts), name + (sample ? '-Fit test' : '-Bambu') + '.3mf', 'model/3mf');
+      toast('3MF ready. Select your printer in Bambu Studio.');
     } catch (e) {
       fail(e);
     }
     return;
   }
   const files = {
-    'Projekt.json': fflate.strToU8(projectJSON(p)),
-    'Wandplan.html': fflate.strToU8(plan(p)),
-    'Druckhinweise.txt': fflate.strToU8(
+    'Project.json': fflate.strToU8(projectJSON(p)),
+    'Wall plan.html': fflate.strToU8(plan(p)),
+    'PrintNotes.txt': fflate.strToU8(
       notice +
         '\n\n' +
         planText +
         '\n\nTwist-Lock ' +
         clipCount(p) +
-        ' mal drucken, für die Passprobe einen weiteren Clip verwenden. Druckdateien enthalten Geometrie in mm ohne Druckerprofil oder Farbzuweisung. SCAD-Quellen mit OpenSCAD öffnen und rendern (F6).',
+        ' copies plus one extra for the fit test. Individual meshes are in mm. Render the CAD files in OpenSCAD with F6.',
     ),
   };
   const all = [...p.items, newItem('test'), newItem('clip')];
   dialog(
-    'Druckpaket',
+    'Print kit',
     '<p id="progress"></p><progress style="width:100%"></progress><p class="error"></p>' +
-      btn('close', null, 'Abbrechen', 'border', 'Abbrechen'),
+      btn('close', null, 'Cancel', 'border', 'Cancel'),
   );
   const progress = $('#progress');
   try {
     for (const [n, i] of all.entries()) {
       if (!modal.open || !progress.isConnected) return;
       progress.textContent =
-        'Prüfe ' + types[i.kind].name + ' (' + (n + 1) + ' von ' + all.length + ') …';
+        'Checking ' + types[i.kind].name + ' (' + (n + 1) + ' of ' + all.length + ') …';
       $('progress').value = n / all.length;
       const mesh = await getMesh(i, p.grid),
-        base = i.kind === 'clip' ? '00-Twist-Lock' : i.kind === 'test' ? '00-Passprobe' : baseName(i, n);
+        base = i.kind === 'clip' ? '00-Twist-Lock' : i.kind === 'test' ? '00-Fit test' : baseName(i, n);
       files['3MF/' + base + '.3mf'] = make3mf(mesh, types[i.kind].name);
       files['OpenSCAD/' + base + '.scad'] = fflate.strToU8(source(i, p.grid));
       await new Promise((resolve) => setTimeout(resolve, 1));
     }
     if (!modal.open || !progress.isConnected) return;
-    download(fflate.zipSync(files), name + '-Druckpaket.zip', 'application/zip');
+    download(fflate.zipSync(files), name + '-Print kit.zip', 'application/zip');
     modal.close();
-    toast('Druckpaket erstellt.');
+    toast('Print kit ready.');
   } catch (e) {
     fail(e);
   }
@@ -260,13 +260,13 @@ $('#file').onchange = async (e) => {
   if (!file) return;
   e.target.value = '';
   try {
-    if (file.size > 2e6) throw Error('Projektdatei zu groß.');
+    if (file.size > 2e6) throw Error('Project file too large.');
     const p = validate(JSON.parse(await file.text()));
     if (commit(p, p.items[0]?.id || p.boards[0].id, true)) {
       closePanels();
-      toast('Projekt geladen.');
+      toast('Project loaded.');
     }
   } catch (err) {
-    fail(Error('Laden fehlgeschlagen. ' + err.message));
+    fail(Error('Open failed. ' + err.message));
   }
 };

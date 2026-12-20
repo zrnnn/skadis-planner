@@ -5,13 +5,13 @@ Stand 20. Dezember 2026 · Lokale Anwendung für den deutschen Markt
 ## Start und Arbeitsablauf
 
 1. **index.html** mit einem aktuellen Desktop-Browser öffnen. Die Datei enthält Oberfläche, Schriften, OpenSCAD und den 3MF-Export. Sie funktioniert offline. Die Beispielwand erscheint beim ersten Start.
-2. Über den **Projektnamen** oben links eine leere Wand anlegen, umbenennen oder das Beispiel zurückholen. **Speichern** schreibt eine JSON-Datei. **Laden** stellt diese wieder her. Der Browser versucht zusätzlich, den letzten Stand lokal zu behalten. Für eine dauerhafte Kopie die Datei speichern.
-3. **+ Platte → Wand anordnen** bietet unter anderem 3 × 1 und 2 × 2. Die Eingaben bezeichnen Spalten × Reihen. Fehlende Platten übernehmen das gewählte Format. Benutzerdefinierte Platten sind von 100 bis 2.000 mm je Seite möglich. Die Obergrenzen pro Projekt sind 16 Platten und 160 Halter.
+2. Über den **Projektnamen** oben links eine leere Wand anlegen, umbenennen oder das Beispiel zurückholen. **Save** schreibt eine JSON-Datei. **Open** stellt diese wieder her. Der Browser versucht zusätzlich, den letzten Stand lokal zu behalten. Für eine dauerhafte Kopie die Datei speichern.
+3. **+ Board → Arrange boards** bietet unter anderem 3 × 1 und 2 × 2. Die Eingaben bezeichnen Spalten × Reihen. Fehlende Platten übernehmen das gewählte Format. Benutzerdefinierte Platten sind von 100 bis 2.000 mm je Seite möglich. Die Obergrenzen pro Projekt sind 16 Platten und 160 Halter.
 4. Eine Platte in der Frontansicht am freien Bereich ziehen. Alt löst die Kantenausrichtung. Für genaue Positionen die Platte anklicken und X/Y eingeben. Platten dürfen sich berühren. Bei einer Größenänderung mit zu wenig Platz zuerst die Nachbarplatte verschieben.
 5. Halter aus der Bibliothek auf eine Platte ziehen oder anklicken. Die Vorschau rastet an verfügbaren Löchern ein. Eine rote Markierung zeigt einen ungültigen Platz. Halter lassen sich auf andere Platten ziehen, duplizieren, löschen und über das Symbol neben dem Namen in einen anderen Typ umwandeln.
-6. Im Eigenschaftenfenster den Halter durch Ziehen drehen. Mit Schiebern oder Zahlenfeldern Maße ändern. Über **Platte … · Abstand …** die linke Lochmitte in Millimetern einstellen oder die Zielplatte wechseln. Die Maße geben Breite × Tiefe × Höhe ohne Clips an.
-7. **Raster & Passung** vor dem Druck anhand der eigenen Wand prüfen. Das Raster gilt gemeinsam für alle Platten. Eine Änderung kann Halter versetzen. Anschließend den Plan kontrollieren.
-8. **Exportieren** liefert das Bambu-Projekt, die Passprobe, eine einzelne 3MF-Datei, den druckbaren HTML-Wandplan oder das komplette ZIP. Für PDF den Wandplan im Browser öffnen und im Druckdialog „Als PDF speichern“ wählen. Im Paket entspricht jede Nummer im Wandplan einer 3MF- und einer eigenständig ausführbaren SCAD-Datei.
+6. Im Eigenschaftenfenster den Halter durch Ziehen drehen. Mit Schiebern oder Zahlenfeldern Maße ändern. Über **Board … · Spacing …** die linke Lochmitte in Millimetern einstellen oder die Zielplatte wechseln. Die Maße geben Breite × Tiefe × Höhe ohne Clips an.
+7. **Grid & fit** vor dem Druck anhand der eigenen Wand prüfen. Das Raster gilt gemeinsam für alle Platten. Eine Änderung kann Halter versetzen. Anschließend den Plan kontrollieren.
+8. **Export** liefert das Bambu-Projekt, die Passprobe, eine einzelne 3MF-Datei, den druckbaren HTML-Wandplan oder das komplette ZIP. Für PDF den Wandplan im Browser öffnen und im Druckdialog „Als PDF speichern“ wählen. Im Paket entspricht jede Nummer im Wandplan einer 3MF- und einer eigenständig ausführbaren SCAD-Datei.
 
 **Tastatur und Maus** · Mausrad zoomt am Zeiger. Leer- oder mittlere Maustaste mit Ziehen verschiebt die Ansicht. F passt die Wand ein. H und V schalten zwischen Verschieben und Auswählen um. Pfeiltasten bewegen Halter innerhalb des Teilrasters oder Platten um 1 mm, mit Umschalt um 10 mm. Entf löscht. Strg/Cmd + S, O, D und Z speichern, laden, duplizieren und widerrufen. Strg/Cmd + Umschalt + Z wiederholt.
 
@@ -25,7 +25,7 @@ IKEA Deutschland nennt für die weißen Wandplatten folgende Außenmaße. Die le
 | [56 × 56 cm](https://www.ikea.com/de/de/p/skadis-lochplatte-weiss-00320803/) | 003.208.03 | 13 / 14 | 364 / 360 |
 | [76 × 56 cm](https://www.ikea.com/de/de/p/skadis-lochplatte-weiss-10321618/) | 103.216.18 | 18 / 19 | 499 / 495 |
 
-**Alle folgenden Maße sind unbestätigte Modellwerte.** In den geprüften IKEA-Unterlagen fand sich keine tolerierte Fertigungszeichnung für Schlitze oder Zubehör. Die Daten lassen sich unter „Raster & Passung“ ändern. Die folgenden Werte sind in Millimetern angegeben.
+**Alle folgenden Maße sind unbestätigte Modellwerte.** In den geprüften IKEA-Unterlagen fand sich keine tolerierte Fertigungszeichnung für Schlitze oder Zubehör. Die Daten lassen sich unter „Grid & fit“ ändern. Die folgenden Werte sind in Millimetern angegeben.
 
 | Merkmal | Vorgabe | Herkunft und Bedeutung |
 |---|---:|---|
@@ -38,7 +38,7 @@ IKEA Deutschland nennt für die weißen Wandplatten folgende Außenmaße. Die le
 | Clippassung | 0,30 seitlich je Seite, 0,40 hinten | Eigene Startwerte für den Probedruck. Daraus folgen 4,4 Hüllkreisdurchmesser am Schaft, 9,2 Durchlass inklusive Halterrücken und 8,6 Gesamttiefe hinter der Plattenvorderseite. |
 | Befestigung der Platte | 4 gesperrte Positionen | Äußerste Positionen der ersten und letzten Reihe gemäß visueller Ableitung aus Produktfotos und [IKEA-Montageanleitung AA-1891323-4](https://www.ikea.com/us/en/assembly_instructions/skadis-pegboard-white__AA-1891323-4-100.pdf). Im Rasterdialog abschaltbar. |
 
-Die Ränder geben das Mindestmaß bis zur Lochmitte an. Bei 20 mm und dem voreingestellten Langloch bleiben rechnerisch mindestens 17,5 mm bis zur seitlichen Schlitzkante und 12,5 mm bis zur oberen oder unteren Rundung. Bei Sondergrößen enden Reihen am letzten zulässigen Rasterpunkt. Die Frontansicht stellt die Halter leicht von oben dar. Der Plan enthält die maßgebenden Koordinaten.
+Die Ränder geben das Mindestmaß bis zur Lochmitte an. Bei 20 mm und dem voreingestellten Langloch bleiben rechnerisch mindestens 17,5 mm bis zur seitlichen Schlitzkante und 12,5 mm bis zur oberen oder unteren Rundung. Bei Sondergrößen enden Reihen am letzten zulässigen Rasterpunkt. Die Frontansicht stellt die Halter maßstäblich ohne seitlichen oder vertikalen Blickwinkel dar. Der Plan enthält die maßgebenden Koordinaten.
 
 ## Modelle und Druck
 
@@ -47,11 +47,17 @@ Die Ränder geben das Mindestmaß bis zur Lochmitte an. Bei 20 mm und dem vorein
 - 1 × entspricht dem jeweiligen 40-mm-Teilraster. Von der gesamten Breite und Höhe gehen jeweils 2 mm als Abstand zum Nachbarteil ab. 10 × ergeben 398 mm und benötigen ein größeres Druckbett. Die Höhe schließt die Befestigungszone ein. Tiefen, Bohrungen und Wandstärken sind in mm einstellbar.
 - Die Wendefarben Dunkelblaugrau und Dunkelrot sind für die 36er und 76er Platte auswählbar. Alle Farben sind angenähert. Das Raster ist projektweit einheitlich.
 
-**Zuerst die Passprobe drucken.** Die Plattenstärke messen und im Rasterdialog eintragen. Im Slicer das tatsächliche Druckermodell, PLA oder PETG und die Stützen kontrollieren. Die kleine Rückenplatte bündig anlegen. Den Clip mit senkrechtem Griff durch beide Langlöcher stecken, dann von Hand um 90° drehen. Bei Widerstand, Rissen oder zu viel Spiel abbrechen und die Passung korrigieren. Hinter der Lochplatte müssen bei Standardmaßen mindestens 3,4 mm frei sein.
+**Zuerst die Passprobe drucken.** Die Plattenstärke messen und im Rasterdialog eintragen. Im Slicer das tatsächliche Druckermodell, PLA oder PETG und die Stützen kontrollieren. Die kleine Rückenplatte bündig anlegen. Den Clip mit senkrechtem Griff durch beide Langlöcher stecken, dann von Hand im Uhrzeigersinn um 90° bis an die zwei Anschläge drehen. Bei Widerstand, Rissen oder zu viel Spiel abbrechen und die Passung korrigieren. Hinter der Lochplatte müssen bei Standardmaßen mindestens 3,4 mm frei sein.
 
 **Prototyp ohne Rastung.** Weder Passung noch Traglast sind physisch geprüft. Der Clip kann sich zurückdrehen. Vor einem belasteten Einsatz sind eine Verdrehsicherung und mechanische Tests vorgesehen.
 
-**Bambu-Projekt** enthält alle Teile einschließlich der passenden Clipanzahl. Referenz sind 256 × 256 mm mit je 8 mm Rand und ein PLA-Farbplatz. Den tatsächlichen Drucker und das Material vor dem Slicen wählen. Halter über 240 mm werden bei diesem Export abgewiesen. Der Einzelteil-Export und das ZIP bleiben verfügbar. Es gibt noch keine automatische Teilung. Das ZIP enthält eine Clipvorlage zum Vervielfältigen gemäß Stückliste.
+**Bambu-Projekt** enthält alle Teile einschließlich der passenden Clipanzahl. Referenz ist der X1 Carbon mit 0,4-mm-Düse und 256 × 256 mm mit je 8 mm Rand und ein PLA-Farbplatz. Den tatsächlichen Drucker und das Material vor dem Slicen wählen. Halter über 240 mm werden bei diesem Export abgewiesen. Der Einzelteil-Export und das ZIP bleiben verfügbar. Es gibt noch keine automatische Teilung. Das ZIP enthält eine Clipvorlage zum Vervielfältigen gemäß Stückliste.
+
+## Designreferenzen
+
+[RedWizard · Various Bins](https://makerworld.com/en/models/721693) und die [TClip-Kollektion](https://makerworld.com/en/collections/2758771) zeigen das Prinzip einer gemeinsamen Befestigung für verschiedene Behälter. Der [indexierte Eintrag](https://3dgo.app/models/makerworld/721693) nennt BY-NC-SA. [Space Saving SKADIS Boxes](https://makerworld.com/en/models/814804) unterscheidet laut [Modellbeschreibung](https://3dsearch.net/model/space-saving-skadis-boxes-mw814804) zwischen Holz und beschichteten Platten. Die Originalseiten waren über die Websuche nicht direkt abrufbar. Die Lizenz des zweiten Sets ist nicht verifiziert. Es wurden keine fremden Modelle oder Dateien übernommen.
+
+Die Drehclips mit Griffmulden und zwei Anschlägen sind eine eigene Konstruktion. Keine garantierte Austauschbarkeit mit anderen T-Clips. Die Anschläge begrenzen die Drehung im Uhrzeigersinn, bieten aber keine Sicherung gegen Zurückdrehen. Bei der Passprobe die Supports insbesondere an den beiden kleinen Anschlägen und am oberen Schlitzbogen kontrollieren.
 
 ## Vergleich und technische Entscheidung
 
@@ -70,7 +76,7 @@ Das Quellpaket enthält die Lizenztexte und die Hinweise zu den eingebundenen Ko
 
 ## Durchgeführte Prüfungen
 
-Chromium prüfte Drag-and-drop, ungültige Positionen, Undo, Wandlayouts, Projektdateien und Exporte. 36 Geometrievarianten und 196 Stichproben bestanden. lib3mf und Trimesh prüften 55 Einzeldateien. Bambu Studio slicte die Passprobe und die Beispielwand mit sieben Haltern und 14 Clips auf vier Platten ohne Neuanordnung. Der Slicer meldete je nach Anzahl der Wandlinien interne ZFiller-Diagnosen. Die Vorschau vor dem Druck prüfen.
+Chromium prüfte Drag-and-drop, ungültige Positionen, Undo, Wandlayouts, Projektdateien und Exporte. 36 Geometrievarianten und 196 Stichproben bestanden. lib3mf und Trimesh prüften 55 Einzeldateien. Bambu Studio slicte die Passprobe und die Beispielwand mit sieben Haltern und 14 Clips auf vier Platten ohne Neuanordnung. Der Webexport und die in Bambu Studio 02.09.02.65 erneut gespeicherte Datei enthalten jeweils 21 benannte Teile mit 29.030 Dreiecken auf vier Platten. Geprüft wurde der Kommandozeilenimport. Für das Grafikfenster war die lokale OpenGL-Version ungeeignet. Der Slicer meldete beim Set interne ZFiller-Diagnosen. Die Vorschau vor dem Druck prüfen.
 
 ## Nächste Schritte
 

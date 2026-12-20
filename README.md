@@ -41,11 +41,11 @@ Der Build erzeugt zuerst die Grundmodelle, überprüft die Raster- und Geometrie
 - `npx playwright install chromium firefox` installiert bei Bedarf Browser für die automatisierten Tests. Alternativ können die Umgebungsvariablen CHROMIUM bzw. FIREFOX auf kompatible lokale Testbrowser zeigen. Die Firefox-Automation benötigt einen Playwright-Build von Firefox. `npm run browser` und `npm run firefox` prüfen jeweils den direkten Dateistart und speichern Testausgaben im Unterordner output.
 - Für die unabhängige Prüfung die Python-Pakete aus test/requirements.txt installieren und `python3 test/verify.py build output/playwright/parts output/playwright/original` ausführen. Die Ausgabe nennt Dateiname, Dreieckszahl und Volumen in mm³.
 - Optional auf Linux mit Bambu Studio als Flatpak nach dem Chromium-Test `bash test/slice.sh build/*std.3mf output/playwright/original/*.3mf output/playwright/parts/Edited.3mf` ausführen. Die Einstellungen im Verzeichnis slice dienen ausschließlich dem Test. Kein erzeugter G-Code ist für ein reales Gerät freigegeben.
-- Mehrplattenprüfung mit `bash test/plates.sh output/playwright/{Passprobe,Bambu}.3mf` ohne Neuanordnung. Die aktuellen Prüfungen stehen in Anleitung.md. Die bisherigen Protokolle ohne Beta-Präfix beziehen sich auf den Vorgänger.
+- Mehrplattenprüfung mit `bash test/plates.sh output/playwright/{Fit-test,Bambu}.3mf` ohne Neuanordnung. Die aktuellen Prüfungen stehen in Anleitung.md. Die bisherigen Protokolle ohne Beta-Präfix beziehen sich auf den Vorgänger.
 
 ## Enthaltene Komponenten
 
-Die vollständigen Texte der npm-Laufzeitpakete stehen in Lizenzen.txt und in der Anwendung unter **Hilfe & Quellen**.
+Die vollständigen Texte der npm-Laufzeitpakete stehen in Lizenzen.txt und in der Anwendung unter **Help & sources**.
 
 - [openscad-wasm-prebuilt 1.2.0](https://www.npmjs.com/package/openscad-wasm-prebuilt), laut npm GPL-2.0-or-later. [Projekt und Bauanleitung](https://github.com/lorenzowritescode/openscad-wasm), [OpenSCAD](https://github.com/openscad/openscad). Zur Ausführung als klassischer Worker beim Dateistart ersetzt build.mjs im JavaScript-Lader import.meta.url durch self.location.href und entfernt die ES-Modul-Exportzeile. WASM-Binärdaten bleiben unverändert. Anpassung vom 20.12.2026.
 - [fflate 0.8.4](https://github.com/101arrowz/fflate), MIT, für ZIP und 3MF.
@@ -53,3 +53,9 @@ Die vollständigen Texte der npm-Laufzeitpakete stehen in Lizenzen.txt und in de
 - [Manrope Variable 5.3.2](https://fontsource.org/fonts/manrope), SIL OFL 1.1, eingebetteter Latin-Zeichensatz.
 
 Das Paket ist für die lokale Nutzung bestimmt. Es enthält keine IKEA-Fotos und keine von Dritten übernommenen Haltermodelle. Vor einer Weitergabe die Lizenzbedingungen einschließlich der Verfügbarkeit des vollständigen, zum Binärstand gehörenden OpenSCAD-Quelltexts gesondert prüfen.
+
+## English UI and Bambu project export
+
+Front view uses the same orthographic projection for the panels and installed parts. The separate 3D view can be rotated. The old project schema remains readable.
+
+For a round-trip test, start the built site locally and run the Chromium test with PLANNER_URL pointing at the server. Open output/playwright/Bambu.3mf as a project in Bambu Studio and save another copy without rearranging. Run `python3 test/project.py output/playwright/Bambu.3mf copy.3mf` to compare component paths, triangle counts, part names and plate assignments. Use `bash test/plates.sh output/playwright/Fit-test.3mf output/playwright/Bambu.3mf` to slice without auto-arrange. The test printer is an X1 Carbon. Verify your actual printer, filament, supports and plate before printing.
