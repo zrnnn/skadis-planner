@@ -52,12 +52,16 @@ const xmlLabel = (value) =>
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
+const modelCredit =
+  '<metadata name="Designer">ZRNNN · SKÅDIS Planner</metadata><metadata name="LicenseTerms">CC BY-NC 4.0 https://creativecommons.org/licenses/by-nc/4.0/ · No sales of design files or prints</metadata><metadata name="Description">https://github.com/zrnnn/skadis-planner/blob/main/CREDITS.md · Flat T adapted by ZRNNN from samulski / LineArcLine, makerworld.com/en/models/859600 (CC BY-NC 4.0). Adjustable shaft, grip, seat and marks. Steel fit after OGvncnt, makerworld.com/en/models/2674413 (CC BY 4.0).</metadata>';
 function make3mf(mesh, name) {
   const { strToU8, zipSync } = fflate;
   const xml = '<?xml version="1.0" encoding="UTF-8"?>';
   const text =
     xml +
-    '<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><resources><object id="1" type="model" name="' +
+    '<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">' +
+    modelCredit +
+    '<resources><object id="1" type="model" name="' +
     xmlLabel(name) +
     '">' +
     meshXml(mesh) +
@@ -288,7 +292,8 @@ function makeProject(parts, printerId = 'X1C') {
     model +
       '<metadata name="Application">BambuStudio-02.00.00.00</metadata>' +
       version +
-      '<metadata name="Designer">SKÅDIS Planner</metadata><resources>' +
+      modelCredit +
+      '<resources>' +
       objects +
       '</resources><build p:UUID="' +
       uuid() +

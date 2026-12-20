@@ -235,7 +235,9 @@ function plan(p) {
     fmt(g.slotW - 2 * g.sidePlay) +
     ' mm.<h2>Before printing</h2><p>' +
     notice +
-    '</p><script>(' +
+    '</p>' +
+    licenseLine +
+    '<script>(' +
     trackPrints.toString() +
     ')()<\/script></body></html>'
   );
@@ -309,6 +311,7 @@ async function exportFiles(mode) {
     return;
   }
   const files = {
+    'Licenses.txt': fflate.strToU8(NOTICES),
     'Project.json': fflate.strToU8(projectJSON(p)),
     'Wall plan.html': fflate.strToU8(plan(p)),
     'PrintNotes.txt': fflate.strToU8(

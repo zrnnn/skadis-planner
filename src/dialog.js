@@ -327,7 +327,9 @@ function action(a) {
           ) +
           '<hr><p>' +
           notice +
-          '</p><div class="error"></div>',
+          '</p>' +
+          licenseLine +
+          '<div class="error"></div>',
       );
       if (oversized(P).length) $('[data-act=bambu]').disabled = true;
       break;
@@ -518,15 +520,16 @@ function action(a) {
       break;
     case 'help':
       dialog(
-        'Help &amp; sources',
-        '<h3>Plan a wall</h3><p>Click the project name to start over or open the example. In Front view drag holders or boards. Alt disables edge snapping. Add board lets you arrange a row or grid.</p>' +
+        'FAQ &amp; help',
+        faqContent() +
+          '<details class="sourceNotes"><summary>Controls, measurements &amp; model credits</summary><h3>Plan a wall</h3><p>Click the project name to start over or open the example. In Front view drag holders or boards. Alt disables edge snapping. Add board lets you arrange a row or grid.</p>' +
           '<p>Arrow keys move the selection. Delete removes it. Ctrl+D duplicates it. Scroll to zoom, F to fit. In 3D, drag to orbit, right-drag to pan and Ctrl-drag a holder to reposition it. Double-click a holder to inspect it. Use the project menu to open Tool collection.</p>' +
           '<h3>Flat T references</h3><p>Parametric redesign. <a target="_blank" rel="noopener" href="https://makerworld.com/en/models/859600">samulski · Twist Clip</a> (CC BY-NC 4.0, based on LineArcLine), <a target="_blank" rel="noopener" href="https://makerworld.com/en/models/2674413">OGvncnt · steel fit</a> (CC BY 4.0) and <a target="_blank" rel="noopener" href="https://makerworld.com/en/models/904229">RobVanBobbert · alignment concept</a>. BRÄNNBOLL layout is an estimate. Check for rails, hidden holes and clearance behind the sheet.</p>' +
           '<h3>Measurements</h3><p><a target="_blank" rel="noopener" href="https://www.ikea.com/de/de/p/skadis-lochplatte-weiss-10321618/">IKEA Germany</a> lists widths of 36, 56 and 76 cm at 56 cm high. Slot estimates follow <a target="_blank" rel="noopener" href="https://vertex.mintmotive.com.au/learn/skadis">VERTEX</a> and <a target="_blank" rel="noopener" href="https://marketplace.autodesk.com/apps/880f2e71-a0b1-41ec-b148-294452d2419c">Skadis Generator</a>. Margins and four mounting points are estimated from photos. Adjust Grid &amp; fit before printing.</p>' +
           '<h3>Printing</h3><p>' +
           notice +
-          ' Leave space above tools for removal.</p>' +
-          '<p>Independent of IKEA. All geometry is processed locally with <a href="https://github.com/sgenoud/replicad" target="_blank" rel="noopener">Replicad</a> and OpenCascade.</p><details><summary>Licenses</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px">' +
+          ' Leave space above tools for removal. Check the sliced paths before printing. Some Bambu Studio profiles report ZFiller errors even when slicing completes.</p>' +
+          '<p>Independent of IKEA. All geometry is processed locally with <a href="https://github.com/sgenoud/replicad" target="_blank" rel="noopener">Replicad</a> and OpenCascade.</p></details><details class="sourceNotes"><summary>License &amp; third-party notices</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px">' +
           esc(NOTICES) +
           '</pre></details>',
         true,

@@ -1,4 +1,18 @@
-# SKÅDIS Planner · Quellpaket
+# SKÅDIS Planner
+
+**[Open the planner](https://zrnnn.github.io/skadis-planner/)** · [Print guide (DE)](Anleitung.md) · [License](LICENSE) · [Credits](CREDITS.md)
+
+Arrange SKÅDIS boards, configure 28 types of holder and export individual STEP solids, 3MF projects and a printable checklist. Built for desktop browsers. No account needed.
+
+1. Choose a board and drag a holder onto a free slot.
+2. Set your printer, measure your board and open **Grid & fit**. Print the fit test before a full set.
+3. Choose **Export** for the files and **Plan** to track completed prints. Save your project as JSON for backup.
+
+**Noncommercial use only.** No sales of design files or physical prints. ZRNNN designs use [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). The original software has a separate [noncommercial license](LICENSE). Third-party licenses remain in effect. The project is independent of IKEA and Bambu Lab. Fit and load capacity need physical testing.
+
+See [deployment instructions](PAGES.md) for the hosted build. The local build runs offline after installation.
+
+## Lokale Version
 
 Die gebrauchsfertige Datei **index.html** läuft ohne Installation direkt in Chromium oder Firefox. Zur optionalen Bereitstellung im eigenen Browser genügt im Ordner der HTML-Datei ein lokaler statischer Webserver, etwa `python3 -m http.server 8080 --bind 127.0.0.1`. Dann http://127.0.0.1:8080/index.html aufrufen. Der Planer braucht weder Benutzerkonto noch Backend.
 
@@ -45,7 +59,7 @@ Der Build erzeugt zuerst die Grundmodelle, überprüft die Raster- und Geometrie
 
 ## Enthaltene Komponenten
 
-Die vollständigen Texte der npm-Laufzeitpakete stehen in Lizenzen.txt und in der Anwendung unter **Help & sources**.
+Die vollständigen Texte der npm-Laufzeitpakete stehen in Lizenzen.txt und in der Anwendung unter **FAQ & help**.
 
 - Replicad 1.2.2 (MIT) und replicad-opencascadejs 1.2.1 (LGPL-2.1-only), gebündelt mit esbuild.
 - [fflate 0.8.4](https://github.com/101arrowz/fflate), MIT, für ZIP und 3MF.

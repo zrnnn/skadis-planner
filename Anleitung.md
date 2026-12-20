@@ -52,6 +52,10 @@ IKEA Deutschland nennt für die weißen Wandplatten folgende Außenmaße. Die le
 
 Die Ränder geben das Mindestmaß bis zur Lochmitte an. Bei 20 mm und dem voreingestellten Langloch bleiben rechnerisch mindestens 17,5 mm bis zur seitlichen Schlitzkante und 12,5 mm bis zur oberen oder unteren Rundung. Bei Sondergrößen enden Reihen am letzten zulässigen Rasterpunkt. Die Frontansicht stellt die Halter maßstäblich ohne seitlichen oder vertikalen Blickwinkel dar. Der Plan enthält die maßgebenden Koordinaten.
 
+## Beta 10 · Website und FAQ
+
+[Online öffnen](https://zrnnn.github.io/skadis-planner/). Unter **FAQ & help** stehen Bedienung, Passprobe, Druck, Datenschutz und Nutzungsrechte. Die Onlineversion lädt den CAD-Kern bei Bedarf über jsDelivr. Projekte bleiben im Browser. Vor dem Wechsel von localhost zur Website die JSON-Datei mit **Save** sichern und auf der Website über **Open** laden.
+
 ## Beta 9 · Drucken, Fortschritt und Gravur
 
 - **Plan** öffnet die Wandübersicht und die Abhakliste für jeden Halter und jeden zugehörigen Clip. **Print / PDF** nutzt den Druckdialog des Browsers. Häkchen werden im Projekt und im lokalen Browser gespeichert. Beim Ändern der Geometrie werden die betroffenen Häkchen zurückgesetzt. **Export → Build & print plan** lädt eine unabhängige HTML-Kopie mit eigenem lokalem Fortschritt. Die Kopie synchronisiert sich nicht mit dem Projekt. Lokale Dateispeicherung hängt von den Browsereinstellungen ab.
@@ -74,7 +78,7 @@ Die Ränder geben das Mindestmaß bis zur Lochmitte an. Bei 20 mm und dem vorein
 
 Beide Angaben lassen sich korrigieren. Die Einstellung ändert die Clipgeometrie. Das Projektmenü enthält separat **BRÄNNBOLL · side panel**. Die Entwurfsskizze mit 360 × 360 mm, 17 versetzten Reihen und SKÅDIS-Raster ist aus der [IKEA-Zeichnung](https://www.ikea.com/de/de/assembly_instructions/braennboll-regal-mit-rollen-weiss__AA-2426092-2-2.pdf) geschätzt. Erst die Position von Streben, nutzbaren Schlitzen und den Randabstand am Regal prüfen. Aussparungen wurden nicht modelliert. Die Annahmen folgen einem [Messbericht](https://www.reddit.com/r/3Dprinting/comments/1neln76) und der [Passreihe von OGvncnt](https://makerworld.com/en/models/2674413) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
 
-Vorbild für den Griff ist [Twist Clip von samulski](https://makerworld.com/en/models/859600), basierend auf [LineArcLine](https://www.printables.com/model/256896-skadis-t-clip-system), [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Die private Neumodellierung verwendet einen achteckigen Schaft, angefaste Flügel, Gravur, eigene Aufnahme und veränderliche Passungen. Keine fremden Netze im Repository. Vor einer offenen oder kommerziellen Veröffentlichung des Clipdesigns die Rechte klären.
+Vorbild für den Griff ist [Twist Clip von samulski](https://makerworld.com/en/models/859600), basierend auf [LineArcLine](https://www.printables.com/model/256896-skadis-t-clip-system), [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Die parametrische Neumodellierung verwendet einen achteckigen Schaft, angefaste Flügel, Gravur, eigene Aufnahme und veränderliche Passungen. Keine fremden Netze im Repository. Für die nichtkommerzielle Weitergabe gelten [Lizenz](LICENSE) und [Quellenangaben](CREDITS.md).
 
 [RobVanBobberts Verbinder](https://makerworld.com/en/models/904229) nutzt zwei runde Einfassungen. Für Halter spart die offene Vertiefung Platz vor dem Werkzeug. **Export → Board connector** erzeugt eine eigene flache Ausrichthilfe mit zwei Clips. Den horizontalen Abstand zwischen den Schlitzmitten über die Fuge messen und eingeben. 40 mm gilt nur bei passenden Rändern und ohne Zwischenraum. Beide Platten müssen unabhängig befestigt sein.
 

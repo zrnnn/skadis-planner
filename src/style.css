@@ -1346,3 +1346,24 @@ header button{flex-shrink:0}
 header #title{flex-shrink:1}
 @media(max-width:1150px){header{gap:4px;padding-inline:12px}header .openFile span,header .save span{display:none}.brand span{font-size:15px}}
 @media(max-width:950px){header [data-act=printer] span{display:none}.wallTools{gap:3px}}
+
+.tabs button svg {width:15px;height:15px}
+.tabs button{gap:6px;padding:0 6px}
+#controlHint {
+ position:fixed;inset:auto;z-index:2000;pointer-events:none;
+ margin:0;width:max-content;max-width:min(252px,85vw);padding:9px 12px;
+ color:#fffaf0;background:#37332b;border:0;border-radius:9px;
+ font:550 12px/1.5 Manrope,system-ui,sans-serif;
+ box-shadow:0 5px 16px #211e1728;
+}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary,.sourceNotes summary{cursor:pointer;list-style:none;padding:13px 0;font-weight:730;font-size:14px}
+.faq summary{display:flex;align-items:center;gap:12px}
+.faq summary svg{width:18px;height:18px;flex-shrink:0;color:#915538}
+.faq summary svg:last-child{margin-left:auto;width:15px;color:var(--sub)}
+.faq details[open] summary svg:last-child{transform:rotate(180deg)}
+.faq details[open] summary,.faq summary:hover{color:#865139}
+.faq details p{margin:0 12px 15px 30px}
+.terms{background:var(--wash);padding:10px 12px;border-radius:9px}
+.sourceNotes summary{list-style:disclosure-closed;font-size:13px;color:var(--sub);padding:7px 0}
+.sourceNotes[open] summary{list-style:disclosure-open}

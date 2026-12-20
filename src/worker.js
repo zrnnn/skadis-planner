@@ -5,15 +5,21 @@ let engine;
 self.onmessage = async ({ data: { id, spec, step } }) => {
   try {
     if (!engine) {
-      const raw = atob(CAD_BINARY);
-      const wasmBinary = new Uint8Array(raw.length);
-      for (let n = 0; n < raw.length; n++) wasmBinary[n] = raw.charCodeAt(n);
-      const url = URL.createObjectURL(new Blob([wasmBinary], { type: 'application/wasm' }));
-      engine = init({ locateFile: () => url, print() {} })
-        .then(setOC)
-        .finally(() => URL.revokeObjectURL(url));
+      if (!CAD_BINARY) engine = init({ print() {} }).then(setOC);
+      else {
+        const raw = atob(CAD_BINARY);
+        const wasmBinary = new Uint8Array(raw.length);
+        for (let n = 0; n < raw.length; n++) wasmBinary[n] = raw.charCodeAt(n);
+        const url = URL.createObjectURL(new Blob([wasmBinary], { type: 'application/wasm' }));
+        engine = init({ locateFile: () => url, print() {} })
+          .then(setOC)
+          .finally(() => URL.revokeObjectURL(url));
+      }
     }
-    await engine;
+    await engine.catch((e) => {
+      engine = undefined;
+      throw e;
+    });
     const solid = generate(spec);
     if (step) {
       const bytes = await solid.blobSTEP().arrayBuffer();
