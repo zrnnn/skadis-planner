@@ -311,6 +311,8 @@ function makeProject(parts, printerId = 'X1C') {
       print_settings_id: '0.20mm Standard @BBL ' + (printer.process || printerId),
       layer_height: '0.2',
       enable_support: '0',
+      // Avoid ZFiller errors on the thin holder walls in Bambu Studio.
+      ...(parts.some(part => part.group === 'Holders') ? { detect_narrow_internal_solid_infill: '0' } : {}),
       ...strongSettings,
       line_width: '0.4',
       inner_wall_line_width: '0.4',
