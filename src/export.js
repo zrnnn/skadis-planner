@@ -187,6 +187,18 @@ async function exportFiles(mode) {
     modal.close();
     return;
   }
+  if (mode === 'step') {
+    modal.close();
+    toast('Creating STEP solid…');
+    const data = await getStep(selectedItem, p.grid);
+    download(
+      data,
+      name + '-' + baseName(selectedItem, p.items.indexOf(selectedItem)) + '.step',
+      'model/step',
+    );
+    toast('STEP ready.');
+    return;
+  }
   if (['one', 'sample', 'bambu'].includes(mode)) {
     const sample = mode === 'sample';
     modal.close();
@@ -225,7 +237,7 @@ async function exportFiles(mode) {
         planText +
         '\n\nTwist-Lock ' +
         clipCount(p) +
-        ' copies plus one extra for the fit test. Individual meshes are in mm. Render the CAD files in OpenSCAD with F6.',
+        ' copies plus one extra for the fit test. Individual meshes are in mm. STEP files are solids in mm. Keep Project.json to edit the parameters.',
     ),
   };
   const all = [...p.items, newItem('test'), newItem('clip')];
@@ -244,7 +256,7 @@ async function exportFiles(mode) {
       const mesh = await getMesh(i, p.grid),
         base = i.kind === 'clip' ? '00-Twist-Lock' : i.kind === 'test' ? '00-Fit test' : baseName(i, n);
       files['3MF/' + base + '.3mf'] = make3mf(mesh, types[i.kind].name);
-      files['OpenSCAD/' + base + '.scad'] = fflate.strToU8(source(i, p.grid));
+      files['STEP/' + base + '.step'] = await getStep(i, p.grid);
       await new Promise((resolve) => setTimeout(resolve, 1));
     }
     if (!modal.open || !progress.isConnected) return;

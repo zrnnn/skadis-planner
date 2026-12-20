@@ -16,14 +16,21 @@ const ICONS = Object.fromEntries(
       .split('</svg>')[0],
   ]),
 );
-const engine =
-  read('node_modules/openscad-wasm-prebuilt/dist/openscad.js')
-    .replace('import.meta.url', 'self.location.href')
-    .replace('export { createOpenSCAD };', '') +
-  '\n' +
-  js('mesh') +
-  '\n' +
-  js('worker');
+import { buildSync } from 'esbuild';
+const worker = buildSync({
+  entryPoints: ['src/worker.js'],
+  write: false,
+  bundle: true,
+  platform: 'browser',
+  format: 'iife',
+  external: ['node:module'],
+  define: { 'import.meta.url': 'self.location.href' },
+  minify: true,
+}).outputFiles[0].text;
+const binary = fs
+  .readFileSync('node_modules/replicad-opencascadejs/dist/replicad_single.wasm')
+  .toString('base64');
+const engine = 'const CAD_BINARY="' + binary + '";\n' + js('mesh') + '\n' + worker;
 const css = read('src/style.css').replace(
   'FONTDATA',
   fs
@@ -31,7 +38,10 @@ const css = read('src/style.css').replace(
     .toString('base64'),
 );
 const notices = [
-  'openscad-wasm-prebuilt/COPYING',
+  'replicad/LICENSE',
+  'replicad-opencascadejs/LICENSE',
+  'opentype.js/LICENSE',
+  'flatbush/LICENSE',
   'lucide-static/LICENSE',
   '@fontsource-variable/manrope/LICENSE',
   'fflate/LICENSE',
@@ -39,7 +49,6 @@ const notices = [
   .map((p) => p + '\n' + read('node_modules/' + p))
   .join('\n\n');
 const data = {
-  SCAD: read('src/halter.scad'),
   ICONS,
   DEFAULTS: JSON.parse(read('build/default.json')),
   NOTICES: notices,
@@ -48,7 +57,7 @@ const output = Object.entries({
   STYLE: css,
   ENGINE: engine,
   ZIP: read('node_modules/fflate/umd/index.js'),
-  DATA: 'const {SCAD,ICONS,DEFAULTS,NOTICES}=' + JSON.stringify(data) + ';',
+  DATA: 'const {ICONS,DEFAULTS,NOTICES}=' + JSON.stringify(data) + ';',
   APP: app,
 }).reduce((s, [key, v]) => s.replace('/*' + key + '*/', () => v), html);
 fs.writeFileSync('build/index.html', output);

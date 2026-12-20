@@ -179,15 +179,29 @@ function installed(body, item, g) {
   }
   const cached = assemblies.get(body);
   if (cached?.clip === clip) return cached;
+  const model = mountAt(body, clip, item, g, 90);
+  assemblies.set(body, model);
+  return model;
+}
+function mountAt(body, clip, item, g, angle) {
   const { H, span, anchor } = dims(item, g);
   const model = { v: body.v.slice(), f: body.f.slice(), clipStart: body.v.length, clip };
   const half = Math.max(...clip.v.map((p) => p[2])) / 2;
   for (const x of span ? [-span / 2, span / 2] : [0]) {
-    const base = model.v.length;
-    model.v.push(...clip.v.map(([a, b, c]) => [x + a, b - 3.6, H - anchor + c - half]));
+    const base = model.v.length,
+      rad = ((angle - 90) * Math.PI) / 180,
+      cos = Math.cos(rad),
+      sin = Math.sin(rad);
+    model.v.push(
+      ...clip.v.map(([a, b, c]) => [
+        x + a * cos + (c - half) * sin,
+        b - 3,
+        H - anchor + (c - half) * cos - a * sin,
+      ]),
+    );
     model.f.push(...clip.f.map((face) => face.map((n) => n + base)));
   }
-  assemblies.set(body, model);
+
   return model;
 }
 function paint() {

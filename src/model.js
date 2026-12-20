@@ -108,7 +108,7 @@ function dims(item, g) {
   let { kind: k, p } = item,
     { D } = p,
     W = round(p.width * g.pitch - 2),
-    H = round(p.height * g.pitchY - 2);
+    H = Math.max(34, round(p.height * g.pitchY - 2));
   if (['driver', 'rack'].includes(k)) {
     W = round(g.pitch * Math.max(2, Math.ceil((p.count * (p.hole + p.bridge) + 14) / g.pitch)) - 2);
     D = p.hole + 20;
@@ -117,45 +117,25 @@ function dims(item, g) {
   if (k === 'hook') W = 2 * g.pitch - 2;
   if (k === 'clip')
     return {
-      W: 19,
-      D: 16.6 + g.boardT + g.backPlay,
+      W: 17.4,
+      D: 17.8 + g.boardT + g.backPlay,
       H: (g.slotW - 2 * g.sidePlay) * Math.cos(Math.PI / 8),
       span: 0,
       anchor: 0,
     };
   if (k === 'test') {
-    W = 24;
+    W = 32;
     H = 32;
-    D = 5.4;
+    D = 5.5;
   }
   const maxWidth = k === 'cup' ? W - 22 : W - 21;
   const span = ['test'].includes(k) ? 0 : round(g.pitch * Math.floor(maxWidth / g.pitch + 1e-8));
-  return { W, D, H, span, anchor: 12 };
+  return { W, D, H, span, anchor: 13 };
 }
-function source(i, g) {
-  const { W, D, H, span, anchor } = dims(i, g);
-  const values = {
-    kind: i.kind,
-    ...i.p,
-    ...('dividers' in i.p ? { count: i.p.dividers + 1 } : {}),
-    W,
-    D: round(D - 1.5),
-    H,
-    span,
-    anchor,
-    slotW: g.slotW,
-    slotH: g.slotH,
-    boardT: g.boardT,
-    sidePlay: g.sidePlay,
-    backPlay: g.backPlay,
-  };
-  return (
-    Object.entries(values)
-      .map(([k, v]) => k + ' = ' + JSON.stringify(v) + ';')
-      .join('\n') +
-    '\n' +
-    SCAD
-  );
+function cadSpec(i, g) {
+  const { kind, p } = i;
+  const { slotW, slotH, boardT, sidePlay, backPlay } = g;
+  return { i: { kind, p }, g: { slotW, slotH, boardT, sidePlay, backPlay }, d: dims(i, g) };
 }
 function holes(b, g) {
   const rows = [],

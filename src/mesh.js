@@ -1,30 +1,3 @@
-// OpenSCAD liefert mit Manifold ein indiziertes Dreiecksnetz im OFF-Format.
-function readMesh(off) {
-  const lines = off.trim().split(/\r?\n/);
-  const [fmt, n, m] = lines[0].split(/\s+/);
-  if (fmt !== 'OFF' || !(n > 3 && m > 3)) throw Error('OpenSCAD returned no mesh.');
-  const v = lines.slice(1, 1 + Number(n)).map((l) => l.trim().split(/\s+/).slice(0, 3).map(Number));
-  const f = lines.slice(1 + Number(n)).map((l) => {
-    const [size, a, b, c] = l.trim().split(/\s+/).map(Number);
-    if (size !== 3) throw Error('Non-triangular face');
-    return [a, b, c];
-  });
-  if (f.length !== Number(m)) throw Error('Incomplete mesh');
-  // OFF rounds vertices to six significant digits. Weld duplicates within a nanometer.
-  const index = new Map(),
-    vertices = [];
-  const ids = v.map((point) => {
-    const key = point.map((n) => Math.round(n * 1e6)).join(',');
-    if (!index.has(key)) index.set(key, vertices.push(point) - 1);
-    return index.get(key);
-  });
-  const result = {
-    v: vertices,
-    f: f.map((face) => face.map((n) => ids[n])).filter((face) => new Set(face).size === 3),
-  };
-  verifyMesh(result);
-  return result;
-}
 function verifyMesh({ v, f }) {
   let volume = 0;
   const edges = new Map(),

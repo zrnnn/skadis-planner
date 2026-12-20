@@ -1,8 +1,11 @@
-import { createOpenSCAD } from 'openscad-wasm-prebuilt';
+import init from 'replicad-opencascadejs';
+import { setOC, measureVolume } from 'replicad';
+import { generate, triangulate } from '../cad/parts.mjs';
+setOC(await init({ print() {} }));
 import * as fflate from 'fflate';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-const SCAD = fs.readFileSync('src/halter.scad', 'utf8');
+
 const {
   example,
   validate,
@@ -11,9 +14,9 @@ const {
   params,
   types,
   newItem,
-  source,
+  cadSpec,
   make3mf,
-  readMesh,
+
   verifyMesh,
   library,
   dims,
@@ -21,12 +24,11 @@ const {
   fits,
   bounds,
 } = new Function(
-  'SCAD',
   'fflate',
   fs.readFileSync('src/model.js', 'utf8') +
     fs.readFileSync('src/mesh.js', 'utf8') +
-    ';return {example,validate,gridDefault,holes,params,types,newItem,source,make3mf,readMesh,verifyMesh,library,dims,newBoard,fits,bounds}',
-)(SCAD, fflate);
+    ';return {example,validate,gridDefault,holes,params,types,newItem,cadSpec,make3mf,verifyMesh,library,dims,newBoard,fits,bounds}',
+)(fflate);
 let P = validate(example()),
   g = P.grid;
 console.log(P.items.map((i) => [i.kind, i.x, i.y, dims(i, g).span]));
@@ -73,23 +75,16 @@ for (let kind of [...library, 'test', 'clip']) {
       });
     else if (m !== 'std') for (let k in i.p) i.p[k] = types[kind].params[k][m === 'min' ? 1 : 2];
     const key = kind + '-' + m;
-    const code = source(i, gg);
-    const mod = (
-      await createOpenSCAD({
-        print() {},
-        printErr(s) {
-          if (s.startsWith('WARNING') || s.startsWith('ERROR')) throw Error(s);
-        },
-      })
-    ).getInstance();
-    mod.FS.writeFile('/i.scad', code);
-    assert.equal(mod.callMain(['--backend=Manifold', '-o', '/part.off', '/i.scad']), 0);
-    const mesh = readMesh(mod.FS.readFile('/part.off', { encoding: 'utf8' }));
+    const solid = generate(cadSpec(i, gg));
+    const mesh = triangulate(solid);
+    assert(Math.abs(verifyMesh(mesh) / measureVolume(solid) - 1) < 0.005);
+    if (m === 'std')
+      fs.writeFileSync(out + '/' + key + '.step', new Uint8Array(await solid.blobSTEP().arrayBuffer()));
     console.log(key, mesh.v.length, mesh.f.length, verifyMesh(mesh).toFixed(2));
     const d = dims(i, gg);
     assert(
       Math.abs(
-        Math.max(...mesh.v.map((v) => v[1])) - (kind === 'clip' ? 3.6 + gg.boardT + gg.backPlay + 3 : 0),
+        Math.max(...mesh.v.map((v) => v[1])) - (kind === 'clip' ? 3 + gg.boardT + gg.backPlay + 3 : 0),
       ) < 0.001,
     );
     assert(Math.abs(Math.min(...mesh.v.map((v) => v[2]))) < 0.001);
@@ -107,5 +102,11 @@ for (let kind of [...library, 'test', 'clip']) {
     pass++;
   }
 }
+const plate = cadSpec(newItem('bin'), g);
+plate.i.kind = 'plate';
+fs.writeFileSync(
+  out + '/plate-std.step',
+  new Uint8Array(await generate(plate).blobSTEP().arrayBuffer()),
+);
 fs.writeFileSync(out + '/default.json', JSON.stringify(cache));
 console.log(pass + ' exports passed');

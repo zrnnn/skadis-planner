@@ -1,0 +1,11 @@
+output/playwright/Bambu.3mf 21 parts, 70038 triangles, plates [3, 3, 1, 14]
+work/cad3.3mf 21 parts, 70038 triangles, plates [3, 3, 1, 14]
+slice/Fit-test/slice.log
+plate_id=0 return_code=0, error_message=Success.
+slice/Bambu/slice.log
+plate_id=0 return_code=0, error_message=Success.
+plate_id=1 return_code=0, error_message=Success.
+plate_id=2 return_code=0, error_message=Success.
+plate_id=3 return_code=0, error_message=Success.
+      1 [error]   [FillFloatingConcentric.cpp:487 detect_floating_line] ZFiller: encounter idx from clip: 5
+      2 [error]   [FillFloatingConcentric.cpp:487 detect_floating_line] ZFiller: encounter idx from clip: 72

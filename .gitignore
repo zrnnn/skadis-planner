@@ -10,3 +10,5 @@ slice/data/
 slice/*/
 
 work/
+
+__pycache__/

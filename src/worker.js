@@ -1,20 +1,30 @@
-// Ein frischer Modulzustand pro Modell. Der WASM-Code wird vom Browser zwischengespeichert.
-onmessage = async ({ data: { id, code } }) => {
+import init from 'replicad-opencascadejs';
+import { setOC } from 'replicad';
+import { generate, triangulate } from '../cad/parts.mjs';
+let engine;
+self.onmessage = async ({ data: { id, spec, step } }) => {
   try {
-    let errors = [];
-    const cad = (
-      await createOpenSCAD({
-        print() {},
-        printErr(s) {
-          if (/^ERROR/.test(s)) errors.push(s);
-        },
-      })
-    ).getInstance();
-    cad.FS.writeFile('/input.scad', code);
-    const ret = cad.callMain(['--backend=Manifold', '-o', '/part.off', '/input.scad']);
-    if (ret !== 0 || errors.length) throw Error(errors.join(' ') || 'OpenSCAD error ' + ret);
-    postMessage({ id, mesh: readMesh(cad.FS.readFile('/part.off', { encoding: 'utf8' })) });
+    if (!engine) {
+      const raw = atob(CAD_BINARY);
+      const wasmBinary = new Uint8Array(raw.length);
+      for (let n = 0; n < raw.length; n++) wasmBinary[n] = raw.charCodeAt(n);
+      const url = URL.createObjectURL(new Blob([wasmBinary], { type: 'application/wasm' }));
+      engine = init({ locateFile: () => url, print() {} })
+        .then(setOC)
+        .finally(() => URL.revokeObjectURL(url));
+    }
+    await engine;
+    const solid = generate(spec);
+    if (step) {
+      const bytes = await solid.blobSTEP().arrayBuffer();
+      self.postMessage({ id, mesh: new Uint8Array(bytes) }, [bytes]);
+    } else {
+      const mesh = triangulate(solid);
+      verifyMesh(mesh);
+      self.postMessage({ id, mesh });
+    }
+    solid.delete();
   } catch (e) {
-    postMessage({ id, error: String(e.message || e) });
+    self.postMessage({ id, error: e.message || 'CAD operation failed. Adjust the part dimensions.' });
   }
 };

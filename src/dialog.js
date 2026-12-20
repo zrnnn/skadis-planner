@@ -146,10 +146,18 @@ function action(a) {
             'bundle',
             'package',
             'Print kit · ZIP',
-            P.items.length + ' holders, clip, fit test, OpenSCAD, plan and project',
+            P.items.length + ' holders, clip, fit test, STEP, plan and project',
           ) +
           (current()
             ? option('one', 'box', types[current().kind].name + ' · 3MF', 'Geometry only, without clips')
+            : '') +
+          (current()
+            ? option(
+                'step',
+                'box',
+                'STEP · ' + types[current().kind].name,
+                'Editable solid for FreeCAD and other CAD tools',
+              )
             : '') +
           option('sample', 'ruler', 'Fit test · 3MF', 'One mounting plate and one quarter-turn clip') +
           option(
@@ -163,6 +171,10 @@ function action(a) {
           '</p><div class="error"></div>',
       );
       break;
+    case 'lockPreview':
+      previewLock().catch(fail);
+      break;
+    case 'step':
     case 'bambu':
     case 'one':
     case 'sample':
@@ -317,7 +329,7 @@ function action(a) {
           '<h3>Printing</h3><p>' +
           notice +
           ' Leave space above tools for removal.</p>' +
-          '<p>Independent of IKEA. All geometry is processed locally with <a href="https://github.com/lorenzowritescode/openscad-wasm" target="_blank" rel="noopener">OpenSCAD WASM</a> · GPL-2.0-or-later.</p><details><summary>Licenses</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px">' +
+          '<p>Independent of IKEA. All geometry is processed locally with <a href="https://github.com/sgenoud/replicad" target="_blank" rel="noopener">Replicad</a> and OpenCascade.</p><details><summary>Licenses</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px">' +
           esc(NOTICES) +
           '</pre></details>',
         true,
@@ -327,3 +339,32 @@ function action(a) {
 }
 renderLibrary();
 render();
+
+async function previewLock() {
+  const g = P.grid,
+    i = newItem('test');
+  dialog(
+    'Twist-Lock · V2',
+    '<p>Insert vertically, then turn clockwise until the grip meets the stops. The shoulder sits inside the rim.</p>' +
+      '<canvas id="keyView" width="800" height="470" aria-label="Mount and quarter-turn grip"></canvas>' +
+      '<div class="row"><label for="keyAngle">Turn angle</label><strong id="degrees">90°</strong></div>' +
+      '<input type="range" id="keyAngle" min="0" max="90" value="90" style="--pct:100%">' +
+      '<div class="row"><span>Insert</span><span>Locked</span></div>' +
+      '<p>3 mm seat · 2.5 mm recess · 9.3 mm exposed grip. Prototype without a detent. Check the fit before use.</p>' +
+      '<div class="error"></div>' +
+      btn('sample', 'download', 'Download fit test', 'primary wide', 'Fit test · 3MF'),
+  );
+  const cv = $('#keyView'),
+    slider = $('#keyAngle'),
+    label = $('#degrees');
+  const [plate, clip] = await Promise.all([getMesh(i, g), getMesh(newItem('clip'), g)]);
+  if (!cv.isConnected) return;
+  slider.oninput = () => {
+    const angle = +slider.value;
+    label.textContent = angle + '°';
+    slider.style.setProperty('--pct', (angle / 90) * 100 + '%');
+    const model = mountAt(plate, clip, i, g, angle);
+    drawPreview(cv, model, '#94b49f', 0.42, 0.24, true);
+  };
+  slider.oninput();
+}

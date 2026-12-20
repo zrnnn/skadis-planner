@@ -1,11 +1,13 @@
 import fs from 'node:fs';
-import { createOpenSCAD } from 'openscad-wasm-prebuilt';
-const { source, newItem, types, gridDefault, readMesh, library } = new Function(
-  'SCAD',
+import init from 'replicad-opencascadejs';
+import { setOC, measureVolume } from 'replicad';
+import { generate, triangulate } from '../cad/parts.mjs';
+setOC(await init({ print() {} }));
+const { cadSpec, newItem, types, gridDefault, verifyMesh, library } = new Function(
   fs.readFileSync('src/model.js', 'utf8') +
     fs.readFileSync('src/mesh.js', 'utf8') +
-    ';return {source,newItem,types,gridDefault,readMesh,library}',
-)(fs.readFileSync('src/halter.scad', 'utf8'));
+    ';return {cadSpec,newItem,types,gridDefault,verifyMesh,library}',
+)();
 let seed = 12345678;
 const rng = () => {
   seed = (1664525 * seed + 1013904223) >>> 0;
@@ -27,20 +29,11 @@ for (let kind of library)
       });
     for (const [k, [name, m, M, , s = 1]] of Object.entries(types[kind].params))
       i.p[k] = Number((m + s * Math.round((rng() * (M - m)) / s)).toFixed(2));
-    const mod = (
-      await createOpenSCAD({
-        print() {},
-        printErr(s) {
-          if (/^ERROR|^WARNING/.test(s)) console.warn(s);
-        },
-      })
-    ).getInstance();
-    mod.FS.writeFile('/i.scad', source(i, g));
     try {
-      if (mod.callMain(['--backend=Manifold', '-o', '/part.off', '/i.scad'])) throw Error('CAD');
-      const mesh = readMesh(mod.FS.readFile('/part.off', { encoding: 'utf8' }));
-      if (new Set(mesh.v.map((p) => p.join(','))).size !== mesh.v.length)
-        throw Error('Geometrie');
+      const solid = generate(cadSpec(i, g)),
+        mesh = triangulate(solid);
+      if (Math.abs(verifyMesh(mesh) / measureVolume(solid) - 1) > 0.005) throw Error('Volume mismatch');
+      if (new Set(mesh.v.map((p) => p.join(','))).size !== mesh.v.length) throw Error('Geometrie');
     } catch (e) {
       console.error(kind, i.p, g.pitch, e.message);
       bad++;

@@ -4,14 +4,14 @@ Stand 20. Dezember 2026 · Lokale Anwendung für den deutschen Markt
 
 ## Start und Arbeitsablauf
 
-1. **index.html** mit einem aktuellen Desktop-Browser öffnen. Die Datei enthält Oberfläche, Schriften, OpenSCAD und den 3MF-Export. Sie funktioniert offline. Die Beispielwand erscheint beim ersten Start.
+1. **index.html** mit einem aktuellen Desktop-Browser öffnen. Die Datei enthält Oberfläche, Schriften, Replicad, OpenCascade und den 3MF-Export. Sie funktioniert offline. Die Beispielwand erscheint beim ersten Start.
 2. Über den **Projektnamen** oben links eine leere Wand anlegen, umbenennen oder das Beispiel zurückholen. **Save** schreibt eine JSON-Datei. **Open** stellt diese wieder her. Der Browser versucht zusätzlich, den letzten Stand lokal zu behalten. Für eine dauerhafte Kopie die Datei speichern.
 3. **+ Board → Arrange boards** bietet unter anderem 3 × 1 und 2 × 2. Die Eingaben bezeichnen Spalten × Reihen. Fehlende Platten übernehmen das gewählte Format. Benutzerdefinierte Platten sind von 100 bis 2.000 mm je Seite möglich. Die Obergrenzen pro Projekt sind 16 Platten und 160 Halter.
 4. Eine Platte in der Frontansicht am freien Bereich ziehen. Alt löst die Kantenausrichtung. Für genaue Positionen die Platte anklicken und X/Y eingeben. Platten dürfen sich berühren. Bei einer Größenänderung mit zu wenig Platz zuerst die Nachbarplatte verschieben.
 5. Halter aus der Bibliothek auf eine Platte ziehen oder anklicken. Die Vorschau rastet an verfügbaren Löchern ein. Eine rote Markierung zeigt einen ungültigen Platz. Halter lassen sich auf andere Platten ziehen, duplizieren, löschen und über das Symbol neben dem Namen in einen anderen Typ umwandeln.
 6. Im Eigenschaftenfenster den Halter durch Ziehen drehen. Mit Schiebern oder Zahlenfeldern Maße ändern. Über **Board … · Spacing …** die linke Lochmitte in Millimetern einstellen oder die Zielplatte wechseln. Die Maße geben Breite × Tiefe × Höhe ohne Clips an.
 7. **Grid & fit** vor dem Druck anhand der eigenen Wand prüfen. Das Raster gilt gemeinsam für alle Platten. Eine Änderung kann Halter versetzen. Anschließend den Plan kontrollieren.
-8. **Export** liefert das Bambu-Projekt, die Passprobe, eine einzelne 3MF-Datei, den druckbaren HTML-Wandplan oder das komplette ZIP. Für PDF den Wandplan im Browser öffnen und im Druckdialog „Als PDF speichern“ wählen. Im Paket entspricht jede Nummer im Wandplan einer 3MF- und einer eigenständig ausführbaren SCAD-Datei.
+8. **Export** liefert das Bambu-Projekt, die Passprobe, eine einzelne 3MF-Datei, den druckbaren HTML-Wandplan oder das komplette ZIP. Für PDF den Wandplan im Browser öffnen und im Druckdialog „Als PDF speichern“ wählen. Im Paket entspricht jede Nummer im Wandplan einer 3MF- und einer STEP-Datei.
 
 **Tastatur und Maus** · Mausrad zoomt am Zeiger. Leer- oder mittlere Maustaste mit Ziehen verschiebt die Ansicht. F passt die Wand ein. H und V schalten zwischen Verschieben und Auswählen um. Pfeiltasten bewegen Halter innerhalb des Teilrasters oder Platten um 1 mm, mit Umschalt um 10 mm. Entf löscht. Strg/Cmd + S, O, D und Z speichern, laden, duplizieren und widerrufen. Strg/Cmd + Umschalt + Z wiederholt.
 
@@ -35,10 +35,16 @@ IKEA Deutschland nennt für die weißen Wandplatten folgende Außenmaße. Die le
 | Mindestrand bis Lochmitte | je 20 | Aus den drei oben verlinkten IKEA-Produktfotos geschätzt. Auf den Frontansichten stimmt der Kontrast der Lochreihen mit der kürzeren ersten Reihe überein. Fotos erlauben keine exakte Messung. |
 | Erste Reihe | X = 40, Y = 20 | Dann X in 40er-Schritten. Zweite Reihe X = 20, Y = 40. Beide wiederholen sich alle 40 mm nach unten. Bei Standardhöhe ergeben sich 14 kurze und 13 lange Reihen. |
 | Plattenstärke | 5,2 | [VERTEX](https://vertex.mintmotive.com.au/learn/skadis) nennt ca. 5,2 für lackierte und 4,8 für holzfarbene Platten. Beschichtung und Material prüfen. |
-| Clippassung | 0,30 seitlich je Seite, 0,40 hinten | Eigene Startwerte für den Probedruck. Daraus folgen 4,4 Hüllkreisdurchmesser am Schaft, 9,2 Durchlass inklusive Halterrücken und 8,6 Gesamttiefe hinter der Plattenvorderseite. |
+| Clippassung | 0,30 seitlich je Seite, 0,40 hinten | Eigene Startwerte für den Probedruck. Daraus folgen 4,4 Hüllkreisdurchmesser am Schaft, 8,6 Durchlass inklusive Halterrücken und 8,6 Gesamttiefe hinter der Plattenvorderseite. |
 | Befestigung der Platte | 4 gesperrte Positionen | Äußerste Positionen der ersten und letzten Reihe gemäß visueller Ableitung aus Produktfotos und [IKEA-Montageanleitung AA-1891323-4](https://www.ikea.com/us/en/assembly_instructions/skadis-pegboard-white__AA-1891323-4-100.pdf). Im Rasterdialog abschaltbar. |
 
 Die Ränder geben das Mindestmaß bis zur Lochmitte an. Bei 20 mm und dem voreingestellten Langloch bleiben rechnerisch mindestens 17,5 mm bis zur seitlichen Schlitzkante und 12,5 mm bis zur oberen oder unteren Rundung. Bei Sondergrößen enden Reihen am letzten zulässigen Rasterpunkt. Die Frontansicht stellt die Halter maßstäblich ohne seitlichen oder vertikalen Blickwinkel dar. Der Plan enthält die maßgebenden Koordinaten.
+
+## CAD Beta 3 · Twist-Lock V2
+
+Einen Halter anklicken und unter **Properties** auf **2 Twist-Locks ↗** klicken. Der Regler zeigt die Montagebewegung. Die Clipauflage sitzt 2,5 mm tief in einem lokal erhöhten Rand. Der Griff ragt 9,3 mm darüber hinaus. Die Rückwand hat R7-Ecken und 0,5 mm umlaufende Fasen. Eine 0,85 mm tiefe rückseitige Tasche zwischen ausreichend weit auseinanderliegenden Clipaufnahmen spart Material. Unter den Aufnahmen bleiben 3 mm stehen.
+
+**Export → STEP** speichert den gewählten Halter als Volumenkörper. Das ZIP enthält zusätzlich Clip und Passprobe. In Workshop.FCStd sind Referenzbox, Plattenausschnitt und beide Clips als einzelne Volumenkörper gespeichert. Die Maße änderst du im Planner über die Projektdatei. Beim Regal gilt für sehr kleine benutzerdefinierte Raster eine Mindesthöhe von 34 mm.
 
 ## Modelle und Druck
 
@@ -70,16 +76,10 @@ Die Drehclips mit Griffmulden und zwei Anschlägen sind eine eigene Konstruktion
 
 Die sieben Formen und ihre Befestigungsprofile wurden für SKÅDIS Planner eigenständig entwickelt. Aus den Vergleichsprojekten wurden keine Modelle, Quelltexte oder Produktbilder übernommen. SKÅDIS Planner ist ein unabhängiges Werkzeug. IKEA und SKÅDIS dienen als Produktreferenzen.
 
-[OpenSCAD](https://openscad.org/about.html) wird über [openscad-wasm-prebuilt 1.2.0](https://github.com/lorenzowritescode/openscad-wasm) lokal in einem Browser-Worker ausgeführt. Die Wahl ermöglicht einen gemeinsamen, parametrisierbaren Geometriekern für 3D-Vorschau, exportierbare SCAD-Quellen und Druckmodelle. Die Grundmodelle sind vorab mit derselben Kette berechnet. Bei geänderten Maßen erzeugt der Worker die Geometrie neu. OpenSCAD rendert mit Manifold in ein indiziertes OFF-Netz. Der Export prüft Volumen, Zusammenhang, Dreiecke und gerichtete Kantenpaare. Erst dann verpackt er das Modell mit Build-Eintrag, Beziehungen und Inhaltstypen gemäß [3MF Core](https://3mf.io/spec/).
+[Replicad](https://github.com/sgenoud/replicad) erzeugt mit OpenCascade direkt im Browser CAD-Körper. Die Grundmodelle sind vorab berechnet. Geänderte Varianten werden lokal erzeugt. Die 3MF-Datei entsteht aus einem auf Zusammenhang, Volumen und gerichtete Kantenpaare geprüften Dreiecksnetz. Die Quelltexte der Beta 2 bleiben als ältere Referenz erhalten.
 
-Das Quellpaket enthält die Lizenztexte und die Hinweise zu den eingebundenen Komponenten. Keine Veröffentlichung oder Freigabe zur Weiterverteilung ist erfolgt. Vor einer öffentlichen Bereitstellung sind unter anderem die Pflichten für den mitgelieferten OpenSCAD-Build und den zugehörigen vollständigen Quelltext zu klären.
+## Prüfung
 
-## Durchgeführte Prüfungen
+36 Modellvarianten und 196 Stichproben bestanden die Geometrieprüfung. FreeCAD hat die STEP-Körper der sieben Standardhalter sowie Clip, Teststück und Referenzrückenplatte eingelesen. Für die Standardbox und die Passprobe wurden Einführen, Drehen in 5°-Schritten, der Anschlag bei versuchtem Weiterdrehen und die Überdeckung hinter der Platte digital geprüft. Das ist keine Festigkeitsprüfung.
 
-Chromium prüfte Drag-and-drop, ungültige Positionen, Undo, Wandlayouts, Projektdateien und Exporte. 36 Geometrievarianten und 196 Stichproben bestanden. lib3mf und Trimesh prüften 55 Einzeldateien. Bambu Studio slicte die Passprobe und die Beispielwand mit sieben Haltern und 14 Clips auf vier Platten ohne Neuanordnung. Der Webexport und die in Bambu Studio 02.09.02.65 erneut gespeicherte Datei enthalten jeweils 21 benannte Teile mit 29.030 Dreiecken auf vier Platten. Geprüft wurde der Kommandozeilenimport. Für das Grafikfenster war die lokale OpenGL-Version ungeeignet. Der Slicer meldete beim Set interne ZFiller-Diagnosen. Die Vorschau vor dem Druck prüfen.
-
-## Nächste Schritte
-
-1. Clip in PLA und PETG an echten Platten vermessen, Rastung entwickeln und Belastung prüfen.
-2. Druckbettprofile und teilbare breite Boxen ergänzen. Danach Wandoberflächen und Farbvarianten verfeinern.
-3. Lizenz- und Quelltextpflichten klären. GitHub Pages erst nach Freigabe aktivieren.
+Bambu Studio konnte die Passprobe und alle vier Platten der Beispielwand per Kommandozeile slicen. Beim Set traten interne ZFiller-Meldungen auf. Die gespeicherte Vergleichsdatei hatte dieselben 21 Teile, Platten und 70.038 Dreiecke. Es wurde kein Druck gestartet.

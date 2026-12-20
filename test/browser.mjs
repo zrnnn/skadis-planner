@@ -31,7 +31,7 @@ const shot = async (n) => {
   await page.screenshot({ path: dir + n + '.png' });
 };
 const save = async (a, n) => {
-  const [download] = await Promise.all([page.waitForEvent('download', { timeout: 14000 }), button(a)]);
+  const [download] = await Promise.all([page.waitForEvent('download', { timeout: 90000 }), button(a)]);
   const file = dir + n;
   await download.saveAs(file);
   return fs.readFile(file);
@@ -51,6 +51,11 @@ try {
   await page.waitForSelector('#model');
   await page.waitForTimeout(800);
   await shot('desktop');
+  await button('lockPreview');
+  await loc('#keyAngle').fill('45');
+  assert.equal(await loc('#degrees').textContent(), '45°');
+  await shot('lock');
+  await loc('dialog [data-act="close"]').click();
   let p = await project('original.json');
   assert.equal(p.items.length, 7);
   await loc('#n-width').fill('3');
@@ -64,6 +69,8 @@ try {
   assert.equal(q.items[0].p.dividers, 3);
   assert.equal(q.items[0].color, '#66b6a1');
   await save('one', 'parts/Edited.3mf');
+  await button('export');
+  await save('step', 'Edited.step');
   console.log('standalone render + 3MF passed');
   await button('clone');
   assert.equal((await project()).items.length, 8);
@@ -141,7 +148,7 @@ try {
   await button('export');
   let data = unzipSync(await save('bundle', 'custom.zip'));
   assert.deepEqual(JSON.parse(strFromU8(data['Project.json'])), s);
-  assert(strFromU8(data['OpenSCAD/01-Box.scad']).includes('span = 118.5;'));
+  assert(strFromU8(data['STEP/01-Box.step']).startsWith('ISO-10303-21'));
   for (let [k, d] of Object.entries(data))
     if (k.endsWith('.3mf')) await fs.writeFile(dir + 'parts/' + k.slice(4), d);
   console.log('Drag-and-drop, rejection, undo, layouts, save/load, custom grid and packed parts passed');

@@ -130,10 +130,11 @@ const meshCache = new Map(),
   jobs = new Map();
 let worker,
   busy = 0;
-const meshKey = (i, g) => source(i, g).split('// SKÅDIS Planner')[0];
+const meshKey = (i, g) => JSON.stringify(cadSpec(i, g));
 for (const k of Object.keys(DEFAULTS)) meshCache.set(meshKey(newItem(k), gridDefault), DEFAULTS[k]);
-function getMesh(i, g) {
-  const key = meshKey(i, g);
+const getStep = (i, g) => getMesh(i, g, true);
+function getMesh(i, g, step = false) {
+  const key = (step ? 'step:' : '') + meshKey(i, g);
   if (meshCache.has(key)) return Promise.resolve(meshCache.get(key));
   if (jobs.has(key)) return jobs.get(key).promise;
   if (!worker) {
@@ -151,7 +152,9 @@ function getMesh(i, g) {
       else {
         if (meshCache.size > 210) {
           const visible = new Set(P.items.map((i) => meshKey(i, P.grid)));
-          const old = [...meshCache.keys()].slice(6).find((key) => !visible.has(key));
+          const old = [...meshCache.keys()]
+            .slice(Object.keys(DEFAULTS).length)
+            .find((key) => !visible.has(key));
           if (old) meshCache.delete(old);
         }
         meshCache.set(id, mesh);
@@ -162,7 +165,7 @@ function getMesh(i, g) {
     worker.onerror = (e) => {
       URL.revokeObjectURL(url);
       console.error(e.message || 'Could not load geometry engine.');
-      for (const j of jobs.values()) j.reject(Error('Could not start OpenSCAD.'));
+      for (const j of jobs.values()) j.reject(Error('Could not start OpenCascade.'));
       jobs.clear();
       worker.terminate();
       worker = null;
@@ -175,7 +178,7 @@ function getMesh(i, g) {
       resolve = res;
       reject = rej;
     });
-  jobs.set(key, { promise, resolve, reject, code: source(i, g) });
+  jobs.set(key, { promise, resolve, reject, spec: cadSpec(i, g), step });
   pump();
   return promise;
 }
@@ -183,5 +186,5 @@ function pump() {
   if (busy || !jobs.size) return;
   const [id, j] = jobs.entries().next().value;
   busy = 1;
-  worker.postMessage({ id, code: j.code });
+  worker.postMessage({ id, spec: j.spec, step: j.step });
 }

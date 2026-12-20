@@ -18,9 +18,9 @@ Der Build erzeugt zuerst die Grundmodelle, überprüft die Raster- und Geometrie
 | Datei | Aufgabe |
 |---|---|
 | src/model.js | Bibliothek, Abmessungen, Raster, Einrasten, Projektprüfung |
-| src/halter.scad | Sämtliche Körper und Befestigungen mit gemeinsamer Profilfunktion |
-| src/worker.js | Lokaler OpenSCAD-Aufruf mit Manifold, je Auftrag ein frischer Zustand |
-| src/mesh.js | OFF-Import, Volumen- und Kantenprüfung, 3MF-Core-Paket und Bambu-Plattenbelegung |
+| cad/parts.mjs | Sämtliche Körper und Befestigungen mit gemeinsamer Profilfunktion |
+| src/worker.js | Replicad, OpenCascade-WASM und STEP-Ausgabe im lokalen Worker |
+| src/mesh.js | Volumen- und Kantenprüfung, 3MF-Core-Paket und Bambu-Plattenbelegung |
 | src/render.js | CPU-Rasterung der Dreiecke, Tiefenpuffer, Vorschau und Auftragswarteschlange |
 | src/wall.js | Orthografische Wand, Kameramodell, Platten- und Lochzeichnung |
 | src/app.js, input.js, dialog.js | Zustand mit Verlauf, Eigenschaften, Zeiger- und Tastaturinteraktion |
@@ -30,9 +30,9 @@ Der Build erzeugt zuerst die Grundmodelle, überprüft die Raster- und Geometrie
 
 ### Halter ergänzen
 
-1. Einen Schlüssel in `types` in src/model.js anlegen. Das Parameterschema ist je Eingabefeld ein Array aus Bezeichnung, Minimum, Maximum, Standardwert, optional Schritt und Einheit. Schieber und Zahlenfelder entstehen daraus. Das Formular erzeugt keine beliebig ausführbaren SCAD-Ausdrücke.
+1. Einen Schlüssel in `types` in src/model.js anlegen. Das Parameterschema ist je Eingabefeld ein Array aus Bezeichnung, Minimum, Maximum, Standardwert, optional Schritt und Einheit. Schieber und Zahlenfelder entstehen daraus.
 2. In `dims` Breite W, Tiefe D, Höhe H sowie bei Bedarf den zulässigen Clipabstand span berechnen. Die Rückwand muss für jeden gewählten Clip genügend Material haben. Der linke Anker ist relativ zur linken oberen Plattenecke in mm gespeichert. Die rechte Lochmitte liegt bei X + span.
-3. In src/halter.scad ein Modul hinzufügen und im abschließenden union-Block für den neuen Schlüssel aufrufen. X läuft nach rechts, −Y nach vorn, Z nach oben, Unterkante Z = 0. Die Anlagefläche liegt bei Y = 0. Die gemeinsame Rückenplatte ist 3,6 mm stark. Oberhalb der Nutzfläche Platz für den Drehgriff lassen. Die Datei enthält die Module. Eine exportierte Einzeldatei enthält davor den vollständigen Parametersatz.
+3. In cad/parts.mjs eine Körperfunktion hinzufügen. X läuft nach rechts, −Y nach vorn, Z nach oben, Unterkante Z = 0. Die Anlagefläche liegt bei Y = 0. Die gemeinsame Rückenplatte ist 3 mm stark. Oberhalb der Nutzfläche Platz für den Drehgriff lassen.
 4. Über `npm run build` Vorschauen erneuern und Grenzwerte prüfen. Danach den Browser- und Slicertest ausführen. Für abweichende Umrisse oder mehrere vertikale Anker die Belegungsprüfung und den Plan erweitern.
 
 ## Tests
@@ -47,15 +47,21 @@ Der Build erzeugt zuerst die Grundmodelle, überprüft die Raster- und Geometrie
 
 Die vollständigen Texte der npm-Laufzeitpakete stehen in Lizenzen.txt und in der Anwendung unter **Help & sources**.
 
-- [openscad-wasm-prebuilt 1.2.0](https://www.npmjs.com/package/openscad-wasm-prebuilt), laut npm GPL-2.0-or-later. [Projekt und Bauanleitung](https://github.com/lorenzowritescode/openscad-wasm), [OpenSCAD](https://github.com/openscad/openscad). Zur Ausführung als klassischer Worker beim Dateistart ersetzt build.mjs im JavaScript-Lader import.meta.url durch self.location.href und entfernt die ES-Modul-Exportzeile. WASM-Binärdaten bleiben unverändert. Anpassung vom 20.12.2026.
+- Replicad 1.2.2 (MIT) und replicad-opencascadejs 1.2.1 (LGPL-2.1-only), gebündelt mit esbuild.
 - [fflate 0.8.4](https://github.com/101arrowz/fflate), MIT, für ZIP und 3MF.
 - [Lucide Static 1.94.0](https://lucide.dev/), ISC und zugehörige Hinweise zu Feather, ausgewählte SVG-Symbole.
 - [Manrope Variable 5.3.2](https://fontsource.org/fonts/manrope), SIL OFL 1.1, eingebetteter Latin-Zeichensatz.
 
-Das Paket ist für die lokale Nutzung bestimmt. Es enthält keine IKEA-Fotos und keine von Dritten übernommenen Haltermodelle. Vor einer Weitergabe die Lizenzbedingungen einschließlich der Verfügbarkeit des vollständigen, zum Binärstand gehörenden OpenSCAD-Quelltexts gesondert prüfen.
+Das Paket ist für die lokale Nutzung bestimmt. Es enthält keine IKEA-Fotos und keine von Dritten übernommenen Haltermodelle. Vor einer Weitergabe die Lizenzbedingungen einschließlich der Verfügbarkeit des vollständigen, zum Binärstand gehörenden OpenCascade-Quelltexts gesondert prüfen.
 
 ## English UI and Bambu project export
 
 Front view uses the same orthographic projection for the panels and installed parts. The separate 3D view can be rotated. The old project schema remains readable.
 
 For a round-trip test, start the built site locally and run the Chromium test with PLANNER_URL pointing at the server. Open output/playwright/Bambu.3mf as a project in Bambu Studio and save another copy without rearranging. Run `python3 test/project.py output/playwright/Bambu.3mf copy.3mf` to compare component paths, triangle counts, part names and plate assignments. Use `bash test/plates.sh output/playwright/Fit-test.3mf output/playwright/Bambu.3mf` to slice without auto-arrange. The test printer is an X1 Carbon. Verify your actual printer, filament, supports and plate before printing.
+
+## CAD Beta 3
+
+The model specifications in src/model.js drive cad/parts.mjs. The same solid feeds preview triangulation and STEP export. Preserve the editable planner JSON. The older OpenSCAD code under legacy is for reference only.
+
+After building, run `python3 cad/check_fit.py build` in an environment with FreeCAD and Part on PYTHONPATH. This checks the default STEP bodies, simulates insertion, tests rotation in 5° steps and writes Workshop.FCStd with a two-slot board sample. The four solids are snapshots. The standard mounting face is 3 mm thick with 0.5 mm perimeter chamfers and R7 corners. The recess is formed by a 2.5 mm high local rim. Two stops limit rotation but do not prevent unlocking. Test fit and load on real hardware before use.

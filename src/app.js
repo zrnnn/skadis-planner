@@ -352,9 +352,9 @@ function inspector() {
       '</div>' +
       '<div class="caption"><span id="size">' +
       [d.W, d.D, d.H].join(' × ') +
-      ' mm</span><span>' +
+      ' mm</span><button class="lockLink" data-act="lockPreview" title="Inspect the quarter-turn mechanism">' +
       (d.span ? '2 Twist-Locks' : '1 Twist-Lock') +
-      '</span></div>' +
+      ' ↗</button></div>' +
       swatches(
         palette.map((c) => [c, c, colors[c]]),
         i.color,
