@@ -1,8 +1,10 @@
-# PegForge – Pegboard Planner for IKEA SKÅDIS
+<img src="src/pegboard-workshop.svg" width="64" alt="">
+
+# Pegboard Workshop – Planner for IKEA SKÅDIS
 
 **[Open the planner](https://zrnnn.github.io/skadis-planner/)** · [Print guide (DE)](Anleitung.md) · [License](LICENSE) · [Credits](CREDITS.md)
 
-[Download the complete example for Bambu Studio](examples/PegForge-SKADIS-28.3mf) · 28 holders and 53 Mid clips on six plates for X1 Carbon. Check the layer preview before printing. Local slicing generated 17 ZFiller errors. Physical validation is pending.
+[Download the complete example for Bambu Studio](examples/Pegboard-Workshop-SKADIS-28.3mf) · 28 holders and 53 Mid clips on six plates for X1 Carbon. Check the layer preview before printing. Local slicing generated 17 ZFiller errors. Physical validation is pending.
 
 Arrange IKEA SKÅDIS boards, configure 28 types of holder and export individual STEP solids, 3MF projects and a printable checklist. Built for desktop browsers. No account needed.
 

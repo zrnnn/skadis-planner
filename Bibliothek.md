@@ -1,4 +1,4 @@
-# PegForge · Bibliothek 6
+# Pegboard Workshop · Bibliothek 6
 
 **Browse** öffnet die Galerie. Ein Klick aufs Modell zeigt den Halter in 3D. Über **← Library** geht es zurück zur Suche, mit **+** kommt ein Exemplar auf die aktuelle Wand. Das Seitenmenü unterstützt Drag-and-drop. Suche und Bedienelemente sind englisch.
 

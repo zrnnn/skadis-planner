@@ -53,7 +53,7 @@ const xmlLabel = (value) =>
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
 const modelCredit =
-  '<metadata name="Designer">ZRNNN · PegForge</metadata><metadata name="LicenseTerms">CC BY-NC 4.0 https://creativecommons.org/licenses/by-nc/4.0/ · No sales of design files or prints</metadata><metadata name="Description">https://github.com/zrnnn/skadis-planner/blob/main/CREDITS.md · Flat T adapted by ZRNNN from samulski / LineArcLine, makerworld.com/en/models/859600 (CC BY-NC 4.0). Adjustable shaft, grip, seat and marks. Steel fit after OGvncnt, makerworld.com/en/models/2674413 (CC BY 4.0).</metadata>';
+  '<metadata name="Designer">ZRNNN · Pegboard Workshop</metadata><metadata name="LicenseTerms">CC BY-NC 4.0 https://creativecommons.org/licenses/by-nc/4.0/ · No sales of design files or prints</metadata><metadata name="Description">https://github.com/zrnnn/skadis-planner/blob/main/CREDITS.md · Flat T adapted by ZRNNN from samulski / LineArcLine, makerworld.com/en/models/859600 (CC BY-NC 4.0). Adjustable shaft, grip, seat and marks. Steel fit after OGvncnt, makerworld.com/en/models/2674413 (CC BY 4.0).</metadata>';
 function make3mf(mesh, name) {
   const { strToU8, zipSync } = fflate;
   const xml = '<?xml version="1.0" encoding="UTF-8"?>';

@@ -1,6 +1,6 @@
 # GitHub Pages
 
-[Open PegForge](https://zrnnn.github.io/skadis-planner/)
+[Open Pegboard Workshop](https://zrnnn.github.io/skadis-planner/)
 
 Pages serves the root of the gh-pages branch. Changes to main do not automatically deploy. The site does not need a backend. Keep the branch limited to index.html, licenses.txt and .nojekyll.
 

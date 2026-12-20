@@ -1,4 +1,4 @@
-# PegForge · Testversion
+# Pegboard Workshop · Testversion
 
 Stand 20. Dezember 2026 · Lokale Anwendung für den deutschen Markt
 
@@ -132,7 +132,7 @@ Die Drehclips mit Griffmulden sind eine eigene Konstruktion. Keine garantierte A
 | [franpoli OpenSCADutil](https://github.com/franpoli/OpenSCADutil/blob/master/libraries/ikea_skadis_pegboard_accessories/ikea_skadis.scad) | Parametrisches Zubehör für OpenSCAD | GPL v3 laut Dateikopf |
 | [Springcraft Skadis Generator](https://marketplace.autodesk.com/apps/880f2e71-a0b1-41ec-b148-294452d2419c) | Fusion-Erweiterung für Verbinder und Langlöcher | Kommerzielles Angebot, nur Maßvergleich |
 
-Die 28 Formen und ihre Befestigungsprofile wurden für PegForge eigenständig entwickelt. Aus den Vergleichsprojekten wurden keine Modelle, Quelltexte oder Produktbilder übernommen. PegForge ist ein unabhängiges Werkzeug. IKEA und SKÅDIS dienen als Produktreferenzen.
+Die 28 Formen und ihre Befestigungsprofile wurden für Pegboard Workshop eigenständig entwickelt. Aus den Vergleichsprojekten wurden keine Modelle, Quelltexte oder Produktbilder übernommen. Pegboard Workshop ist ein unabhängiges Werkzeug. IKEA und SKÅDIS dienen als Produktreferenzen.
 
 [Replicad](https://github.com/sgenoud/replicad) erzeugt mit OpenCascade direkt im Browser CAD-Körper. Die Grundmodelle sind vorab berechnet. Geänderte Varianten werden lokal erzeugt. Die 3MF-Datei entsteht aus einem auf Zusammenhang, Volumen und gerichtete Kantenpaare geprüften Dreiecksnetz. Die Quelltexte der Beta 2 bleiben als ältere Referenz erhalten.
 

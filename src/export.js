@@ -181,7 +181,7 @@ function plan(p) {
     esc(p.title) +
     ' · Build &amp; print plan</title><style>' +
     planCSS +
-    'body{max-width:1000px;margin:32px auto;font:14px/1.5 system-ui;color:#19243b;padding:0 12px}h1{margin-bottom:0}h2{font-size:17px;margin:18px 0 6px}svg{display:block;width:100%;height:auto;max-height:59vh;margin:24px auto}table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}th,td{border-bottom:1px solid #dfe4ed;padding:7px}thead{background:#edf1fa}small{color:#556075}tr,h2,svg{break-inside:avoid}h2{break-after:avoid}@media print{body{margin:0;font-size:10pt}svg{max-height:125mm}table{font-size:9pt}h2.parts{break-before:page;margin-top:0}td:nth-child(4),td:nth-child(5),th:nth-child(4){white-space:nowrap}thead{display:table-header-group}*{print-color-adjust:exact}}</style><body><small>PegForge · SKÅDIS · Layout · dimensions in mm</small><h1>' +
+    'body{max-width:1000px;margin:32px auto;font:14px/1.5 system-ui;color:#19243b;padding:0 12px}h1{margin-bottom:0}h2{font-size:17px;margin:18px 0 6px}svg{display:block;width:100%;height:auto;max-height:59vh;margin:24px auto}table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}th,td{border-bottom:1px solid #dfe4ed;padding:7px}thead{background:#edf1fa}small{color:#556075}tr,h2,svg{break-inside:avoid}h2{break-after:avoid}@media print{body{margin:0;font-size:10pt}svg{max-height:125mm}table{font-size:9pt}h2.parts{break-before:page;margin-top:0}td:nth-child(4),td:nth-child(5),th:nth-child(4){white-space:nowrap}thead{display:table-header-group}*{print-color-adjust:exact}}</style><body><small>Pegboard Workshop · SKÅDIS · Layout · dimensions in mm</small><h1>' +
     esc(p.title) +
     '</h1><p>' +
     machineLabel(p) +

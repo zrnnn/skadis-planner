@@ -1,4 +1,4 @@
-// SKÅDIS Planner · Maße in mm. X rechts, -Y nach vorn, Z nach oben.
+// Pegboard Workshop · Maße in mm. X rechts, -Y nach vorn, Z nach oben.
 // Die Exportwerte werden vor diesem Modul eingesetzt.
 $fn = 48;
 eps = 0.02;

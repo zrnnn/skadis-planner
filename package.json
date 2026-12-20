@@ -7,7 +7,7 @@
     "replicad": "1.2.2",
     "replicad-opencascadejs": "1.2.1"
   },
-  "name": "skadis-planner",
+  "name": "pegboard-workshop",
   "version": "1.0.0",
   "private": true,
   "scripts": {

@@ -92,7 +92,10 @@ const data = {
   DEFAULTS: JSON.parse(read('build/default.json')),
   NOTICES: notices,
 };
+const mark = read('src/pegboard-workshop.svg').trim();
 const output = Object.entries({
+  MARK: mark,
+  MARK_URI: encodeURIComponent(mark),
   STYLE: css,
   ENGINE: engine,
   ZIP: read('node_modules/fflate/umd/index.js'),
