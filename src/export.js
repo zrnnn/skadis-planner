@@ -1,4 +1,4 @@
-const lockName = (g) => (g.flat ? (g.boardT < 2 ? 'Flat T · thin steel' : 'Flat T') : 'Twist-Lock');
+const lockName = (g) => (g.flat ? (g.boardT < 2 ? 'Flat T · thin steel' : 'Flat T Cam V2') : 'Twist-Lock');
 async function exportBridge(span) {
   if (!(span >= 30 && span <= 160)) throw Error('Choose a distance from 30 to 160 mm.');
   const g = P.grid,
@@ -59,7 +59,7 @@ async function calibrationParts(g) {
   return parts;
 }
 const notice =
-  'Print the fit test first. L = Loose, M = Mid, T = Tight. Use the same seat for each. Choose your fit in Grid & fit. C = Custom. Check board thickness and rear clearance. Insert the grip vertically and turn clockwise to the stop (90°). No detent or tested load rating. Print holders upright and clips flat as supplied, supports off. Use a brim for the upright test plate if needed.';
+  'Print the fit test first. L = Loose, M = Mid, T = Tight. Use the same seat for each. Choose your fit in Grid & fit. C = Custom. Check board thickness and rear clearance. Insert the grip vertically and turn clockwise to the stop (90°). Stop if loose or if force is needed. No tested load rating. Print holders upright and clips flat as supplied, supports off. Use a brim for the upright test plate if needed.';
 const planText =
   'Coordinates are in mm from the top left, X right and Y down. Board positions use the project origin. Anchors are slot centers relative to each board. Allow space for tools and grips.';
 function plan(p) {

@@ -19,6 +19,12 @@ function key(g, mark) {
     let a = ((n + 0.5) * Math.PI) / 4;
     return [r * Math.cos(a), r * Math.sin(a)];
   });
+  if (g.flat && g.boardT >= 2) {
+    // Use the full spindle envelope when horizontal, retaining the existing
+    // print height and stop. All points stay within the rotation circle.
+    points.splice(4, 0, [-r, 0]);
+    points.push([r, 0]);
+  }
   let p = draw(points.shift());
   for (const pt of points) p = p.lineTo(pt);
   let stem = p
@@ -50,6 +56,22 @@ function key(g, mark) {
       .sketchOnPlane('XZ', [0, neck + 5, 0])
       .extrude(5)
       .chamfer(1.2, (f) => f.inPlane('XZ', [0, neck + 5, 0]));
+    // Clockwise cams on the trailing half of each wing. As the slot edge
+    // sweeps across the 45 degree lead-in it reaches a flat bearing land.
+    // The thin steel system has a different fit and no compressible facing.
+    if (g.boardT >= 2) {
+      const rise = 0.41 + 0.4 * g.backPlay;
+      const inner = g.slotW / 2 - 0.5;
+      const width = Math.min(2.1, a - inner);
+      const height = Math.min(2.1, t - 0.55);
+      for (const sign of [-1, 1]) {
+        const y = neck - rise;
+        const pad = box(sign > 0 ? inner : -inner - width, y,
+          h + sign * 0.24 - height / 2, width, rise + 0.15, height)
+          .chamfer(rise, f => f.inPlane('XZ', [0, y, 0]));
+        tail = tail.fuse(pad);
+      }
+    }
   } else {
     tail = xy(bar, 3, 0.8, t, 0, neck + 1.5, 0).chamfer(0.24, (f) => f.inPlane('XY', t));
     head = rr(17.4, 2.4, 0.75)
@@ -292,6 +314,27 @@ function body({ W, H, D, kind, hooks }, p) {
       }
     }
     return rail;
+  }
+  if (kind === 'cordwrap') {
+    // Hollow drums, each with a self-supporting flared lip.
+    let rail = finish(pad(4), 4);
+    for (const x of [-p.spacing / 2, p.spacing / 2]) {
+      const r = p.hole / 2, y = -D / 2, z = 4 + p.rise;
+      const drum = draw([r - 2, 3]).lineTo([r, 3]).lineTo([r, z])
+        .lineTo([r + 3, z + 3.6]).lineTo([r + 3, z + 5.2])
+        .lineTo([r - 2, z + 5.2]).close().sketchOnPlane('XZ')
+        .revolve([0, 0, 1]).translate([x, y, 0]);
+      rail = rail.fuse(finish(drum, z + 5.2));
+    }
+    return rail;
+  }
+  if (kind === 'scoop') {
+    const t = p.wall;
+    const cavity = xy(W - 2 * t, d - t + 10, 7 - t, h, 0, mid + (10 + t) / 2, t);
+    const slope = draw([-D - 1, p.rim]).lineTo([-D + 9, p.rim])
+      .lineTo([-9, h]).lineTo([-9, h + 1]).lineTo([-D - 1, h + 1])
+      .close().sketchOnPlane('YZ', [-W / 2 - 1, 0, 0]).extrude(W + 2);
+    return xy(W, d, 7, h, 0, mid, 0).cut(cavity).cut(slope);
   }
   if (kind === 'bin' || kind === 'tray') {
     const t = p.wall,

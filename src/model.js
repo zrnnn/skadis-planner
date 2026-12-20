@@ -165,6 +165,29 @@ Object.assign(types, {
 const tall = ['Height', 3, 5, 3, 1, '×'],
   clearance = ['Extra width', 0.2, 1, 0.6, 0.1];
 const makerTypes = {
+  scoop: {
+    name: 'Sloped parts bin',
+    color: 2,
+    tags: 'angled open front screws nuts bolts picking storage',
+    params: {
+      width: ['Width', 2, 6, 3, 1, '×'],
+      height: tall,
+      D: ['Depth', 42, 115, 76],
+      rim: ['Front lip', 12, 38, 22],
+      wall: ['Wall thickness', 1.2, 3.2, 1.6, 0.4],
+    },
+  },
+  cordwrap: {
+    name: 'Cable winder',
+    color: 3,
+    tags: 'cord wrap organizer usb charger leads spool winding',
+    params: {
+      spacing: ['Post spacing', 48, 132, 76],
+      hole: ['Drum Ø', 16, 36, 24],
+      rise: ['Winding height', 12, 38, 24],
+      height: tall,
+    },
+  },
   bits: {
     name: 'Hex bit bank',
     color: 4,
@@ -355,6 +378,10 @@ function dims(item, g) {
   if (Object.hasOwn(makerTypes, k)) {
     const gridWidth = (n) => round(Math.max(2, Math.ceil((n + 2) / g.pitch)) * g.pitch - 2);
     switch (k) {
+      case 'cordwrap':
+        W = gridWidth(p.spacing + p.hole + 16);
+        D = p.hole + 38;
+        break;
       case 'bits':
         W = gridWidth(12 + p.count * 14);
         D = 22 + p.rows * 14;
@@ -583,6 +610,23 @@ function completeSet() {
         used.add(i.kind);
         result.items.push(i);
       }
+  }
+  // Keep the original three groups intact. Place later designs in free slots.
+  for (const kind of library) {
+    if (used.has(kind)) continue;
+    const item = newItem(kind);
+    let placed;
+    for (const b of result.boards) {
+      placed = nearest(item, b, b.w / 2, b.h / 2, result);
+      if (placed) break;
+    }
+    if (!placed) {
+      const b = { ...newBoard(), x: result.boards.length * 780 };
+      result.boards.push(b);
+      placed = nearest(item, b, b.w / 2, b.h / 2, result);
+    }
+    if (!placed) throw Error('Cannot place ' + types[kind].name);
+    result.items.push(placed);
   }
   return result;
 }

@@ -1189,7 +1189,10 @@ dialog.viewer {
 #gallery article[hidden] {
   display: none;
 }
-[data-act='catalog'] {
+.heading [data-act='catalog'] {
+  width: auto;
+  margin-right: 0;
+  padding-inline: 8px;
   margin-left: auto;
   font-size: 12px;
   gap: 5px;
@@ -1363,3 +1366,41 @@ header #title{flex-shrink:1}
 .railFields .number{width:100%}
 .railFields input{min-width:0}
 #railBoard{width:55%}
+
+/* Keep the active clip fit accessible while scrolling the catalog. */
+#gridFit {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  flex: none;
+  width: 100%;
+  min-height: 42px;
+  margin-bottom: 12px;
+  padding-inline: 12px;
+  background: #e8ebde;
+  color: #394d36;
+  box-shadow: 0 -8px 0 white, 0 6px 0 white;
+}
+#gridFit:hover { background: #dae3ce }
+#activeFit {
+  margin-left: auto;
+  padding: 3px 8px;
+  background: white;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.fitSettings > h3 { margin-top: 0 }
+.mountChoice { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px }
+.mountChoice button { flex-direction: column; padding: 9px 3px; border: 1px solid var(--line); font-size: 13px; white-space: normal; gap: 3px }
+.mountChoice small { color: var(--sub); font-weight: 600 }
+.mountChoice [aria-pressed=true] { border-color: #63765b; background: var(--pale); color: #394d36 }
+.fitBox h3 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px }
+.fitBox p { margin-bottom: 0 }
+.gridAdvanced summary { padding: 8px 0; cursor: pointer; font-weight: 700 }
+.fitSettings + .error:empty { display: none }
+dialog:has(.fitSettings) .actions { position: sticky; bottom: -24px; background: white; padding: 12px 0 18px; margin-bottom: -18px; border-top: 1px solid var(--line); z-index: 2 }
+@media(max-width: 520px) {
+  .mountChoice button, .fitChoice button { font-size: 11px }
+  .fitChoice small { font-size: 10px }
+  .fitSettings .dual { grid-template-columns: 1fr }
+}

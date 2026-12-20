@@ -12,7 +12,7 @@ models={} if '--calibration' in sys.argv else {k:load(k) for k in ['clip','test'
 # Reference board, default settings. Standard box uses two slots at X = ±60 mm.
 axis=V(0,1,0)
 def board(width,height,xs,zc):
-    stock=Part.makeBox(width,0.9 if '--steel' in sys.argv else 5.2,height,V(-width/2,0,0))
+    stock=Part.makeBox(width,0.9 if '--steel' in sys.argv else 4.77 if '--raw' in sys.argv else 5.2,height,V(-width/2,0,0))
     for x in xs:
         slot=Part.makeBox(5,8,10,V(x-2.5,-1,zc-5))
         for dz in [-5,5]:
@@ -25,12 +25,28 @@ def mounted(x,z,angle,offset=0):
     c.translate(V(x,(-2 if '--flat' in sys.argv else -3)+offset,z-c.BoundBox.ZLength/2))
     c.rotate(center,axis,angle-90)
     return c
-def check(body,stock,x,z):
+def check(body,stock,x,z,profile=None):
+    # Rigid solids cannot simulate local compression. Bound the intentional
+    # interference by checking a second surface at the nominal cam preload.
+    preload = {'Loose': .05, 'Mid': .17, 'Tight': .29}[profile] if profile and '--flat' in sys.argv and '--steel' not in sys.argv else 0
+    limit=stock.copy()
+    if preload: limit.translate(V(0,-preload-.001,0))
+    contact=[]
     for angle,offset in [(0,-14),(0,-10),(0,-6),(0,-3),(0,-1)]+[(a,0) for a in range(0,91,5)]:
         c=mounted(x,z,angle,offset)
-        for obj in [body,stock]:
+        if preload:
+            vol=c.common(stock).Volume
+            if angle==0: assert vol<1e-5,vol
+            if vol>1e-5: contact.append(angle)
+            if angle==90:
+                assert contact and contact[0]>=25 and contact[-1]==90
+                print('Contact starts by',contact[0],'deg, locked overlap mm3',round(vol,4))
+                near=stock.copy()
+                near.translate(V(0,.01-preload,0))
+                assert c.common(near).Volume>1e-5
+        for obj in [body,limit]:
             intrusion=c.common(obj).Volume
-            assert intrusion<1e-5,(angle,offset,intrusion)
+            assert intrusion<1e-5,(angle,offset,intrusion,obj==body,c.common(obj).BoundBox)
     assert mounted(x,z,96).common(body).Volume>.001
     assert mounted(x,z,90,-1).common(stock).Volume>.001
     print('Insertion, 0-90 degree sweep, stop and retention OK',x,z)
@@ -38,13 +54,13 @@ if '--calibration' in sys.argv:
     seat=load('test')
     fixture=board(48,42,[0],19)
     for name in ['Loose','Mid','Tight']:
-        models['clip']=load(('steel-' if '--steel' in sys.argv else '')+name)
-        check(seat,fixture,0,19)
-    models['clip']=load('steel-Mid' if '--steel' in sys.argv else 'Mid')
+        models['clip']=load(('steel-' if '--steel' in sys.argv else 'raw-' if '--raw' in sys.argv else '')+name)
+        check(seat,fixture,0,19,name)
+    models['clip']=load('steel-Mid' if '--steel' in sys.argv else 'raw-Mid' if '--raw' in sys.argv else 'Mid')
     if '--flat' in sys.argv:
         link=load('link40')
         panel=board(80,42,[-20,20],19)
-        for x in [-20,20]: check(link,panel,x,19)
+        for x in [-20,20]: check(link,panel,x,19,'Mid')
         sys.exit(0)
     for kind in ['peg','jhook','slope','twin']:
         body=load(kind)

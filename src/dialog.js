@@ -29,31 +29,22 @@ function gridDialog(g) {
   let fields = Object.entries(settings).map(([k, [n, m, M]]) => number(k, n, g[k], m, M, 0.01));
   dialog(
     'Grid &amp; fit',
-    '<p>Applies to all boards. Standard sizes come from IKEA. Slot and clip dimensions are <b>estimates</b>. Measure before printing.</p>' +
-      '<h3>Mounting surface</h3><div class="row"><button id="woodFit" class="border">SKÅDIS · 5.2 mm</button><button id="metalFit" class="border">BRÄNNBOLL · 0.9 mm</button></div><p id="mountInfo"></p>' +
+    '<div class="fitSettings"><h3>Mounting surface</h3>' +
+      '<div class="mountChoice"><button id="woodFit">Painted SKÅDIS<small>5.2 mm</small></button>' +
+      '<button id="rawFit">Unpainted SKÅDIS<small>4.77 mm</small></button>' +
+      '<button id="metalFit">BRÄNNBOLL<small>0.9 mm</small></button></div>' +
+      '<p id="mountInfo"></p>' + fields[10] +
+      '<div class="fitBox"><h3>Clip fit <span id="fitLabel" aria-live="polite"></span></h3><div class="fitChoice">' +
+      Object.keys(fitProfiles).map(name =>
+        '<button type="button" data-fit="' + name + '"><b>' + name[0] + ' · ' + name +
+        '</b><small>' + ({ Loose: 'More room', Mid: 'Start here', Tight: 'Less play' })[name] + '</small></button>',
+      ).join('') +
+      '</div><p>Print <b>Export → Fit test</b> first. Start with <b>M</b>. Try <b>L</b> if it binds or <b>T</b> if it wobbles. The clip should tighten by hand in a quarter-turn. Never force it.</p></div>' +
+      '<details class="gridAdvanced"><summary>Advanced grid &amp; clip settings</summary>' +
       '<label class="check"><input type="checkbox" id="flatLock" ' +
       (g.flat ? 'checked' : '') +
-      '>Flat T · 2 mm exposed grip</label><p>Off selects Compact V3. Changing system requires matching holders and clips. Print a fit test first.</p>' +
-      '<div class="fitBox"><h3>Twist-Lock fit <span id="fitLabel"></span></h3><div class="fitChoice">' +
-      Object.entries(fitProfiles)
-        .map(
-          ([name, v]) =>
-            '<button type="button" data-fit="' +
-            name +
-            '"><b>' +
-            name[0] +
-            ' · ' +
-            name +
-            '</b><small>' +
-            v.sidePlay.toFixed(2) +
-            ' / ' +
-            v.backPlay.toFixed(2) +
-            ' mm</small></button>',
-        )
-        .join('') +
-      '</div><p>Per side / behind board. Start with Mid. Select the fit that turns by hand without wobbling.</p><div class="dual">' +
-      fields.slice(-2).join('') +
-      '</div></div>' +
+      '>Flat T · 2 mm exposed grip</label><p>Off selects Compact V3. Use matching holders and clips. Clearances below are measured before clamping.</p>' +
+      '<div class="dual">' + fields.slice(-2).join('') + '</div>' +
       '<h3>Spacing and offset</h3><div class="dual">' +
       fields.slice(0, 4).join('') +
       '</div>' +
@@ -67,27 +58,23 @@ function gridDialog(g) {
       (g.blocked ? 'checked' : '') +
       '>Reserve four outer slots for mounting</label>' +
       '<h3>Slots and mounting</h3><div class="dual">' +
-      fields.slice(8, -2).join('') +
+      fields.slice(8, 10).join('') +
       '</div>' +
-      '<p>Slot radius is half its width. The clip shaft allows clearance on both sides. Holders keep their slot where possible.</p>' +
+      '<p>Slot radius is half its width. The clip shaft allows clearance on both sides. Holders keep their slot where possible.</p></details></div>' +
       footer('setGrid', 'Apply', btn('defaultGrid', null, 'Defaults', 'border', 'Defaults')),
     true,
   );
   const showFit = () => {
     const mount = { flat: $('#flatLock').checked, boardT: val('boardT') };
-    const fits = profilesFor(mount);
-    $('#mountInfo').textContent =
-      (mount.boardT < 2
-        ? 'Thin steel · verify slot spacing, usable panel area and rear obstructions. '
-        : '') +
-      'Thickness is an estimate. Presets reset fit and change all clips, keeping the board layout.';
-    for (const b of $$('[data-fit]')) {
-      const f = fits[b.dataset.fit];
-      b.querySelector('small').textContent =
-        f.sidePlay.toFixed(2) + ' / ' + f.backPlay.toFixed(2) + ' mm';
-    }
+    for (const [id, thickness] of [['woodFit', 5.2], ['rawFit', 4.77], ['metalFit', 0.9]])
+      $('#' + id).setAttribute('aria-pressed', String(mount.flat && mount.boardT === thickness));
+    $('#mountInfo').textContent = mount.boardT < 2
+      ? 'Check thickness, slots and rear obstructions. This setting applies to all boards.'
+      : 'Measure your board. These estimates apply to the whole project.';
     const active = fitName({ ...mount, sidePlay: val('sidePlay'), backPlay: val('backPlay') });
-    $('#fitLabel').textContent = active;
+    const gap = mount.boardT + 2 + 0.6 * val('backPlay') - 0.41;
+    $('#fitLabel').textContent = active + (!mount.flat ? ' · Compact V3' : mount.boardT >= 2 && Number.isFinite(gap)
+      ? ' · Cam V2 · ' + gap.toFixed(2) + ' mm locked gap' : '');
     for (const b of $$('[data-fit]')) b.setAttribute('aria-pressed', String(b.dataset.fit === active));
   };
   for (const b of $$('[data-fit]'))
@@ -100,6 +87,7 @@ function gridDialog(g) {
     };
   for (const [id, t] of [
     ['woodFit', 5.2],
+    ['rawFit', 4.77],
     ['metalFit', 0.9],
   ])
     $('#' + id).onclick = () => {
@@ -110,6 +98,7 @@ function gridDialog(g) {
   $('#flatLock').onchange = showFit;
   for (const key of ['boardT', 'sidePlay', 'backPlay']) $('#modal #n-' + key).oninput = showFit;
   showFit();
+  modal.scrollTop = 0;
 }
 const val = (k) => $('#modal #n-' + k).valueAsNumber;
 function setGrid() {
@@ -137,7 +126,7 @@ function setGrid() {
     if (!j) return fail(Error('No matching slot for ' + types[i.kind].name + '. Make room first.'));
     p.items.push(j);
   }
-  if (commit(p)) toast('Grid updated. Check positions before printing.');
+  if (commit(p)) toast('Grid updated · ' + fitName(grid) + ' clips · ' + fmt(grid.boardT) + ' mm board');
 }
 function action(a) {
   if (a.startsWith('add-')) return addBoard(+a.slice(4));
@@ -180,7 +169,7 @@ function action(a) {
             'completeSet',
             'panels-top-left',
             'Complete library',
-            'One of each holder across three boards',
+            library.length + ' designs · one of each holder',
           ) +
           option(
             'makerWall',
@@ -253,6 +242,7 @@ function action(a) {
       dialog(
         'Export',
         option('exportPrinter', 'printer', machineLabel(P), 'Change printer · 0.4 mm nozzle') +
+          option('settings', 'settings-2', 'Grid &amp; fit · ' + fitName(P.grid), lockName(P.grid) + ' · ' + fmt(P.grid.boardT) + ' mm board · Change fit') +
           bedWarnings(P) +
           (P.items.length
             ? option(

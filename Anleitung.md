@@ -65,18 +65,23 @@ Die Ränder geben das Mindestmaß bis zur Lochmitte an. Bei 20 mm und dem vorein
 - Die einstellbaren Wandstärken von Box, Schale, Becher und Regal folgen einem 0,4-mm-Raster. Box und Becher beginnen bei 1,2 mm, Standard 2,4 mm. Trennwände sind bis zu 1,6 mm dick. Beim Öffnen alter Dateien werden Zwischenwerte auf unterstützte Stärken gerundet. Die tatsächlich erzeugten Bahnen können je nach Kontur, Schichthöhe und Slicer abweichen. Funktionsmaße von Clip und Aufnahme bleiben erhalten.
 - Die Gravur liegt 0,4 mm tief in der Rückseite. Halter, Verbinder und Testaufnahme tragen den vereinfachten Schriftzug. Der Clip trägt ein Z auf der Innenseite des Griffs. Die sichtbare L/M/T-Prägung kennzeichnet weiterhin die Passung. Lesbarkeit, Belastbarkeit und Passung sind nicht physisch getestet.
 
-## Beta 8 · Flat T und BRÄNNBOLL
+## Flat T Cam V2 und BRÄNNBOLL
 
 **Grid & fit → Flat T** ist bei neuen Projekten aktiv. Bestehende Projekte ohne diese Einstellung behalten Compact V3. Für einen Wechsel Halter und Clips passend zueinander drucken. Das Profil gilt für das ganze Projekt. Bei verschiedenen Plattenstärken getrennte Projekte anlegen.
 
 **Export → Fit test** erzeugt die gemeinsame Aufnahme und drei gravierte Clips. M zuerst probieren. Bei Widerstand L, bei Spiel T testen. Senkrecht einsetzen und ohne Gewalt um 90° im Uhrzeigersinn drehen. Der Griff ist 20,09 mm breit und 3 mm tief. Er steht 2 mm vor. Es gibt einen Anschlag, keine Rastung. Freiraum hinter der Platte mindestens 5 mm plus rückseitiges Spiel. Die Aufnahme auf der schmalen Kante gegebenenfalls mit Brim drucken.
 
-| Profil | Annahme für Plattendicke | Freier Schaft L / M / T |
+| Profil | Annahme für Plattendicke | Klemmspalt bei 90° L / M / T |
 |---|---:|---:|
-| SKÅDIS | 5,2 mm | 7,8 / 7,6 / 7,4 mm |
+| SKÅDIS lackiert | 5,2 mm | 7,15 / 7,03 / 6,91 mm |
+| SKÅDIS unlackiert | 4,77 mm | 6,72 / 6,60 / 6,48 mm |
 | BRÄNNBOLL | 0,9 mm | 3,3 / 3,2 / 3,1 mm |
 
-Beide Angaben lassen sich korrigieren. Die Einstellung ändert die Clipgeometrie. Das Projektmenü enthält separat **BRÄNNBOLL · side panel**. Die Entwurfsskizze mit 360 × 360 mm, 17 versetzten Reihen und SKÅDIS-Raster ist aus der [IKEA-Zeichnung](https://www.ikea.com/de/de/assembly_instructions/braennboll-regal-mit-rollen-weiss__AA-2426092-2-2.pdf) geschätzt. Erst die Position von Streben, nutzbaren Schlitzen und den Randabstand am Regal prüfen. Aussparungen wurden nicht modelliert. Die Annahmen folgen einem [Messbericht](https://www.reddit.com/r/3Dprinting/comments/1neln76) und der [Passreihe von OGvncnt](https://makerworld.com/en/models/2674413) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+Bei SKÅDIS nehmen zwei abgeschrägte Nocken das Spiel beim Drehen auf. Die Angabe „Rear clearance“ gilt vor dem Eingriff. Der effektive Klemmspalt entspricht der eingestellten Plattendicke plus 2 mm Sitz plus 0,6 × Rear clearance minus 0,41 mm. Die drei Profile ergeben 0,05 / 0,17 / 0,29 mm geometrisches Übermaß. Die tatsächliche Klemmkraft muss am Druck geprüft werden. Bei Spiel in allen drei Stufen zuerst die Plattendicke messen. Alte Flat-T-Halter mit 2-mm-Sitz können bleiben.
+
+Die Referenzclips für lackierte und unlackierte Platten haben zwischen den ebenen Anlageflächen 7,55 und 7,12 mm Abstand. Der zugehörige Sitz misst 2,40 mm. Bei unserem 2,00-mm-Sitz entspricht das Profil L diesen Abständen abzüglich 0,40 mm. Der Wert 4,77 mm ist aus der Differenz von 0,43 mm abgeleitet und keine bestätigte IKEA-Plattendicke.
+
+Die Plattenstärken lassen sich korrigieren. Die Einstellung ändert die Clipgeometrie. Das Projektmenü enthält separat **BRÄNNBOLL · side panel**. Die Entwurfsskizze mit 360 × 360 mm, 17 versetzten Reihen und SKÅDIS-Raster ist aus der [IKEA-Zeichnung](https://www.ikea.com/de/de/assembly_instructions/braennboll-regal-mit-rollen-weiss__AA-2426092-2-2.pdf) geschätzt. Erst die Position von Streben, nutzbaren Schlitzen und den Randabstand am Regal prüfen. Aussparungen wurden nicht modelliert. Die Annahmen folgen einem [Messbericht](https://www.reddit.com/r/3Dprinting/comments/1neln76) und der [Passreihe von OGvncnt](https://makerworld.com/en/models/2674413) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
 
 Vorbild für den Griff ist [Twist Clip von samulski](https://makerworld.com/en/models/859600), basierend auf [LineArcLine](https://www.printables.com/model/256896-skadis-t-clip-system), [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Die parametrische Neumodellierung verwendet einen achteckigen Schaft, angefaste Flügel, Gravur, eigene Aufnahme und veränderliche Passungen. Keine fremden Netze im Repository. Für die nichtkommerzielle Weitergabe gelten [Lizenz](LICENSE) und [Quellenangaben](CREDITS.md).
 

@@ -206,7 +206,7 @@ let category = 'All';
 const sections = {
   All: library,
   Tools: ['drill', 'pliers', 'hammer', 'gauge', 'hook', 'rack', 'driver', 'bits', 'socket', 'allen'],
-  Storage: ['bin', 'tray', 'shelf', 'cup', 'cable', 'ties', 'tape'],
+  Storage: ['scoop', 'cordwrap', 'bin', 'tray', 'shelf', 'cup', 'cable', 'ties', 'tape'],
   Printing: ['plates', 'scraper', 'bottles', 'deburr'],
   Electronics: ['pcb', 'media', 'tweezer'],
   Hooks: ['peg', 'jhook', 'slope', 'twin'],
@@ -607,6 +607,7 @@ function sizeText() {
 }
 function render() {
   machineStatus();
+  $('#activeFit').textContent = fitName(P.grid);
   $('#projectName').textContent = P.title;
   document.title = P.title + ' · Pegboard Workshop for IKEA SKÅDIS';
   $('[data-act="undo"]').disabled = !undo.length;

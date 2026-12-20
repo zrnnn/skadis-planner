@@ -5,7 +5,7 @@ function faqContent() {
     [
       'grid-2x2',
       'How do I start a new wall?',
-      '<a href="https://raw.githubusercontent.com/zrnnn/skadis-planner/main/examples/Pegboard-Workshop-SKADIS-28.3mf">Download the IKEA SKÅDIS example for Bambu Studio</a> (28 holders, 53 clips, six X1 Carbon plates). Inspect the preview before printing. Local slicing reported 17 ZFiller errors.<br><br>Click the project name and choose a new wall or an example. Use <b>Dimensions</b> for gaps and wall screw centers. Use <b>+ Board</b> for IKEA sizes, a custom panel or a row of boards. In Front view, drag a holder onto a free slot.',
+      'For a full set, choose <b>Complete library</b> from the project menu and export a Bambu Studio project. Print a fit test first. Check each plate in your slicer.<br><br>Click the project name and choose a new wall or an example. Use <b>Dimensions</b> for gaps and wall screw centers. Use <b>+ Board</b> for IKEA sizes, a custom panel or a row of boards. In Front view, drag a holder onto a free slot.',
     ],
     [
       'move-3d',
@@ -92,7 +92,7 @@ const fieldHints = {
   dividers: 'One divider creates two compartments.',
   boardT: 'Measure the panel itself, excluding spacers.',
   sidePlay: 'Clearance on each side of the shaft. More clearance makes turning easier.',
-  backPlay: 'Extra length behind the panel. Increase it if the clip binds.',
+  backPlay: 'Gap before cam engagement. Increase it if the clip binds.',
   spacing: 'Distance between neighboring hooks in grid units.',
   pitch: 'Horizontal distance between slot centers in the same row.',
 };

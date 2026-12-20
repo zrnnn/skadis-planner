@@ -9,6 +9,14 @@ const { fitProfiles, library, newItem, gridDefault, cadSpec, verifyMesh } = new 
     fs.readFileSync('src/mesh.js', 'utf8') +
     ';return {fitProfiles,library,newItem,gridDefault,cadSpec,verifyMesh}',
 )();
+function checkCam(mesh, fit, boardT) {
+  const gap = boardT + 2 - { Loose: 0.05, Mid: 0.17, Tight: 0.29 }[fit];
+  for (const sign of [-1, 1]) {
+    const land = mesh.v.filter(([x, y]) => sign * x > 2.5 && y > 2);
+    if (Math.abs(Math.min(...land.map(v => v[1])) - gap) > 1e-5)
+      throw Error('Incorrect locked cam gap for ' + fit);
+  }
+}
 const dir = 'build/flat';
 fs.mkdirSync(dir, { recursive: true });
 for (const k of [...Object.keys(fitProfiles), 'test', ...library]) {
@@ -17,6 +25,7 @@ for (const k of [...Object.keys(fitProfiles), 'test', ...library]) {
   const solid = generate(spec),
     mesh = triangulate(solid);
   checkOverhang(mesh);
+  if (fitProfiles[k]) checkCam(mesh, k, gridDefault.boardT);
   if (Math.abs(verifyMesh(mesh) / measureVolume(solid) - 1) > 0.005) throw Error('Volume');
   console.log(k, mesh.v.length, solid.boundingBox.bounds);
   fs.writeFileSync(dir + '/' + k + '.json', JSON.stringify(mesh));
@@ -33,6 +42,15 @@ for (const [k, fit] of Object.entries(metalFits)) {
     dir + '/steel-' + k + '-std.step',
     new Uint8Array(await solid.blobSTEP().arrayBuffer()),
   );
+  solid.delete();
+}
+for (const [k, fit] of Object.entries(fitProfiles)) {
+  const solid = generate(cadSpec(newItem('clip'), { ...gridDefault, flat: true, boardT: 4.77, ...fit }));
+  const mesh = triangulate(solid);
+  checkOverhang(mesh);
+  verifyMesh(mesh);
+  checkCam(mesh, k, 4.77);
+  fs.writeFileSync(dir + '/raw-' + k + '-std.step', new Uint8Array(await solid.blobSTEP().arrayBuffer()));
   solid.delete();
 }
 for (const bridgeSpan of [30, 40, 160]) {

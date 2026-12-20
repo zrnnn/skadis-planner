@@ -42,3 +42,10 @@ Die folgenden Modelle dienten der Bedarfsermittlung. Geometrie, Maße und Quellt
 - Keine physische Freigabe. Die Passprobe bleibt identisch zu Beta 4. Keine Belastung mit schweren oder empfindlichen Gegenständen vor einem mechanischen Test. Der Clip besitzt keine Rückdrehsicherung.
 
 Als nächste Erweiterungen bieten sich ein Etikettenhalter für die Fächer, eine abnehmbare Kleinteileschale und eine Aufnahme für kalte Wechsel-Hotends an. Für letztere zuerst die konkreten Hotends vermessen.
+
+## Schrägbox und Kabelwickler
+
+Die [MakerWorld-Suche nach SKÅDIS, sortiert nach Likes](https://makerworld.com/de/search/models?keyword=skadis&orderBy=likeCount) zeigte beim Abruf [parametrische Behälter und Ablagen](https://makerworld.com/de/models/799571-ikea-skadis-add-ons-parametric-bins-and-shelves) mit rund 33.600 Likes und einen [Kabelwickler](https://makerworld.com/de/models/1462919-ergonomic-cable-winder) mit rund 13.700 Likes. Eigene CAD-Konstruktionen ohne importierte Modellgeometrie.
+
+- **Sloped parts bin** hat eine niedrige Entnahmekante und hohe Seiten am Board. Für Schrauben und Muttern die vordere Kante so wählen, dass sich das kleinste Teil gut greifen lässt.
+- **Cable winder** hat zwei hohle Trommeln mit ausgestelltem Rand. Der Trommeldurchmesser bestimmt den inneren Biegeradius des Kabels. Den Mindestbiegeradius des Kabelherstellers einhalten.

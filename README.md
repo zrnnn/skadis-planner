@@ -4,9 +4,9 @@
 
 **[Open the planner](https://zrnnn.github.io/skadis-planner/)** · [Print guide (DE)](Anleitung.md) · [License](LICENSE) · [Credits](CREDITS.md)
 
-[Download the complete example for Bambu Studio](examples/Pegboard-Workshop-SKADIS-28.3mf) · 28 holders and 53 Mid clips on six plates for X1 Carbon. Check the layer preview before printing. Local slicing generated 17 ZFiller errors. Physical validation is pending.
+[Download the complete example for Bambu Studio](examples/Pegboard-Workshop-SKADIS-30.3mf) · 30 holders and 57 Cam V2 Mid clips on seven plates for X1 Carbon. Check the layer preview before printing. Physical validation is pending. Print a fit test first using [Painted](examples/Painted-V2.3mf) or [Unpainted](examples/Unpainted-V2.3mf). Measure panel thickness and use the planner for custom sizes.
 
-Arrange IKEA SKÅDIS boards, configure 28 types of holder and export individual STEP solids, 3MF projects and a printable checklist. Built for desktop browsers. No account needed.
+Arrange IKEA SKÅDIS boards, configure 30 types of holder and export individual STEP solids, 3MF projects and a printable checklist. Built for desktop browsers. No account needed.
 
 1. Choose a board and drag a holder onto a free slot.
 2. Set your printer, measure your board and open **Grid & fit**. Print the fit test before a full set.
@@ -100,7 +100,7 @@ Run `node test/fit.mjs`, then `python3 cad/check_fit.py work/fit7 --calibration`
 
 ## CAD Beta 8
 
-Siehe [Anleitung](Anleitung.md) für Passungen, Quellen und Lizenzhinweise. Mit dem Build laufen die Geometrieprüfungen für Compact V3, Flat T und 112 Varianten der 28 Halter. Zusätzliche Tests mit Chromium und FreeCAD im Python-Suchpfad
+Siehe [Anleitung](Anleitung.md) für Passungen, Quellen und Lizenzhinweise. Mit dem Build laufen die Geometrieprüfungen für Compact V3, Flat T und 120 Varianten der 30 Halter. Zusätzliche Tests mit Chromium und FreeCAD im Python-Suchpfad
 
 ```sh
 node test/plain.mjs
