@@ -1,7 +1,7 @@
 // Dimensions in mm. Board front at Y=0, positive Z up. Printable clip lies on Z=0.
 import { drawRoundedRectangle as rr, makeCylinder as cyl, makeBox, draw, measureVolume } from 'replicad';
 import { makerPlate, makerClip } from './watermark.mjs';
-import { crown, accent } from './styles.mjs';
+import { brace } from './brace.mjs';
 const along = [0, -1, 0];
 const disk = (x, y, z, r, h) => cyl(r, h, [x, y, z], along);
 const xy = (w, d, r, h, x, y, z) => rr(w, d, r).sketchOnPlane('XY', [x, y, z]).extrude(h);
@@ -428,8 +428,8 @@ export function generate({ i, g, d, mark }) {
   if (i.kind === 'clip') return key(g, mark);
   const plate = backplate({ ...d, kind: i.kind }, g);
   if (['test', 'plate'].includes(i.kind)) return plate;
-  const shell = body({ ...d, D: d.D - (d.front || 0), kind: i.kind }, i.p);
-  return crown(plate, d, i.style).fuse(accent(shell, d, i.kind, i.p, i.style));
+  const shell = body({ ...d, kind: i.kind }, i.p);
+  return plate.fuse(brace(shell, d, i));
 }
 export function triangulate(solid) {
   const { vertices, triangles } = solid.mesh({ tolerance: 0.035, angularTolerance: 0.18 });

@@ -5,7 +5,7 @@ function faqContent() {
     [
       'grid-2x2',
       'How do I start a new wall?',
-      'Click the project name and choose a new wall or an example. Use <b>+ Board</b> for IKEA sizes, a custom panel or a row of boards. In Front view, drag a holder onto a free slot.',
+      'Click the project name and choose a new wall or an example. Use <b>Dimensions</b> for gaps and wall screw centers. Use <b>+ Board</b> for IKEA sizes, a custom panel or a row of boards. In Front view, drag a holder onto a free slot.',
     ],
     [
       'move-3d',
@@ -64,9 +64,8 @@ function faqContent() {
   );
 }
 const hints = {
+ mounting:'See gaps and screw spacing. Enter the measured offsets for each rail.',
   project: 'Rename your project, start a new wall or open a sample layout.',
-  design: 'Choose a raised pattern for one holder or the entire wall.',
-  designOne: 'Preview four patterns or return to a plain surface.',
   export: 'Get a fit test, 3MF print plates, STEP solids or a complete print kit.',
   printer: 'Choose a 0.4 mm printer and check your parts against its usable bed.',
   printPlan: 'Check off each holder and clip, or print a PDF with mounting positions.',

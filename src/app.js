@@ -90,6 +90,8 @@ function replaceItem(i) {
   return { ...P, items: P.items.map((j) => (j.id === i.id ? i : j)) };
 }
 function changeBoard(b) {
+  const prior=P.boards.find(j=>j.id===b.id);
+  if(prior && (b.w!==prior.w||b.h!==prior.h))delete b.rail;
   return commit({ ...P, boards: P.boards.map((j) => (j.id === b.id ? b : j)) }, b.id, true);
 }
 function changeItem(i, show = true) {
@@ -165,7 +167,7 @@ function remove() {
 function addBoard(w = 760, h = 560) {
   const b = newBoard(w, h),
     r = extent(P);
-  Object.assign(b, { x: r.x + r.w + 10, y: r.y });
+  Object.assign(b, { x: r.x + r.w + 5, y: r.y });
   if (commit({ ...P, boards: [...P.boards, b] }, b.id, true)) {
     cam.three = false;
     closePanels();
@@ -194,8 +196,7 @@ function layout(cols, rows, gap) {
   cam.three = false;
   commit({ ...P, boards }, board().id, true);
 }
-const libraryItem = (k) => ({ ...newItem(k), ...(P.style ? { style: P.style } : {}) });
-let renderedStyle;
+const libraryItem = newItem;
 function libraryThumb(canvas, k) {
   const item = libraryItem(k);
   const mesh = meshCache.get(meshKey(item, flatDefaults));
@@ -226,7 +227,6 @@ findHolder.oninput = () => {
   renderLibrary();
 };
 function renderLibrary() {
-  renderedStyle = P.style;
   findHolder.hidden = mode !== 'holders';
   const visible = filterHolders(sections[category], findHolder.value);
   $('#categories').hidden = mode !== 'holders';
@@ -422,7 +422,6 @@ function inspector() {
       '>Too large for ' +
       machine(P).name +
       '. Reduce the size or change printer.</div>' +
-      btn('designOne', 'blocks', 'Choose a design', 'designOne', 'Design · ' + (i.style || 'Plain')) +
       (d.hooks ? '<p class="hint" id="barInfo">' + barHint(d) + '</p>' : '') +
       (i.kind === 'plates'
         ? '<p class="hint">Prototype · Check sheet thickness and leave overhead clearance. Load capacity untested.</p>'
@@ -539,6 +538,7 @@ function inspector() {
         ],
         b.tone,
       ) +
+      btn('mounting','ruler','Measure the rail and screw offsets','border wide','Mounting holes · '+(railFor(b)?fmt(railFor(b).span)+' mm':'Set up'))+
       '<hr><h3>Wall position</h3><p class="hint">Top left corner in millimeters</p>' +
       number('x', 'Horizontal', b.x, -10000, 10000) +
       number('y', 'Vertical', b.y, -10000, 10000) +
@@ -607,7 +607,6 @@ function sizeText() {
 }
 function render() {
   machineStatus();
-  if (renderedStyle !== P.style) renderLibrary();
   $('#projectName').textContent = P.title;
   document.title = P.title + ' · SKÅDIS Planner';
   $('[data-act="undo"]').disabled = !undo.length;

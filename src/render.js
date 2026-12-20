@@ -194,17 +194,6 @@ const meshKey = (i, g) => JSON.stringify(cadSpec(i, g));
 for (const k of Object.keys(DEFAULTS)) meshCache.set(meshKey(newItem(k), gridDefault), DEFAULTS[k]);
 const flatDefaults = { ...gridDefault, flat: true };
 for (const k of Object.keys(FLAT)) meshCache.set(meshKey(newItem(k), flatDefaults), FLAT[k]);
-for (const style of designs)
-  for (const kind of library) {
-    const bytes = STYLED[style + kind];
-    if (bytes) {
-      const data = fflate.gunzipSync(Uint8Array.from(atob(bytes), (c) => c.charCodeAt(0)));
-      meshCache.set(
-        meshKey({ ...newItem(kind), style }, flatDefaults),
-        JSON.parse(fflate.strFromU8(data)),
-      );
-    }
-  }
 for (const [spec, mesh] of SAMPLE) meshCache.set(JSON.stringify(spec), mesh);
 const preloadSize = meshCache.size;
 const getStep = (i, g) => getMesh(i, g, true);

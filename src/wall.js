@@ -118,24 +118,120 @@ function boardPaint(c, b, g, scale, three) {
       line(c, x, y - 3, x, y + 3);
     }
 }
-function drawDimension(x, y, n, label, rot = false) {
+function drawDimension(x, y, n, label, rot = false, ink = '#514b43') {
   ctx.save();
   ctx.translate(x, y);
-  if (rot) ctx.rotate(-Math.PI / 2);
-  ctx.font = '650 12px Manrope, sans-serif';
-  ctx.fillStyle = '#5e697c';
-  ctx.strokeStyle = '#9ca6b7';
+  if (rot) ctx.rotate(Math.PI / 2);
+  ctx.strokeStyle = ink;
   ctx.lineWidth = 1;
-  ctx.textBaseline = 'middle';
-  ctx.textAlign = 'center';
-  let a = ctx.measureText(label).width / 2 + 10;
-  if (n > 2 * a + 12) {
-    line(ctx, 0, 0, n / 2 - a, 0);
-    line(ctx, n / 2 + a, 0, n, 0);
-    line(ctx, 0, -5, 0, 5);
-    line(ctx, n, -5, n, 5);
-    ctx.fillText(label, n / 2, -0.4);
+  ctx.font = '700 11px Manrope, sans-serif';
+  const pad = ctx.measureText(label).width / 2 + 8;
+  if (n > 2 * pad + 5) {
+    line(ctx, 0, 0, n, 0);
+    for (const t of [0, n]) {
+      line(ctx, t, -5, t, 5);
+      line(ctx, t - 3, 3, t + 3, -3);
+    }
+    ctx.translate(n / 2, 0);
+    if (rot) ctx.rotate(Math.PI);
+    measureLabel(0, 0, label, ink);
   }
+  ctx.restore();
+}
+function measureLabel(x, y, label, ink, fill = '#fffdf8f5') {
+  ctx.save();
+  ctx.font = '700 11px Manrope, sans-serif';
+  const w = ctx.measureText(label).width + 14;
+  rad(ctx, x - w / 2, y - 9, w, 18, 6);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.fillStyle = ink;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, x, y);
+  ctx.restore();
+}
+function boardDimensions(boards, screen, zoom, g) {
+  const all = extent({ boards });
+  const [x, y] = screen(all.x, all.y);
+  const railInk = '#285b52',
+    gapInk = '#8c4026';
+  const single = boards.length === 1;
+  const mm = (n) => fmt(n) + ' mm';
+  drawDimension(x, y - 42, all.w * zoom, mm(all.w));
+  drawDimension(x - 25, y, all.h * zoom, mm(all.h), true);
+  ctx.save();
+  ctx.lineWidth = 1;
+  for (const b of boards) {
+    const [left, top] = screen(b.x, b.y);
+    const w = b.w * zoom,
+      h = b.h * zoom;
+    const rail = railFor(b);
+    const active = b.id === selected || P.items.some((i) => i.id === selected && i.b === b.id);
+    // Keep size labels on the panel they describe, even for irregular layouts.
+    if (!single && ((w > 112 && h > 62) || active)) {
+      measureLabel(left + w / 2, top + h - 15, fmt(b.w) + ' × ' + mm(b.h), '#50483d');
+    }
+    if (!rail) continue;
+    const x0 = left + rail.left * zoom,
+      n = rail.span * zoom;
+    const label = 'Rail holes ' + mm(rail.span);
+    const railY = b.y === all.y ? top - 17 : top + 14;
+    if (n > 125) drawDimension(x0, railY, n, label, false, railInk);
+    else if (w > 92 || active)
+      measureLabel(left + w / 2, railY, w > 120 ? label : 'Rail ' + mm(rail.span), railInk);
+    if (rail.calibrated) {
+      const yc = top + rail.top * zoom;
+      for (const xc of [x0, x0 + n]) {
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(xc, yc, 5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = railInk;
+        ctx.stroke();
+        line(ctx, xc - 7, yc, xc + 7, yc);
+        line(ctx, xc, yc - 7, xc, yc + 7);
+      }
+    }
+  }
+  // Draw measured edge-to-edge gaps last. At screen distances too short
+  // for inline text, two ticks and an offset tag keep even 0 mm legible.
+  for (const { a, b, axis, gap, at } of boardGaps(boards)) {
+    const vertical = axis === 'y',
+      n = gap * zoom;
+    const [x, y] = vertical ? screen(at, a.y + a.h) : screen(a.x + a.w, at);
+    const label = mm(gap);
+    if (n > 85) drawDimension(x, y, n, label, vertical, gapInk);
+    else {
+      ctx.strokeStyle = gapInk;
+      ctx.lineWidth = 1.5;
+      if (vertical) {
+        line(ctx, x, y, x, y + n);
+        for (const pos of [y, y + n]) line(ctx, x - 4, pos, x + 4, pos);
+        measureLabel(x + 37, y + n / 2, '↕ ' + label, gapInk, '#fff0e2');
+      } else {
+        line(ctx, x, y, x + n, y);
+        for (const pos of [x, x + n]) line(ctx, pos, y - 4, pos, y + 4);
+        measureLabel(x + n / 2, y + 16, '↔ ' + label, gapInk, '#fff0e2');
+      }
+    }
+  }
+  if (all.w * zoom > 235)
+    measureLabel(
+      x + (all.w * zoom) / 2,
+      y + all.h * zoom + 20,
+      'Slot pitch ' +
+        fmt(g.pitch) +
+        ' × ' +
+        mm(g.pitchY) +
+        '   ·   Offset ' +
+        fmt(g.shift) +
+        ' × ' +
+        mm(g.shiftY),
+      '#625747',
+    );
   ctx.restore();
 }
 const boardImages = new Map();
@@ -242,7 +338,7 @@ function paint() {
     g = P.grid;
   const v = viewAt(three ? cam.yaw : 0, three ? cam.elev : 0);
   const edge = W < 530 ? (cam.measure && !three ? 66 : 34) : cam.measure && !three ? 114 : 74;
-  const ht = H < 500 ? 132 : three ? 191 : 224;
+  const ht = three ? (H < 500 ? 132 : 191) : cam.measure ? Math.min(256, H * 0.48) : 224;
   const zoom =
     Math.max(
       0.01,
@@ -284,11 +380,6 @@ function paint() {
     }
     ctx.restore();
     boardHit.push(b);
-  }
-  if (cam.measure && !three && !ghost?.board) {
-    let [x, y] = screen(e.x, e.y);
-    drawDimension(x, y - 26, e.w * zoom, fmt(e.w / 10) + ' cm');
-    drawDimension(x - 26, y + e.h * zoom, e.h * zoom, fmt(e.h / 10) + ' cm', true);
   }
   const moving = ghost?.item,
     items = P.items.filter((i) => !moving || i.id !== moving.id);
@@ -402,6 +493,7 @@ function paint() {
     }
     hit.push({ ...r, i, mask: img.canvas });
   }
+  if (cam.measure && !three) boardDimensions(rects, screen, zoom, g);
   $('#percent').textContent = Math.round(cam.zoom * 100) + ' %';
 }
 function zoomBy(f, x = mapping?.centerX, y = mapping?.centerY) {

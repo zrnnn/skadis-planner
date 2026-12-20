@@ -308,26 +308,6 @@ const makerTypes = {
 };
 Object.assign(types, makerTypes);
 const library = Object.keys(types).filter((k) => !['test', 'clip'].includes(k));
-const designs = ['Slash', 'Flute', 'Peak', 'Pulse'];
-const reliefKinds = [
-  'bin',
-  'tray',
-  'drill',
-  'rack',
-  'driver',
-  'bits',
-  'allen',
-  'media',
-  'deburr',
-  'bottles',
-  'tweezer',
-  'scraper',
-  'ties',
-  'socket',
-  'hammer',
-  'hook',
-  ...hookKinds,
-];
 const fitProfiles = {
   Loose: { sidePlay: 0.4, backPlay: 0.6 },
   Mid: { sidePlay: 0.3, backPlay: 0.4 },
@@ -463,14 +443,12 @@ function dims(item, g) {
   }
   const maxWidth = k === 'cup' ? W - 22 : W - 21;
   const span = k === 'test' ? p.bridgeSpan || 0 : round(g.pitch * Math.floor(maxWidth / g.pitch + 1e-8));
-  const front = item.style && reliefKinds.includes(k) ? 1.4 : 0;
   return {
     W,
-    D: round(D + front),
+    D: round(D),
     H,
     span,
     anchor: 13,
-    ...(front ? { front } : {}),
     ...(hooks ? { hooks } : {}),
   };
 }
@@ -478,7 +456,7 @@ function cadSpec(i, g) {
   const { kind, p } = i;
   const { slotW, slotH, boardT, sidePlay, backPlay } = g;
   return {
-    i: { kind, p, ...(i.style ? { style: i.style } : {}) },
+    i: {kind,p},
     g: {
       slotW,
       slotH,
@@ -581,29 +559,13 @@ function metalWall() {
   p.title = 'BRÄNNBOLL · estimated side panel';
   p.boards = [newBoard(360, 360)];
   Object.assign(p.grid, { boardT: 0.9, short: false, blocked: false, ...metalFits.Mid });
-  p.style = 'Slash';
   for (const [kind, x, y] of [
     ['bin', 140, 95],
     ['jhook', 270, 95],
     ['cable', 150, 217],
   ]) {
-    const item = { ...newItem(kind), style: p.style, color: palette[0] };
+    const item = { ...newItem(kind), color: palette[0] };
     p.items.push(nearest(item, p.boards[0], x, y, p));
-  }
-  return p;
-}
-function designWall() {
-  const p = empty();
-  p.title = 'Design comparison';
-  for (const [j, style] of designs.entries()) {
-    for (const [kind, x] of [
-      ['bin', 180],
-      ['jhook', 360],
-      ['drill', 555],
-    ]) {
-      const item = { ...newItem(kind), style, color: palette[0] };
-      p.items.push(nearest(item, p.boards[0], x, 85 + 120 * j, p));
-    }
   }
   return p;
 }
@@ -698,8 +660,10 @@ function example() {
 function readProject(raw) {
   const p = JSON.parse(raw);
   let adjusted = false;
+  if(p?.style)delete p.style;
   if (Array.isArray(p?.items))
     for (const i of p.items) {
+      if(i?.style)delete i.style;
       const spec = types[i?.kind]?.params?.wall;
       const w = i?.p?.wall;
       if (
@@ -722,7 +686,7 @@ function readProject(raw) {
       () => toast('Previous wall thicknesses adjusted to 0.4 mm steps. Check before printing.'),
       500,
     );
-  return p;
+  return cleanProgress(p);
 }
 function validate(P) {
   function check(ok, msg = 'Unknown project format') {
@@ -739,7 +703,6 @@ function validate(P) {
         (Array.isArray(P.done) &&
           P.done.length <= 480 &&
           P.done.every((x) => typeof x === 'string' && x.length < 1800))) &&
-      (P.style === undefined || designs.includes(P.style)) &&
       typeof P.title === 'string' &&
       P.title.length <= 65 &&
       P.title.trim() &&
@@ -784,6 +747,11 @@ function validate(P) {
         [b.w, b.h, b.x, b.y].every(Number.isInteger),
       'Board size 100–2000 mm, position ±10,000 mm. Whole numbers only.',
     );
+    if(b.rail!==undefined){
+      const r=b.rail;
+      check(r && range(r.span,1,b.w) && range(r.left,0,b.w-r.span+1e-6) && range(r.top,0,b.h),
+        'Both screw centers must be inside the panel. Check the measured distances.');
+    }
     check(['white', 'black', 'wood', 'blue', 'wine'].includes(b.tone));
     check(!P.boards.some((j) => j !== b && overlaps(j, b)), 'Boards overlap.');
     grids[b.id] = holes(b, g);
@@ -796,7 +764,6 @@ function validate(P) {
     id(i);
     check(
       library.includes(i.kind) &&
-        (i.style === undefined || designs.includes(i.style)) &&
         (palette.includes(i.color) || ['#6487ec', '#f5935c', '#edbd55', '#bd9be0'].includes(i.color)) &&
         i.p &&
         typeof i.p === 'object' &&

@@ -162,12 +162,6 @@ function action(a) {
     case 'redo':
       historyMove(redo, undo);
       break;
-    case 'design':
-      designPicker(false);
-      break;
-    case 'designOne':
-      designPicker(true);
-      break;
     case 'catalog':
       catalog();
       break;
@@ -200,12 +194,6 @@ function action(a) {
             'BRÄNNBOLL · side panel',
             'Estimate · 360 × 360 mm work area, 0.9 mm steel. Verify slots and obstructions.',
           ) +
-          option(
-            'designWall',
-            'blocks',
-            'Design comparison',
-            'Four matching sets · box, hook and drill index',
-          ) +
           option('hookWall', 'layout-grid', 'Hook bars', 'Four 8-hook bars · 20 mm centers') +
           option('example', 'layout-template', 'Open sample wall') +
           option(
@@ -226,7 +214,6 @@ function action(a) {
       break;
     case 'new':
     case 'metalWall':
-    case 'designWall':
     case 'hookWall':
     case 'completeSet':
     case 'makerWall':
@@ -237,9 +224,7 @@ function action(a) {
           ? empty()
           : a === 'metalWall'
             ? metalWall()
-            : a === 'designWall'
-              ? designWall()
-              : a === 'hookWall'
+: a === 'hookWall'
                 ? hookWall()
                 : a === 'completeSet'
                   ? completeSet()
@@ -363,6 +348,9 @@ function action(a) {
     case 'bundle':
       exportFiles(a).catch(fail);
       break;
+    case 'mounting':return mountingDialog();
+    case 'saveRail':return setRail(true);
+    case 'resetRail':return setRail(false);
     case 'settings':
       gridDialog(P.grid);
       break;
@@ -414,7 +402,7 @@ function action(a) {
           '</div>' +
           number('cols', 'Columns', Math.min(4, P.boards.length), 1, 16, 1, '') +
           number('rows', 'Rows', Math.ceil(P.boards.length / 4), 1, 16, 1, '') +
-          number('gap', 'Spacing', 10, 0, 500) +
+          number('gap', 'Spacing', 5, 0, 500) +
           footer('applyLayout', 'Arrange'),
       );
       break;
@@ -625,58 +613,4 @@ function catalog(term = '', pos = 0) {
   filter();
   search.focus();
   gallery.scrollTop = pos;
-}
-
-function designPicker(single) {
-  const item = current();
-  const descriptions = {
-    Slash: 'Three angled cuts and leaning ribs',
-    Flute: 'Scalloped edge and rounded flutes',
-    Peak: 'Twin valleys and a raised ridge',
-    Pulse: 'Stepped edge and staggered bars',
-  };
-  let chosen = (single ? item : P).style;
-  dialog(
-    'Design templates',
-    '<div class="designs">' +
-      designs
-        .map(
-          (name) =>
-            '<button data-design="' +
-            name +
-            '"><img alt="" src="' +
-            photos[name] +
-            '"><span><b>' +
-            name +
-            '</b><small>' +
-            descriptions[name] +
-            '</small></span></button>',
-        )
-        .join('') +
-      '</div><p>Each design changes the printed geometry. Flat fronts gain 1.4 mm of relief. Open or curved holders use the backplate pattern only. Colors and locks stay unchanged.</p>' +
-      '<div class="styleActions"><button data-design="">Plain</button><div class="grow"></div>' +
-      (item ? '<button id="applyOne">Apply to selection</button>' : '') +
-      '<button id="applyAll">Apply to all &amp; new</button></div>',
-  );
-  modal.classList.add('designDialog');
-  const sync = () => {
-    for (const b of $$('[data-design]'))
-      b.setAttribute('aria-pressed', String((chosen || '') === b.dataset.design));
-    $('#applyAll').classList.toggle('primary', !single);
-    $('#applyOne')?.classList.toggle('primary', single);
-  };
-  for (const b of $$('[data-design]'))
-    b.onclick = () => {
-      chosen = b.dataset.design || undefined;
-      sync();
-    };
-  const styled = (part) => {
-    const result = { ...part };
-    if (chosen) result.style = chosen;
-    else delete result.style;
-    return result;
-  };
-  if (item) $('#applyOne').onclick = () => commit(replaceItem(styled(item)), item.id);
-  $('#applyAll').onclick = () => commit({ ...styled(P), items: P.items.map(styled) });
-  sync();
 }

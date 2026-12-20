@@ -96,10 +96,11 @@ Run `node test/fit.mjs`, then `python3 cad/check_fit.py work/fit7 --calibration`
 
 ## CAD Beta 8
 
-Siehe [Anleitung](Anleitung.md) für Passungen, Quellen und Lizenzhinweise. Mit dem Build laufen die Geometrieprüfungen für Compact V3, Flat T und alle 112 Kombinationen von Muster und Standardhalter. Zusätzliche Tests mit Chromium und FreeCAD im Python-Suchpfad
+Siehe [Anleitung](Anleitung.md) für Passungen, Quellen und Lizenzhinweise. Mit dem Build laufen die Geometrieprüfungen für Compact V3, Flat T und 112 Varianten der 28 Halter. Zusätzliche Tests mit Chromium und FreeCAD im Python-Suchpfad
 
 ```sh
-node test/designs.mjs
+node test/plain.mjs
+node test/brace.mjs
 python3 cad/check_fit.py build/flat --calibration --flat
 python3 cad/check_fit.py build/flat --calibration --flat --steel
 ```

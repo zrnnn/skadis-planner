@@ -25,7 +25,7 @@ function download(data, name, type = 'application/octet-stream') {
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 const filename = (s) => s.replace(/[^\p{L}\p{N}._-]+/gu, '-').slice(0, 65) || 'Wall';
-const partName = (i) => types[i.kind].name + (i.style ? ' - ' + i.style : '');
+const partName = (i) => types[i.kind].name;
 const baseName = (i, n) => String(n + 1).padStart(2, '0') + '-' + partName(i);
 const projectJSON = (p) => JSON.stringify(p, null, 2);
 async function calibrationParts(g) {
@@ -209,6 +209,7 @@ function plan(p) {
     '<h2>Boards and positions</h2><table><thead><tr><th>No.</th><th>W × H</th><th>X / Y</th><th>Grid</th></tr></thead>' +
     boards +
     '</table>' +
+    railTables(p)+
     '<h2 class="parts">Parts and clip locations · ' +
     esc(p.title) +
     '</h2><table><thead><tr><th>No.</th><th>Holder</th><th>Board</th><th>Anchor X / Y</th><th>W × D × H¹</th><th>Parameters</th><th>Printed</th></tr></thead><tbody id="jobs">' +

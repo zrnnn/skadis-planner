@@ -82,9 +82,8 @@ Vorbild für den Griff ist [Twist Clip von samulski](https://makerworld.com/en/m
 
 [RobVanBobberts Verbinder](https://makerworld.com/en/models/904229) nutzt zwei runde Einfassungen. Für Halter spart die offene Vertiefung Platz vor dem Werkzeug. **Export → Board connector** erzeugt eine eigene flache Ausrichthilfe mit zwei Clips. Den horizontalen Abstand zwischen den Schlitzmitten über die Fuge messen und eingeben. 40 mm gilt nur bei passenden Rändern und ohne Zwischenraum. Beide Platten müssen unabhängig befestigt sein.
 
-**Design** bietet Slash, Flute, Peak und Pulse. Das Muster gilt wahlweise für den ausgewählten Halter oder für alle einschließlich neuer Teile. 20 Typen erhalten 1,4 mm Frontrelief, acht nur eine Kontur an der Rückplatte. **Project → Design comparison** zeigt alle vier Varianten an Box, Haken und Bohrerhalter.
 
-FreeCAD prüfte die Drehung rechnerisch an beiden idealisierten Platten. Die Passproben und der 40-mm-Verbinder wurden ohne Stützen geslicet. Beim vierplattigen Designvergleich erzeugte Bambu Studio vollständigen G-Code mit Brücken und 11 ZFiller-Fehlermeldungen. Vorschau vor dem Drucken kontrollieren. Keine physische Prüfung von Griff, Halt oder Belastbarkeit.
+FreeCAD prüfte die Drehung rechnerisch an beiden idealisierten Platten. Die Passproben und der 40-mm-Verbinder wurden ohne Stützen geslicet. Vorschau vor dem Drucken kontrollieren. Keine physische Prüfung von Griff, Halt oder Belastbarkeit.
 
 ## CAD Beta 7 · Compact Twist-Lock
 
@@ -144,3 +143,9 @@ Die 28 Formen und ihre Befestigungsprofile wurden für SKÅDIS Planner eigenstä
 Bambu Studio hat die Passprobe und alle vier Platten der Beispielwand ohne Stützbahnen geslicet. Der Slicer markiert einzelne Brückenbahnen und protokollierte zwei interne ZFiller-Meldungen bei der Passprobe sowie drei beim Set. Alle Platten meldeten Erfolg. Die gespeicherte Vergleichsdatei hatte dieselben 21 Teile, Platten und 38.334 Dreiecke. Es wurde kein Druck gestartet.
 
 Das zusätzliche Bambu-Projekt „Tool collection“ mit 10 Haltern und 17 Clips wurde auf drei Platten ohne Stützbahnen geslicet. Der Slicer markierte Brücken und protokollierte sieben ZFiller-Meldungen. Die physische Passung, Belastbarkeit und Haltbarkeit sind offen.
+
+## Beta 11 · Montage
+
+Alle Halter haben glatte Flächen und an tragenden Übergängen zur Rückplatte eine verstärkende 1 × 1 mm Fase. Clipöffnungen und Funktionsflächen bleiben frei. Ältere Projekte öffnen ohne Dekormuster.
+
+**Dimensions** zeigt Plattenabstände und das Lochraster. Für 36, 56 und 76 cm breite SKÅDIS-Platten mit 56 cm Höhe beträgt der Schraubenabstand der Schiene 200, 400 bzw. 600 mm. Neue Anordnungen starten mit 5 mm Fuge. Siehe [IKEA, Seiten 6–7](https://www.ikea.com/om/en/assembly_instructions/skadis-pegboard-white__AA-1891323-4-100.pdf#page=6). Die mittige Schienenposition ist eine Annahme. Vor dem Bohren Höhe und seitlichen Abstand der Lochmitten am montierten Beschlag messen, je Platte eintragen und am Original kontrollieren. Die Planansicht ist keine maßstäbliche Bohrschablone.

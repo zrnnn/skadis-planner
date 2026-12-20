@@ -11,7 +11,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "node test/check.mjs && node test/flat.mjs && node test/styles.mjs && node build.mjs",
+    "build": "node test/check.mjs && node test/flat.mjs && node build.mjs",
     "test": "node test/check.mjs && node test/sweep.mjs",
     "browser": "node test/browser.mjs",
     "firefox": "node test/browser.mjs --firefox"

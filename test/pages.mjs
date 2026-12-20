@@ -21,7 +21,7 @@ try {
     timeout: 60000,
   });
   await page.waitForSelector('#model', { timeout: 10000 });
-  await button('design').hover();
+  await button('mounting').hover();
   await page.locator('#controlHint').waitFor({ state: 'visible', timeout: 2000 });
   await page.screenshot({ path: folder + '/page.png' });
   await button('help').click();
