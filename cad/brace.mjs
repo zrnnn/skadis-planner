@@ -47,6 +47,8 @@ export function brace(shell, { W, H, hooks }, { kind, p }) {
   else if (kind === 'shelf') horizontal(p.wall, W - 22);
   else {
     const tops = {
+      spanner: 8, scissors: 8, fileRail: 12, brushes: 8, phones: 6,
+      light: 4, rule: 4, tapeClip: 4, punches: 4, drums: 4,
       scoop: p.wall,
       cordwrap: 4,
       bin: p.wall,

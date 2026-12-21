@@ -139,13 +139,16 @@ function select(id, mobile = false) {
   if (mobile && selected) showPanel('#right');
 }
 function addAtFree(i, b = board()) {
-  let n;
+  let n, fallback;
   const prev = P.items.find((j) => j.id === i.id);
   i = { ...i, id: uid() };
   for (const j of [b, ...P.boards.filter((t) => t !== b)]) {
-    n = nearest(i, j, prev ? prev.x + dims(prev, P.grid).W : j.w / 2, prev ? prev.y : j.h / 2, P);
+    const x=prev ? prev.x+dims(prev,P.grid).W : j.w/2, y=prev ? prev.y : j.h/2;
+    n = freeSlot(i,j,P,x,y);
+    if (!n && !fallback) fallback=nearest(i,j,x,y,P);
     if (n) break;
   }
+  if (!n && fallback) { n=fallback; cam.clearance=true; toast('Check the tool space before printing.'); }
   if (!n) return toast('No space for this holder.');
   cam.hand = false;
   if (commit({ ...P, items: [...P.items, n] }, n.id)) {
@@ -206,6 +209,7 @@ function libraryThumb(canvas, k) {
 let category = 'All';
 const sections = {
   All: library,
+  Workshop: Object.keys(tools15),
   Tools: ['drill', 'pliers', 'hammer', 'gauge', 'hook', 'rack', 'driver', 'bits', 'socket', 'allen'],
   Storage: ['drawer', 'scoop', 'cordwrap', 'bin', 'tray', 'shelf', 'cup', 'cable', 'ties', 'tape'],
   Printing: ['plates', 'scraper', 'bottles', 'deburr'],
@@ -290,6 +294,7 @@ function renderLibrary() {
             '</button>',
         )
         .join('') +
+      btn('links','link-2','Connect adjacent boards','border wide','Board connectors') +
       btn('custom', 'plus', 'Custom size', 'border wide', 'Custom size') +
       '<hr>' +
       btn('layout', 'layout-grid', 'Arrange boards', 'soft wide', 'Arrange') +
@@ -423,6 +428,8 @@ function inspector() {
       '>Too large for ' +
       machine(P).name +
       '. Reduce the size or change printer.</div>' +
+      btn('access','move-vertical','Set tool dimensions and lift clearance','border wide','Tool clearance') +
+      accessReport(P,i) +
       (d.hooks ? '<p class="hint" id="barInfo">' + barHint(d) + '</p>' : '') +
       (i.kind === 'drawer'
         ? '<button class="soft wide" id="pullDrawer">' + (openBins.has(i.id) ? 'Close drawer' : 'Open drawer') + '</button><p class="hint">Print case back down and bin upright. Lock the empty case first. The bin slides out fully. Test one pair before printing a stack.</p>'
@@ -548,6 +555,7 @@ function inspector() {
         ],
         b.tone,
       ) +
+      btn('links','link-2','Connect adjacent boards','border wide','Board connectors') +
       btn('mounting','ruler','Measure the rail and screw offsets','border wide','Mounting holes · '+(railFor(b)?fmt(railFor(b).span)+' mm':'Set up'))+
       '<hr><h3>Wall position</h3><p class="hint">Top left corner in millimeters</p>' +
       number('x', 'Horizontal', b.x, -10000, 10000) +
@@ -615,7 +623,14 @@ function sizeText() {
   const r = extent(P);
   return fmt(r.w / 10) + ' × ' + fmt(r.h / 10) + ' cm';
 }
+let activeLinks=[];
 function render() {
+  activeLinks=linksFor(P);
+  const count=clashes(P).length;
+  const toggle=$('[data-act=clearance]');
+  toggle.classList.toggle('conflict',count>0);
+  toggle.title=count ? count+' possible tool conflicts · Toggle clearance' : 'Show tool space and removal paths';
+  $('#tools [data-act=links]').classList.toggle('active',!!P.links);
   machineStatus();
   $('#activeFit').textContent = fitName(P.grid);
   $('#projectName').textContent = P.title;
@@ -641,6 +656,7 @@ function toggles() {
     three: cam.three,
     pointer: !cam.hand,
     hand: cam.hand,
+    clearance: !!cam.clearance,
     measure: cam.measure && !cam.three,
   })) {
     const b = $('[data-act="' + a + '"]');

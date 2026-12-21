@@ -1,0 +1,675 @@
+{
+  "version": 1,
+  "title": "Complete library",
+  "grid": {
+    "pitch": 40,
+    "pitchY": 40,
+    "shift": 20,
+    "shiftY": 20,
+    "left": 20,
+    "top": 20,
+    "right": 20,
+    "bottom": 20,
+    "slotW": 5,
+    "slotH": 15,
+    "boardT": 5.2,
+    "sidePlay": 0.2,
+    "backPlay": 0.2,
+    "short": true,
+    "blocked": true,
+    "flat": true,
+    "camLift": 0.1
+  },
+  "boards": [
+    {
+      "id": "lut9g8mc4",
+      "w": 760,
+      "h": 560,
+      "x": 0,
+      "y": 0,
+      "tone": "white"
+    },
+    {
+      "id": "gn81hi6ht",
+      "w": 760,
+      "h": 560,
+      "x": 800,
+      "y": 0,
+      "tone": "white"
+    },
+    {
+      "id": "71cqngdo6",
+      "w": 760,
+      "h": 560,
+      "x": 1600,
+      "y": 0,
+      "tone": "white"
+    },
+    {
+      "id": "k757ddc6h",
+      "w": 760,
+      "h": 560,
+      "x": 2400,
+      "y": 0,
+      "tone": "white"
+    }
+  ],
+  "items": [
+    {
+      "id": "ivktfbzfl",
+      "kind": "plates",
+      "p": {
+        "width": 5,
+        "count": 3,
+        "slot": 3,
+        "rise": 29,
+        "height": 3
+      },
+      "color": "#90a7b3",
+      "b": "lut9g8mc4",
+      "x": 420,
+      "y": 440
+    },
+    {
+      "id": "1b1i3e37v",
+      "kind": "ties",
+      "p": {
+        "count": 3,
+        "gap": 24,
+        "D": 32,
+        "height": 3
+      },
+      "color": "#92a992",
+      "b": "lut9g8mc4",
+      "x": 660,
+      "y": 320
+    },
+    {
+      "id": "aa6ly8x6v",
+      "kind": "tape",
+      "p": {
+        "count": 3,
+        "gap": 24,
+        "hole": 66,
+        "height": 3
+      },
+      "color": "#d18464",
+      "b": "71cqngdo6",
+      "x": 500,
+      "y": 360
+    },
+    {
+      "id": "npx8wyvkj",
+      "kind": "pcb",
+      "p": {
+        "count": 5,
+        "slot": 3,
+        "D": 58,
+        "rise": 18,
+        "height": 2
+      },
+      "color": "#525866",
+      "b": "71cqngdo6",
+      "x": 500,
+      "y": 240
+    },
+    {
+      "id": "ncuoyq6ek",
+      "kind": "scraper",
+      "p": {
+        "gap": 60,
+        "slot": 5,
+        "rise": 25,
+        "height": 3
+      },
+      "color": "#525866",
+      "b": "71cqngdo6",
+      "x": 240,
+      "y": 20
+    },
+    {
+      "id": "mi0t44tm8",
+      "kind": "bottles",
+      "p": {
+        "count": 3,
+        "hole": 30,
+        "rise": 18,
+        "height": 3
+      },
+      "color": "#92a992",
+      "b": "71cqngdo6",
+      "x": 360,
+      "y": 20
+    },
+    {
+      "id": "e62teofdf",
+      "kind": "deburr",
+      "p": {
+        "hole": 17,
+        "count": 4,
+        "slot": 4,
+        "rise": 25,
+        "height": 3
+      },
+      "color": "#66b6a1",
+      "b": "71cqngdo6",
+      "x": 520,
+      "y": 20
+    },
+    {
+      "id": "65q8dizsw",
+      "kind": "media",
+      "p": {
+        "usb": 4,
+        "sd": 3,
+        "micro": 5,
+        "play": 0.6,
+        "height": 2
+      },
+      "color": "#66b6a1",
+      "b": "71cqngdo6",
+      "x": 360,
+      "y": 380
+    },
+    {
+      "id": "tkcka5f3t",
+      "kind": "bits",
+      "p": {
+        "count": 8,
+        "rows": 2,
+        "gap": 6.35,
+        "play": 0.6,
+        "rise": 11,
+        "height": 2
+      },
+      "color": "#90a7b3",
+      "b": "k757ddc6h",
+      "x": 40,
+      "y": 140
+    },
+    {
+      "id": "qva8e5xp6",
+      "kind": "allen",
+      "p": {
+        "count": 7,
+        "hole": 2,
+        "increment": 1,
+        "play": 0.6,
+        "height": 2
+      },
+      "color": "#dcb670",
+      "b": "gn81hi6ht",
+      "x": 420,
+      "y": 320
+    },
+    {
+      "id": "geu57qef6",
+      "kind": "socket",
+      "p": {
+        "count": 5,
+        "gap": 6,
+        "spacing": 25,
+        "rise": 11,
+        "height": 2
+      },
+      "color": "#dcb670",
+      "b": "k757ddc6h",
+      "x": 320,
+      "y": 20
+    },
+    {
+      "id": "edssmr9zl",
+      "kind": "tweezer",
+      "p": {
+        "count": 5,
+        "gap": 10,
+        "slot": 6,
+        "height": 2
+      },
+      "color": "#d18464",
+      "b": "71cqngdo6",
+      "x": 80,
+      "y": 20
+    },
+    {
+      "id": "gvb7iw2kz",
+      "kind": "drill",
+      "p": {
+        "count": 8,
+        "hole": 3,
+        "increment": 1,
+        "play": 0.6,
+        "shelf": 18,
+        "height": 2,
+        "setback": 0
+      },
+      "color": "#90a7b3",
+      "b": "71cqngdo6",
+      "x": 200,
+      "y": 260
+    },
+    {
+      "id": "7v03wog8d",
+      "kind": "cable",
+      "p": {
+        "count": 4,
+        "hole": 5,
+        "shelf": 7,
+        "height": 2,
+        "setback": 0
+      },
+      "color": "#66b6a1",
+      "b": "71cqngdo6",
+      "x": 40,
+      "y": 180
+    },
+    {
+      "id": "oorkdzf98",
+      "kind": "pliers",
+      "p": {
+        "count": 4,
+        "gap": 16,
+        "D": 50,
+        "shelf": 9,
+        "height": 2,
+        "setback": 0
+      },
+      "color": "#d18464",
+      "b": "lut9g8mc4",
+      "x": 260,
+      "y": 400
+    },
+    {
+      "id": "e0w77npme",
+      "kind": "hammer",
+      "p": {
+        "gap": 34,
+        "D": 70,
+        "arm": 17,
+        "height": 2
+      },
+      "color": "#525866",
+      "b": "lut9g8mc4",
+      "x": 80,
+      "y": 20
+    },
+    {
+      "id": "g1pvrflea",
+      "kind": "gauge",
+      "p": {
+        "gap": 22,
+        "D": 9,
+        "rise": 26,
+        "height": 2
+      },
+      "color": "#92a992",
+      "b": "lut9g8mc4",
+      "x": 280,
+      "y": 20
+    },
+    {
+      "id": "z3cuvlyhu",
+      "kind": "hook",
+      "p": {
+        "D": 58,
+        "height": 2,
+        "gap": 20,
+        "arm": 12,
+        "rise": 28
+      },
+      "color": "#90a7b3",
+      "b": "lut9g8mc4",
+      "x": 100,
+      "y": 480
+    },
+    {
+      "id": "4jhjt7acn",
+      "kind": "peg",
+      "p": {
+        "count": 1,
+        "spacing": 0.5,
+        "D": 50,
+        "arm": 12,
+        "height": 2
+      },
+      "color": "#dcb670",
+      "b": "lut9g8mc4",
+      "x": 680,
+      "y": 460
+    },
+    {
+      "id": "6q58uu6k8",
+      "kind": "jhook",
+      "p": {
+        "count": 1,
+        "spacing": 0.5,
+        "D": 50,
+        "arm": 12,
+        "height": 2,
+        "rise": 24
+      },
+      "color": "#d18464",
+      "b": "lut9g8mc4",
+      "x": 40,
+      "y": 380
+    },
+    {
+      "id": "rc59rillq",
+      "kind": "slope",
+      "p": {
+        "count": 1,
+        "spacing": 0.5,
+        "D": 50,
+        "arm": 12,
+        "height": 2,
+        "rise": 12
+      },
+      "color": "#90a7b3",
+      "b": "lut9g8mc4",
+      "x": 200,
+      "y": 380
+    },
+    {
+      "id": "j4dp7iorv",
+      "kind": "twin",
+      "p": {
+        "count": 1,
+        "spacing": 1,
+        "D": 50,
+        "arm": 12,
+        "height": 2,
+        "rise": 18
+      },
+      "color": "#66b6a1",
+      "b": "gn81hi6ht",
+      "x": 620,
+      "y": 480
+    },
+    {
+      "id": "3y7bwc5kc",
+      "kind": "bin",
+      "p": {
+        "width": 4,
+        "D": 80,
+        "height": 2,
+        "wall": 2.4,
+        "dividers": 2
+      },
+      "color": "#92a992",
+      "b": "71cqngdo6",
+      "x": 180,
+      "y": 400
+    },
+    {
+      "id": "5ndlw6phz",
+      "kind": "rack",
+      "p": {
+        "count": 6,
+        "hole": 18,
+        "bridge": 10,
+        "height": 2,
+        "shelf": 12,
+        "setback": 0
+      },
+      "color": "#dcb670",
+      "b": "gn81hi6ht",
+      "x": 280,
+      "y": 20
+    },
+    {
+      "id": "sw2e9bk0j",
+      "kind": "cup",
+      "p": {
+        "width": 2,
+        "height": 3,
+        "wall": 2.4
+      },
+      "color": "#d18464",
+      "b": "gn81hi6ht",
+      "x": 700,
+      "y": 80
+    },
+    {
+      "id": "z82tee64i",
+      "kind": "tray",
+      "p": {
+        "width": 5,
+        "D": 90,
+        "height": 2,
+        "dividers": 1,
+        "rim": 16,
+        "wall": 4
+      },
+      "color": "#66b6a1",
+      "b": "k757ddc6h",
+      "x": 80,
+      "y": 20
+    },
+    {
+      "id": "k20duitxq",
+      "kind": "shelf",
+      "p": {
+        "width": 5,
+        "height": 1,
+        "D": 65,
+        "wall": 4
+      },
+      "color": "#f1f0eb",
+      "b": "k757ddc6h",
+      "x": 240,
+      "y": 180
+    },
+    {
+      "id": "6vyvkq3vt",
+      "kind": "driver",
+      "p": {
+        "count": 5,
+        "hole": 9,
+        "bridge": 24,
+        "height": 2,
+        "shelf": 12,
+        "setback": 0
+      },
+      "color": "#525866",
+      "b": "lut9g8mc4",
+      "x": 400,
+      "y": 20
+    },
+    {
+      "id": "xgp4kx2gw",
+      "kind": "drawer",
+      "p": {
+        "width": 2,
+        "height": 1,
+        "D": 80,
+        "play": 0.45,
+        "dividers": 0
+      },
+      "color": "#86c6ed",
+      "b": "gn81hi6ht",
+      "x": 20,
+      "y": 480
+    },
+    {
+      "id": "bczsnfjpo",
+      "kind": "scoop",
+      "p": {
+        "width": 3,
+        "height": 3,
+        "D": 76,
+        "rim": 22,
+        "wall": 1.6
+      },
+      "color": "#66b6a1",
+      "b": "71cqngdo6",
+      "x": 40,
+      "y": 380
+    },
+    {
+      "id": "b7ndbvq4f",
+      "kind": "cordwrap",
+      "p": {
+        "spacing": 76,
+        "hole": 24,
+        "rise": 24,
+        "height": 3
+      },
+      "color": "#dcb670",
+      "b": "71cqngdo6",
+      "x": 660,
+      "y": 360
+    },
+    {
+      "id": "22nsefce5",
+      "kind": "spanner",
+      "p": {
+        "count": 4,
+        "gap": 9,
+        "space": 30,
+        "setback": 8,
+        "height": 2
+      },
+      "color": "#dcb670",
+      "b": "gn81hi6ht",
+      "x": 620,
+      "y": 240
+    },
+    {
+      "id": "7h38uyv5s",
+      "kind": "scissors",
+      "p": {
+        "count": 2,
+        "slot": 20,
+        "gap": 7,
+        "space": 66,
+        "setback": 8,
+        "height": 2
+      },
+      "color": "#66b6a1",
+      "b": "gn81hi6ht",
+      "x": 80,
+      "y": 20
+    },
+    {
+      "id": "d008323c6",
+      "kind": "fileRail",
+      "p": {
+        "count": 5,
+        "slot": 10,
+        "gap": 5,
+        "space": 26,
+        "setback": 8,
+        "height": 2
+      },
+      "color": "#d18464",
+      "b": "gn81hi6ht",
+      "x": 520,
+      "y": 20
+    },
+    {
+      "id": "rveqkybd3",
+      "kind": "light",
+      "p": {
+        "hole": 28,
+        "rise": 28,
+        "setback": 8,
+        "height": 2
+      },
+      "color": "#525866",
+      "b": "71cqngdo6",
+      "x": 680,
+      "y": 60
+    },
+    {
+      "id": "yn4zm4zj6",
+      "kind": "punches",
+      "p": {
+        "count": 5,
+        "hole": 6,
+        "increment": 1,
+        "rise": 16,
+        "setback": 8,
+        "height": 2
+      },
+      "color": "#92a992",
+      "b": "71cqngdo6",
+      "x": 620,
+      "y": 240
+    },
+    {
+      "id": "0yah1ud3q",
+      "kind": "drums",
+      "p": {
+        "count": 4,
+        "hole": 12,
+        "rise": 20,
+        "setback": 8,
+        "height": 2
+      },
+      "color": "#d18464",
+      "b": "k757ddc6h",
+      "x": 520,
+      "y": 20
+    },
+    {
+      "id": "ybdyb4gm5",
+      "kind": "rule",
+      "p": {
+        "slot": 32,
+        "gap": 4,
+        "rise": 32,
+        "setback": 8,
+        "height": 2
+      },
+      "color": "#90a7b3",
+      "b": "lut9g8mc4",
+      "x": 640,
+      "y": 20
+    },
+    {
+      "id": "jhbuwx6lu",
+      "kind": "tapeClip",
+      "p": {
+        "slot": 30,
+        "gap": 10,
+        "rise": 22,
+        "setback": 8,
+        "height": 2
+      },
+      "color": "#dcb670",
+      "b": "71cqngdo6",
+      "x": 380,
+      "y": 200
+    },
+    {
+      "id": "6tf30asue",
+      "kind": "phones",
+      "p": {
+        "width": 2,
+        "D": 86,
+        "rise": 14,
+        "height": 2
+      },
+      "color": "#86c6ed",
+      "b": "gn81hi6ht",
+      "x": 280,
+      "y": 220
+    },
+    {
+      "id": "gy9mvqs03",
+      "kind": "brushes",
+      "p": {
+        "count": 4,
+        "hole": 12,
+        "gap": 4,
+        "space": 34,
+        "setback": 8,
+        "height": 2
+      },
+      "color": "#66b6a1",
+      "b": "gn81hi6ht",
+      "x": 40,
+      "y": 260
+    }
+  ]
+}

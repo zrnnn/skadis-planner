@@ -143,6 +143,28 @@ function action(a) {
     return changeItem({ ...i, kind: k, p: params(k), color: palette[types[k].color] });
   }
   switch (a) {
+    case 'links': return linksDialog();
+    case 'links0': case 'links1': case 'links2':
+      commit({...P,links:Number(a.at(-1))});
+      return linksDialog();
+    case 'clearance':
+      cam.clearance=!cam.clearance;
+      toggles(); refresh();
+      if(cam.clearance) toast('Tool space · Dashed = lift path · Red = possible conflict');
+      return;
+    case 'access': return accessDialog(current());
+    case 'resetSpace':
+    case 'applySpace': {
+      if(a==='applySpace' && modal.querySelector('input:invalid')) {
+        modal.querySelector('input:invalid').reportValidity();
+        return;
+      }
+      const i={...current()};
+      if(a==='resetSpace') delete i.access;
+      else i.access=Object.fromEntries(spaceFields.map(([key])=>[key,val(key)]));
+      cam.clearance=true;
+      return commit(replaceItem(i));
+    }
     case 'printer':
       return choosePrinter();
     case 'exportPrinter':
@@ -171,6 +193,7 @@ function action(a) {
           option('new', 'file-plus-2', 'New project', 'Start with an empty board') +
           option('load', 'folder-open', 'Open project', 'Open a JSON file') +
           option('save', 'save', 'Save project', 'Download an editable JSON file') +
+          option('toolWall','layout-grid','Workshop essentials','10 new holders · check tool space') +
           option('drawerWall', 'layout-grid', 'Drawer cabinet', '2 × 3 removable drawers · 12 T-clips') +
           option(
             'completeSet',
@@ -210,6 +233,7 @@ function action(a) {
       break;
     case 'new':
     case 'metalWall':
+    case 'toolWall':
     case 'drawerWall':
     case 'hookWall':
     case 'completeSet':
@@ -221,7 +245,7 @@ function action(a) {
           ? empty()
           : a === 'metalWall'
             ? metalWall()
-            : a === 'drawerWall' ? drawerWall() : a === 'hookWall'
+            : a === 'toolWall' ? toolWall() : a === 'drawerWall' ? drawerWall() : a === 'hookWall'
                 ? hookWall()
                 : a === 'completeSet'
                   ? completeSet()
@@ -230,6 +254,7 @@ function action(a) {
                     : a === 'workshop'
                       ? workshop()
                       : example();
+      cam.clearance=false;
       openBins.clear();
       if (a === 'drawerWall') openBins.add(p.items[3].id);
       cam.three = a === 'drawerWall';
@@ -254,21 +279,22 @@ function action(a) {
         'Export',
         option('exportPrinter', 'printer', machineLabel(P), 'Change printer · 0.4 mm nozzle') +
           option('settings', 'settings-2', 'Grid &amp; fit · ' + fitName(P.grid), lockName(P.grid) + ' · ' + fmt(P.grid.boardT) + ' mm board · Change fit') +
-          bedWarnings(P) +
-          (P.items.length
+          bedWarnings(P) + accessReport(P) +
+          option('links','link-2','Board connectors',activeLinks.length+' auto links · configure seams') +
+          ((P.items.length || activeLinks.length)
             ? option(
                 'bambu',
                 'layout-grid',
                 'Bambu Studio project · 3MF',
                 P.items.length +
-                  ' holders and ' +
+                  ' holders · ' +activeLinks.length+' links · ' +
                   clipCount(P) +
                   ' ' +
                   fitName(P.grid) +
                   ' clips · locked clip plates',
               )
             : '') +
-          (P.items.length
+          ((P.items.length || activeLinks.length)
             ? option(
                 'clipsOnly',
                 'layout-grid',
@@ -295,8 +321,8 @@ function action(a) {
             : '') +
           option(
             'bridge',
-            'panels-top-left',
-            'Board connector · 3MF',
+            'link-2',
+            'Manual board connector · 3MF',
             'Side-by-side boards · one link and two matching clips',
           ) +
           option(

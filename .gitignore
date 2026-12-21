@@ -12,3 +12,18 @@ slice/*/
 work/
 
 __pycache__/
+
+# Local diagnostics, retired prototypes and machine-specific settings
+protokoll/
+legacy/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.DS_Store
+.vscode/
+.idea/
+*.FCBak
+examples/*-V2.3mf
+examples/Pegboard-Workshop-SKADIS-*.3mf

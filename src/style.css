@@ -1404,3 +1404,8 @@ dialog:has(.fitSettings) .actions { position: sticky; bottom: -24px; background:
   .fitChoice small { font-size: 10px }
   .fitSettings .dual { grid-template-columns: 1fr }
 }
+#zoom button.conflict{color:#a63d22;position:relative}
+#zoom button.conflict:after{content:'';position:absolute;right:3px;top:3px;background:#ca5929;border-radius:50%;width:6px;height:6px}
+#tools [data-act=links].active{background:#dcece3;color:#23553c}
+details.bedAlert summary{cursor:pointer;font-weight:650}
+details.bedAlert p{font-size:12px;margin:6px 0}

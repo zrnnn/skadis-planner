@@ -11,7 +11,7 @@
 </head>
 <body>
 <header>
- <a class="brand" target="_blank" rel="noopener noreferrer" aria-label="Pegboard Workshop by ZRNNN on MakerWorld" title="ZRNNN on MakerWorld" href="https://makerworld.com/en/@zrnnn">/*MARK*/<span>Pegboard Workshop<small>by ZRNNN · Beta 14</small></span></a>
+ <a class="brand" target="_blank" rel="noopener noreferrer" aria-label="Pegboard Workshop by ZRNNN on MakerWorld" title="ZRNNN on MakerWorld" href="https://makerworld.com/en/@zrnnn">/*MARK*/<span>Pegboard Workshop<small>by ZRNNN · Beta 15</small></span></a>
  <div class="divider"></div>
  <button id="title" data-act="project"><span id="projectName"></span><i data-icon="chevron-down"></i></button>
  <div class="history">
@@ -41,7 +41,8 @@
   <div id="tools">
    <div class="float mode"><button data-act="front" class="active"><i data-icon="panels-top-left"></i>Front</button><button data-act="three"><i data-icon="box"></i>3D</button></div>
    <div class="wallTools"><button class="float" title="Wall finish" data-act="wallColor"><i data-icon="paint-roller"></i>Wall</button>
-   <button class="float" data-act="addBoard"><i data-icon="plus"></i>Board</button></div>
+   <button class="float" title="Board connectors" aria-label="Board connectors" data-act="links"><i data-icon="link-2"></i></button>
+   <button class="float" data-act="addBoard" ><i data-icon="plus"></i>Board</button></div>
   </div>
   <div id="views" class="float" hidden><button data-act="leftView">Left</button><button data-act="isoView">Iso</button><button data-act="rightView">Right</button><button data-act="highView">Above</button></div>
   <div id="tip"></div>
@@ -54,6 +55,7 @@
    <button data-act="plus" title="Zoom in"><i data-icon="plus"></i></button>
    <button data-act="fit" title="Fit wall (F)"><i data-icon="scan"></i></button>
    <span class="divider"></span>
+   <button data-act="clearance" title="Show tool space and removal paths" aria-label="Tool clearance"><i data-icon="scan-line"></i></button>
    <button data-act="measure" class="active" title="Toggle dimensions"><i data-icon="ruler"></i></button>
   </div>
   <div id="summary"></div>

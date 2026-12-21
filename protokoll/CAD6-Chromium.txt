@@ -1,8 +1,0 @@
-standalone render + 3MF passed
-Drag 320 260 -> 440 380
-Drag-and-drop, rejection, undo, layouts, save/load, custom grid and packed parts passed
-Collection, hook filter, 3D presets, inspect, zoom and export passed
-Search, catalog, maker station and full 28-part library passed
-No script errors. UI checks OK.
-Search, catalog, maker station and full 28-part library passed
-No script errors. UI checks OK.

@@ -1,8 +1,7 @@
-# Pegboard Workshop · Testversion
+# Pegboard Workshop für IKEA SKÅDIS
 
-Stand 20. Dezember 2026 · Lokale Anwendung für den deutschen Markt
+[Planer öffnen](https://zrnnn.github.io/skadis-planner/) · [Bibliothek](Bibliothek.md) · [Lokale Version bauen](PAGES.md)
 
-Die [Bibliothek der Beta 6](Bibliothek.md) beschreibt Galerie, neue Modelle, Referenzen und Drucktests.
 ## Start und Arbeitsablauf
 
 1. **index.html** mit einem aktuellen Desktop-Browser öffnen. Die Datei enthält Oberfläche, Schriften, Replicad, OpenCascade und den 3MF-Export. Sie funktioniert offline. Die Beispielwand erscheint beim ersten Start.
@@ -18,7 +17,11 @@ Die [Bibliothek der Beta 6](Bibliothek.md) beschreibt Galerie, neue Modelle, Ref
 
 ## Werkzeugwand und 3D
 
-Über den Projektnamen **Tool collection** öffnen. Das Beispiel enthält die neuen Modelle und die bisherige Zangenablage. Vorher die eigene Planung speichern. Unter **Tools**, **Storage** und **Hooks** lassen sich die ersten 16 Halter filtern. Der Kabelkamm liegt unter **Storage**.
+Unter dem Projektnamen gibt es **Workshop essentials** mit zehn Werkzeughaltern, **Drawer cabinet** mit sechs Schubladen und **Complete library** mit allen 41 Modellen. Ein Klick auf einen Bibliothekseintrag sucht nach Platz mit Entnahmeweg. Beim Ziehen kannst du enger planen.
+
+**Tool clearance** reserviert Platz über, unter und neben dem Halter. **Back of tool** ist der Abstand zwischen der Platte und der Rückseite des Werkzeugs. **Tool depth** beschreibt seine Tiefe. **Lift to remove** ist der zusätzliche Hub zum Herausnehmen. Das Symbol neben dem Lineal unten zeigt alle Bereiche. Gestrichelte Linien markieren den Hub. Rot weist auf mögliche Überschneidungen hin. Das sind Hüllkörper mit geschätzten Startwerten. Nachbargriffe im selben Halter, Handfreiheit, Kabel und die tatsächliche Werkzeugform separat prüfen.
+
+**Extra reach** versetzt bei passenden Haltern die Aufnahme nach vorn. Ein größerer Abstand erhöht den Hebel am Clip. Probiere zunächst einen Halter und kontrolliere das Spiel. Verwende ungetestete Halter nicht für schwere, heiße oder scharfkantige Gegenstände.
 
 In **3D** dreht Ziehen die Wand. Mit der rechten Maustaste verschieben, mit dem Mausrad zoomen. Mit Strg und Ziehen einen vorhandenen Halter versetzen. Neue Halter direkt aus der Bibliothek auf die Platte ziehen. Die Wand zeigt die Vorderseite aus mehreren Winkeln. Für die Rückseite eines Teils dieses doppelklicken oder **Inspect** wählen. Im großen Fenster sind freie Drehung, feste Ansichten, Zoom und Verschieben möglich. **Hide clips** blendet die Clips aus. Doppelklick setzt die Ansicht zurück.
 
@@ -47,16 +50,11 @@ IKEA Deutschland nennt für die weißen Wandplatten folgende Außenmaße. Die le
 | Mindestrand bis Lochmitte | je 20 | Aus den drei oben verlinkten IKEA-Produktfotos geschätzt. Auf den Frontansichten stimmt der Kontrast der Lochreihen mit der kürzeren ersten Reihe überein. Fotos erlauben keine exakte Messung. |
 | Erste Reihe | X = 40, Y = 20 | Dann X in 40er-Schritten. Zweite Reihe X = 20, Y = 40. Beide wiederholen sich alle 40 mm nach unten. Bei Standardhöhe ergeben sich 14 kurze und 13 lange Reihen. |
 | Plattenstärke | 5,2 | [VERTEX](https://vertex.mintmotive.com.au/learn/skadis) nennt ca. 5,2 für lackierte und 4,8 für holzfarbene Platten. Beschichtung und Material prüfen. |
-| Clippassung | 0,30 seitlich je Seite, 0,40 hinten | Eigene Startwerte für den Probedruck. Daraus folgen 4,4 Hüllkreisdurchmesser am Schaft, 8,6 Durchlass inklusive Halterrücken und 8,6 Gesamttiefe hinter der Plattenvorderseite. |
 | Befestigung der Platte | 4 gesperrte Positionen | Äußerste Positionen der ersten und letzten Reihe gemäß visueller Ableitung aus Produktfotos und [IKEA-Montageanleitung AA-1891323-4](https://www.ikea.com/us/en/assembly_instructions/skadis-pegboard-white__AA-1891323-4-100.pdf). Im Rasterdialog abschaltbar. |
 
 Die Ränder geben das Mindestmaß bis zur Lochmitte an. Bei 20 mm und dem voreingestellten Langloch bleiben rechnerisch mindestens 17,5 mm bis zur seitlichen Schlitzkante und 12,5 mm bis zur oberen oder unteren Rundung. Bei Sondergrößen enden Reihen am letzten zulässigen Rasterpunkt. Die Frontansicht stellt die Halter maßstäblich ohne seitlichen oder vertikalen Blickwinkel dar. Der Plan enthält die maßgebenden Koordinaten.
 
-## Beta 10 · Website und FAQ
-
-[Online öffnen](https://zrnnn.github.io/skadis-planner/). Unter **FAQ & help** stehen Bedienung, Passprobe, Druck, Datenschutz und Nutzungsrechte. Die Onlineversion lädt den CAD-Kern bei Bedarf über jsDelivr. Projekte bleiben im Browser. Vor dem Wechsel von localhost zur Website die JSON-Datei mit **Save** sichern und auf der Website über **Open** laden.
-
-## Beta 9 · Drucken, Fortschritt und Gravur
+## Drucken, Fortschritt und Gravur
 
 - **Plan** öffnet die Wandübersicht und die Abhakliste für jeden Halter und jeden zugehörigen Clip. **Print / PDF** nutzt den Druckdialog des Browsers. Häkchen werden im Projekt und im lokalen Browser gespeichert. Beim Ändern der Geometrie werden die betroffenen Häkchen zurückgesetzt. **Export → Build & print plan** lädt eine unabhängige HTML-Kopie mit eigenem lokalem Fortschritt. Die Kopie synchronisiert sich nicht mit dem Projekt. Lokale Dateispeicherung hängt von den Browsereinstellungen ab.
 - **Wall** bietet sechs helle Wandfarben mit Putzstruktur. Das Logo oben links führt zu [ZRNNN auf MakerWorld](https://makerworld.com/en/@zrnnn).
@@ -88,26 +86,13 @@ Vorbild für den Griff ist [Twist Clip von samulski](https://makerworld.com/en/m
 [RobVanBobberts Verbinder](https://makerworld.com/en/models/904229) nutzt zwei runde Einfassungen. Für Halter spart die offene Vertiefung Platz vor dem Werkzeug. **Export → Board connector** erzeugt eine eigene flache Ausrichthilfe mit zwei Clips. Den horizontalen Abstand zwischen den Schlitzmitten über die Fuge messen und eingeben. 40 mm gilt nur bei passenden Rändern und ohne Zwischenraum. Beide Platten müssen unabhängig befestigt sein.
 
 
-FreeCAD prüfte die Drehung rechnerisch an beiden idealisierten Platten. Die Passproben und der 40-mm-Verbinder wurden ohne Stützen geslicet. Vorschau vor dem Drucken kontrollieren. Keine physische Prüfung von Griff, Halt oder Belastbarkeit.
+## Verbinder und Montage
 
-## CAD Beta 7 · Compact Twist-Lock
+Das Kettensymbol neben **Wall** platziert bis zu zwei Verbinder pro Fuge. Der Planer sucht waagerecht oder senkrecht fluchtende Lochmitten mit 30 bis 160 mm Abstand. Bei Platzmangel können Verbinder entfallen. Nach Änderungen im Plan die Anzahl und die Positionen kontrollieren. Die Lochabstände vor dem Druck messen. Verbinder flach auf dem Rücken drucken. Sie dienen der Ausrichtung. Jede Platte braucht ihre eigene Wandbefestigung.
 
-Unter **Grid & fit** die eigene Plattendicke eintragen. **Export → Fit test** erzeugt eine Druckplatte mit einer gemeinsamen Aufnahme und drei Clips. Der Buchstabe ist 0,5 mm tief in die oben gedruckte Griffseite graviert. Die Prüfkörper sind für 0,4-mm-Düse und 0,2-mm-Schichten ausgelegt. Die seitlichen Werte bezeichnen das Spiel zwischen dem Hüllkreis des Schafts und dem Schlitz je Seite.
+Alle Halter haben glatte Flächen und an tragenden Übergängen zur Rückplatte eine verstärkende 1 × 1 mm Fase. Clipöffnungen und Funktionsflächen bleiben frei. Ältere Projekte öffnen ohne Dekormuster.
 
-| Gravur | Profil | Je Seite | Hinter der Platte | Schaft-Hüllkreis bei 5 mm Schlitz |
-|---|---|---|---|---|
-| L | Loose | 0,40 mm | 0,60 mm | 4,20 mm |
-| M | Mid | 0,30 mm | 0,40 mm | 4,40 mm |
-| T | Tight | 0,20 mm | 0,20 mm | 4,60 mm |
-
-Am selben Loch zuerst M testen. Bei Widerstand L, bei Spiel T testen. Nichts mit Kraft drehen. Prüfen, ob der kürzere Griff mit den Fingern erreichbar ist. Die Passung unter **Grid & fit** auswählen und mit **Apply** übernehmen. Abweichende manuelle Einstellungen ergeben **C** für Custom. Die Werte werden im Projekt gespeichert und beim regulären Export für alle Clips verwendet. Für unterschiedliche Drucker jeweils eine Projektkopie speichern. Die Vergleichsplatte enthält immer L, M und T. Der Slicer muss zum eigenen Gerät passen.
-
-**Hook bars** im Projektmenü öffnet vier Achtfachleisten mit 20 mm Abstand und 158 mm Länge. Gerade, J-förmige und schräge Haken sind von 1 bis 8 einstellbar. Doppelhaken werden in Paaren gezählt. Der Abstand ist vom halben bis zum zweifachen Raster einstellbar. Bei breiten Armen vergrößert sich der Abstand automatisch. Ab 240 mm nutzbarer Bettbreite die Abmessungen vor dem Bambu-Export prüfen. Auch lange Leisten haben höchstens zwei Clips. Mehr Haken bedeuten keine höhere zulässige Last.
-
-
-Einen Halter anklicken und unter **Properties** auf **2 locks · Mid ↗** klicken. Der Regler zeigt die Montagebewegung. Die Clipauflage sitzt 2,5 mm tief in einem lokal erhöhten Rand. Der Griff ragt 5 mm darüber hinaus. Die Rückwand hat oben R7-Ecken, unten 45°-Schrägen und an der Außenkante eine 0,45-mm-Fase. Eine 0,85 mm tiefe rückseitige Tasche zwischen ausreichend weit auseinanderliegenden Clipaufnahmen spart Material. Unter den Aufnahmen bleiben 3 mm stehen.
-
-**Export → STEP** speichert den gewählten Halter als Volumenkörper. Das ZIP enthält zusätzlich Clip und Passprobe. In Workshop.FCStd sind Referenzbox, Plattenausschnitt und beide Clips als einzelne Volumenkörper gespeichert. Die Maße änderst du im Planner über die Projektdatei. Beim Regal gilt für sehr kleine benutzerdefinierte Raster eine Mindesthöhe von 34 mm.
+**Dimensions** zeigt Plattenabstände und das Lochraster. Für 36, 56 und 76 cm breite SKÅDIS-Platten mit 56 cm Höhe beträgt der Schraubenabstand der Schiene 200, 400 bzw. 600 mm. Neue Anordnungen starten mit 5 mm Fuge. Siehe [IKEA, Seiten 6–7](https://www.ikea.com/om/en/assembly_instructions/skadis-pegboard-white__AA-1891323-4-100.pdf#page=6). Die mittige Schienenposition ist eine Annahme. Vor dem Bohren Höhe und seitlichen Abstand der Lochmitten am montierten Beschlag messen, je Platte eintragen und am Original kontrollieren. Die Planansicht ist keine maßstäbliche Bohrschablone.
 
 ## Modelle und Druck
 
@@ -116,41 +101,11 @@ Einen Halter anklicken und unter **Properties** auf **2 locks · Mid ↗** klick
 - 1 × entspricht dem jeweiligen 40-mm-Teilraster. Von der gesamten Breite und Höhe gehen jeweils 2 mm als Abstand zum Nachbarteil ab. 10 × ergeben 398 mm und benötigen ein größeres Druckbett. Die Höhe schließt die Befestigungszone ein. Tiefen, Bohrungen und Wandstärken sind in mm einstellbar.
 - Die Wendefarben Dunkelblaugrau und Dunkelrot sind für die 36er und 76er Platte auswählbar. Alle Farben sind angenähert. Das Raster ist projektweit einheitlich.
 
-**Zuerst die Passprobe drucken.** Die Plattenstärke messen und im Rasterdialog eintragen. Im Slicer das tatsächliche Druckermodell und Material wählen. Halter und Passprobe aufrecht lassen, die Clips flach. Die Projekte sind für 0,4-mm-Düse, 0,2-mm-Schichten und ausgeschaltete Stützen ausgelegt. Bei Haftungsproblemen der schmalen Passprobe einen Außenrand (Brim) hinzufügen. Die kleine Rückenplatte bündig anlegen. Den Clip mit senkrechtem Griff durch beide Langlöcher stecken, dann von Hand im Uhrzeigersinn um 90° bis zum Anschlag drehen. Bei Widerstand, Rissen oder zu viel Spiel abbrechen und die Passung korrigieren. Hinter der Lochplatte müssen je nach Profil mindestens 3,2 bis 3,6 mm frei sein.
 
-**Prototyp ohne Rastung.** Weder Passung noch Traglast sind physisch geprüft. Der Clip kann sich zurückdrehen. Vor einem belasteten Einsatz sind eine Verdrehsicherung und mechanische Tests vorgesehen.
-
-**Bambu-Projekt** enthält alle Teile einschließlich der passenden Clipanzahl. Referenz ist der X1 Carbon mit 0,4-mm-Düse und 256 × 256 mm mit je 8 mm Rand und ein PLA-Farbplatz. Den tatsächlichen Drucker und das Material vor dem Slicen wählen. Halter über 240 mm werden bei diesem Export abgewiesen. Der Einzelteil-Export und das ZIP bleiben verfügbar. Es gibt noch keine automatische Teilung. Das ZIP enthält eine Clipvorlage zum Vervielfältigen gemäß Stückliste.
+Das Bambu-Projekt enthält die Teile und die erforderlichen Clips. Drucker und Material im Slicer prüfen. Das Beispiel enthält PLA-Einstellungen für den X1 Carbon mit 0,4-mm-Düse und 0,2-mm-Schichten. Die drei Clip-Passungen zuerst im endgültigen Material testen. Die Halter haben keine geprüfte Traglast.
 
 ## Designreferenzen
 
-[RedWizard · Various Bins](https://makerworld.com/en/models/721693) und die [TClip-Kollektion](https://makerworld.com/en/collections/2758771) zeigen das Prinzip einer gemeinsamen Befestigung für verschiedene Behälter. Der [indexierte Eintrag](https://3dgo.app/models/makerworld/721693) nennt BY-NC-SA. [Space Saving SKADIS Boxes](https://makerworld.com/en/models/814804) unterscheidet laut [Modellbeschreibung](https://3dsearch.net/model/space-saving-skadis-boxes-mw814804) zwischen Holz und beschichteten Platten. Die Originalseiten waren über die Websuche nicht direkt abrufbar. Die Lizenz des zweiten Sets ist nicht verifiziert. Es wurden keine fremden Modelle oder Dateien übernommen.
+[RedWizard · Various Bins](https://makerworld.com/en/models/721693) und die [TClip-Kollektion](https://makerworld.com/en/collections/2758771) zeigen das Prinzip einer gemeinsamen Befestigung für verschiedene Behälter. Der [indexierte Eintrag](https://3dgo.app/models/makerworld/721693) nennt BY-NC-SA. [Space Saving SKADIS Boxes](https://makerworld.com/en/models/814804) unterscheidet laut [Modellbeschreibung](https://3dsearch.net/model/space-saving-skadis-boxes-mw814804) zwischen Holz und beschichteten Platten. Die Originalseiten waren über die Websuche nicht direkt abrufbar. Die Lizenz des zweiten Sets ist nicht verifiziert. Aus diesen beiden Sets wurden keine Dateien übernommen.
 
-Die Drehclips mit Griffmulden sind eine eigene Konstruktion. Keine garantierte Austauschbarkeit mit anderen T-Clips. Die oben offene Aufnahme hat rechts einen durchgehenden Anschlag. Schräge Unterseiten, die dachförmige Schlitzöffnung und eine Rampe in der rückseitigen Tasche vermeiden frei beginnende Schichten.
-
-## Vergleich und technische Entscheidung
-
-| Projekt | Was es abdeckt | Lizenzstand der verlinkten Quelle |
-|---|---|---|
-| [Mofane Pegboard](https://github.com/mofane-work/pegboard#license) | 3D-Planung mit Zubehör, Raster und Preisberechnung | MIT für eigenen Code, separate Hinweise zu IKEA-Inhalten |
-| [SKADIS Air](https://github.com/AlonRR/skadis-air) | Druckbare Platten, Verbinder und Passproben im Browser | MPL-2.0 für Code einschließlich Formdefinitionen |
-| [franpoli OpenSCADutil](https://github.com/franpoli/OpenSCADutil/blob/master/libraries/ikea_skadis_pegboard_accessories/ikea_skadis.scad) | Parametrisches Zubehör für OpenSCAD | GPL v3 laut Dateikopf |
-| [Springcraft Skadis Generator](https://marketplace.autodesk.com/apps/880f2e71-a0b1-41ec-b148-294452d2419c) | Fusion-Erweiterung für Verbinder und Langlöcher | Kommerzielles Angebot, nur Maßvergleich |
-
-Die 28 Formen und ihre Befestigungsprofile wurden für Pegboard Workshop eigenständig entwickelt. Aus den Vergleichsprojekten wurden keine Modelle, Quelltexte oder Produktbilder übernommen. Pegboard Workshop ist ein unabhängiges Werkzeug. IKEA und SKÅDIS dienen als Produktreferenzen.
-
-[Replicad](https://github.com/sgenoud/replicad) erzeugt mit OpenCascade direkt im Browser CAD-Körper. Die Grundmodelle sind vorab berechnet. Geänderte Varianten werden lokal erzeugt. Die 3MF-Datei entsteht aus einem auf Zusammenhang, Volumen und gerichtete Kantenpaare geprüften Dreiecksnetz. Die Quelltexte der Beta 2 bleiben als ältere Referenz erhalten.
-
-## Prüfung der Beta 5
-
-72 Modellvarianten und 448 Stichproben bestanden die Geometrieprüfung. FreeCAD hat die STEP-Körper der 16 Standardhalter sowie Clip, Teststück und Referenzrückenplatte eingelesen. Für die neun neuen Halter, die Standardbox und die Passprobe wurden Einführen, Drehen in 5°-Schritten, der Anschlag bei versuchtem Weiterdrehen und die Überdeckung hinter der Platte digital geprüft. Das ist keine Festigkeitsprüfung.
-
-Bambu Studio hat die Passprobe und alle vier Platten der Beispielwand ohne Stützbahnen geslicet. Der Slicer markiert einzelne Brückenbahnen und protokollierte zwei interne ZFiller-Meldungen bei der Passprobe sowie drei beim Set. Alle Platten meldeten Erfolg. Die gespeicherte Vergleichsdatei hatte dieselben 21 Teile, Platten und 38.334 Dreiecke. Es wurde kein Druck gestartet.
-
-Das zusätzliche Bambu-Projekt „Tool collection“ mit 10 Haltern und 17 Clips wurde auf drei Platten ohne Stützbahnen geslicet. Der Slicer markierte Brücken und protokollierte sieben ZFiller-Meldungen. Die physische Passung, Belastbarkeit und Haltbarkeit sind offen.
-
-## Beta 11 · Montage
-
-Alle Halter haben glatte Flächen und an tragenden Übergängen zur Rückplatte eine verstärkende 1 × 1 mm Fase. Clipöffnungen und Funktionsflächen bleiben frei. Ältere Projekte öffnen ohne Dekormuster.
-
-**Dimensions** zeigt Plattenabstände und das Lochraster. Für 36, 56 und 76 cm breite SKÅDIS-Platten mit 56 cm Höhe beträgt der Schraubenabstand der Schiene 200, 400 bzw. 600 mm. Neue Anordnungen starten mit 5 mm Fuge. Siehe [IKEA, Seiten 6–7](https://www.ikea.com/om/en/assembly_instructions/skadis-pegboard-white__AA-1891323-4-100.pdf#page=6). Die mittige Schienenposition ist eine Annahme. Vor dem Bohren Höhe und seitlichen Abstand der Lochmitten am montierten Beschlag messen, je Platte eintragen und am Original kontrollieren. Die Planansicht ist keine maßstäbliche Bohrschablone.
+Der Flat-T-Griff ist eine parametrische Adaption. Siehe [Quellen und Lizenzen](CREDITS.md). Die Austauschbarkeit mit anderen T-Clips ist nicht garantiert.

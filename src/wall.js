@@ -274,7 +274,8 @@ function mountAt(body, clip, item, g, angle) {
   const { H, span, anchor } = dims(item, g);
   const model = { v: body.v.slice(), f: body.f.slice(), clipStart: body.v.length, bin: body.bin, clip };
   const half = Math.max(...clip.v.map((p) => p[2])) / 2;
-  for (const x of span ? [-span / 2, span / 2] : [0]) {
+  for (const dx of span ? [-span / 2, span / 2] : [0]) {
+    const x = item.p.vertical ? 0 : dx;
     const base = model.v.length,
       rad = ((angle - 90) * Math.PI) / 180,
       cos = Math.cos(rad),
@@ -283,7 +284,7 @@ function mountAt(body, clip, item, g, angle) {
       ...clip.v.map(([a, b, c]) => [
         x + a * cos + (c - half) * sin,
         b - (g.flat ? 2 : 3),
-        H - anchor + (c - half) * cos - a * sin,
+        H - anchor - (item.p.vertical ? dx + span/2 : 0) + (c - half) * cos - a * sin,
       ]),
     );
     model.f.push(...clip.f.map((face) => face.map((n) => n + base)));
@@ -291,7 +292,7 @@ function mountAt(body, clip, item, g, angle) {
 
   return model;
 }
-// A seamless plaster grain, generated once. CSS keeps it off the interactive canvas.
+// Project a repeating plaster texture on the wall behind the board face.
 let wallTile, lastWallColor;
 function paintWallSurface(color = '#eee9df') {
   if (lastWallColor === color) return;
@@ -313,12 +314,27 @@ function paintWallSurface(color = '#eee9df') {
       im.data[4 * i + 3] = Math.abs(n) * (n > 0 ? 104 : 35);
     }
     c.putImageData(im, 0, 0);
-    wallTile = cv.toDataURL();
+    wallTile = ctx.createPattern(cv, 'repeat');
   }
-  wall.style.backgroundColor = color;
-  wall.style.backgroundImage =
-    'url("' + wallTile + '"),linear-gradient(145deg,#ffffff22,transparent 58%,#463b2907)';
   lastWallColor = color;
+}
+function plaster(e, v, zoom, ox, oy, g, three) {
+  const offset = three ? g.boardT + 12 : 0;
+  ctx.save();
+  ctx.transform(zoom*v.c, zoom*v.s*v.u, 0, zoom*v.t,
+    ox+offset*zoom*v.s, oy-offset*zoom*v.c*v.u);
+  const pad = 135;
+  const x = e.x-pad, y = e.y-pad, w = e.w+2*pad, h = e.h+2*pad;
+  ctx.fillStyle = lastWallColor;
+  ctx.fillRect(x,y,w,h);
+  ctx.fillStyle = wallTile;
+  ctx.fillRect(x,y,w,h);
+  const wash = ctx.createLinearGradient(x,y,x+w,y+h);
+  wash.addColorStop(0,'#ffffff3b');
+  wash.addColorStop(1,'#44352210');
+  ctx.fillStyle=wash;
+  ctx.fillRect(x,y,w,h);
+  ctx.restore();
 }
 let zoomTimer;
 function paint() {
@@ -348,6 +364,9 @@ function paint() {
     centerY = H / 2 + cam.dy - (cam.measure && !three ? 0 : 10);
   const ox = centerX - (e.x + e.w / 2) * zoom * v.c,
     oy = centerY - zoom * ((e.y + e.h / 2) * v.t + (e.x + e.w / 2) * v.s * v.u);
+  ctx.fillStyle = three ? '#d2d6d7' : lastWallColor;
+  ctx.fillRect(0,0,W,H);
+  plaster(e,v,zoom,ox,oy,g,three);
   const screen = (x, y) => [ox + zoom * x * v.c, oy + zoom * (x * v.s * v.u + y * v.t)];
   const inverse = (a, b) => {
     let x = (a - ox) / zoom / v.c;
@@ -389,6 +408,14 @@ function paint() {
   const clipItem = { kind: 'clip', p: {} };
   const clipKey = meshKey(clipItem, g);
   const frameImages = new Map();
+  if (P.links && !ghost) for(const link of activeLinks) {
+    const key=meshKey(link,g), mesh=meshCache.get(key);
+    if(!mesh) { if(!jobs.has(key)) getMesh(link,g).then(refresh).catch(fail); continue; }
+    const model=installed(mesh,link,g,clipKey);
+    const img=renderPart(model,link.color,three?cam.yaw:0,three?cam.elev:0,320,true,movingView);
+    const r=link.box,[x,y]=screen(r.x+r.w/2,r.y+r.h);
+    ctx.drawImage(img.canvas,x+img.x*zoom,y+img.y*zoom,img.w*zoom,img.h*zoom);
+  }
   for (let i of items) {
     const b = rects.find((b) => b.id === i.b);
     if (!b) continue;
@@ -492,6 +519,37 @@ function paint() {
       ctx.restore();
     }
     hit.push({ ...r, i, mask: img.canvas });
+  }
+  if (cam.clearance) {
+    const layout = moving ? {...P,items} : P;
+    const bad=new Set(clashes(layout).flatMap(([a,b])=>[a,b]));
+    items.forEach((i,n)=>{
+      const r=toolSpace(i,layout), warn=bad.has(n);
+      ctx.save();
+      const plane=(z,travel)=>[[r.x,r.y-travel],[r.x+r.w,r.y-travel],[r.x+r.w,r.y+r.h],[r.x,r.y+r.h]].map(([X,Y])=>{
+        const [x,y]=screen(X,Y);
+        return [x-z*v.s*zoom,y+z*v.c*v.u*zoom];
+      });
+      const draw=(pts,fill=false)=>{
+        ctx.beginPath();
+        pts.forEach(([x,y])=>ctx.lineTo(x,y));
+        ctx.closePath();
+        if(fill)ctx.fill();
+        ctx.stroke();
+      };
+      ctx.lineWidth=i.id===selected?2:1;
+      ctx.fillStyle=warn?'#d4452424':'#27775618';
+      ctx.strokeStyle=warn?'#ba3819':'#23725c';
+      draw(plane(r.far,0),true);
+      ctx.setLineDash([5,4]);
+      const near=plane(r.near,r.lift), far=plane(r.far,r.lift);
+      draw(far);
+      if(three) {
+        draw(near);
+        near.forEach((pt,j)=>draw([pt,far[j]]));
+      }
+      ctx.restore();
+    });
   }
   if (cam.measure && !three) boardDimensions(rects, screen, zoom, g);
   $('#percent').textContent = Math.round(cam.zoom * 100) + ' %';

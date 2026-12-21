@@ -101,18 +101,21 @@ try {
   await page.keyboard.press('ArrowLeft');
   assert.equal((await project()).items[0].x, moved.x - 40);
   await loc('.anchors summary').click();
-  await loc('#n-ax').fill('360');
+  const targetX=moved.x-80; // Stay in the same staggered slot row.
+  await loc('#n-ax').fill(String(targetX));
   await page.keyboard.press('Tab');
-  assert.equal((await project()).items[0].x, 360);
+  assert.equal((await project()).items[0].x, targetX);
   await button('addBoard');
   await button('layout');
   await button('arr31');
+  await loc('dialog #n-gap').fill('10');
   await button('applyLayout');
   let r = await project();
   assert.equal(r.boards.length, 3);
   assert.equal(r.boards[2].x, 1540);
   await button('layout');
   await button('arr22');
+  await loc('dialog #n-gap').fill('10');
   await button('applyLayout');
   r = await project();
   assert.equal(r.boards.length, 4);
@@ -168,7 +171,8 @@ try {
   await save('sample', 'Fit-test.3mf');
   await button('export');
   let test = unzipSync(await save('bundle', 'Beispiel.zip'));
-  assert.equal(Object.keys(test).length, 22);
+  assert.equal(Object.keys(test).length, 24);
+  assert(test['Clips.3mf'] && test['Calibration.3mf']);
   await fs.mkdir(dir + 'original', { recursive: true });
   for (const [k, d] of Object.entries(test))
     if (k.startsWith('3MF/') && k.endsWith('.3mf')) await fs.writeFile(dir + 'original/' + k.slice(4), d);
@@ -228,7 +232,7 @@ try {
   await button('catalog');
   assert.equal(await loc('#gallery article').count(), kinds.length);
   await loc('#catalogQuery').fill('wrench');
-  assert.equal(await loc('#gallery article:visible').count(), 2);
+  assert.equal(await loc('#gallery article:visible').count(), 3);
   await loc('#gallery article[data-key=socket] .look').click();
   await loc('#detail').waitFor();
   await loc('dialog .heading button').first().click();
@@ -267,7 +271,8 @@ try {
   await page.goto(pathToFileURL(dir + 'Plan.html').href);
   await page.setViewportSize({ width: 1100, height: 1440 });
   await shot('plan');
-  assert.equal(await loc('table').count(), 2);
+  assert.equal(await loc('table').count(), 3);
+  assert.equal(await loc('.railTables table').count(), 1);
   if (!isFF)
     await page.pdf({
       path: dir + 'Plan.pdf',

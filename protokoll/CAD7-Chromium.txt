@@ -1,2 +1,0 @@
-Fit presets, four-object comparison plate, project reload, hook counts, Bambu and STEP kit passed
-No script errors. UI checks OK.

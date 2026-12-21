@@ -41,6 +41,8 @@ if calibration:
         assert name.startswith(('Twist-Lock '+profile,'Flat T Cam V3 '+profile))
 elif list(map(len,example)) == [4,8]:
     assert all('hook' in name.lower() for name,_ in example[0])
+elif len(example[-1]) in (79, 20, 16):
+    assert sum(map(len,example[:-1])) == {79:42, 20:10, 16:8}[len(example[-1])]
 elif len(example[-1]) == 57:
     assert sum(map(len,example[:-1])) == 30
 elif len(example[-1]) == 53:

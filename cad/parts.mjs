@@ -141,7 +141,7 @@ function key(g, mark) {
   );
   return makerClip(grip, t).fuse(stem).fuse(tail);
 }
-function backplate({ W, H, span, anchor, kind }, g) {
+function backplate({ W, H, span, anchor, kind, vertical }, g) {
   // Flat foot with 45 degree ends. Keep the two upper corners round.
   const a = W / 2;
   const foot = draw([-a + 2, 0])
@@ -155,8 +155,9 @@ function backplate({ W, H, span, anchor, kind }, g) {
     .translate(0, H / 2)
     .fuse(foot);
   let plate = kind === 'drawer' ? xz(W,H,3.2,base,0,0,H/2) : edge(outline.sketchOnPlane('XZ').extrude(base), 0.45, 'XZ');
-  const z = H - anchor;
-  for (const x of span ? [-span / 2, span / 2] : [0]) {
+  for (const dx of span ? [-span / 2, span / 2] : [0]) {
+    const x = vertical ? 0 : dx;
+    const z = H - anchor - (vertical ? dx + span / 2 : 0);
     const half = (g.slotW / 2 - 0.28) * Math.cos(Math.PI / 8);
     if (g.flat) {
       const pocket = kind === "drawer" ? disk(x,-2,z,10.65,2) : disk(x, -2, z, 10.65, 2).fuse(box(x - 10.65, -4, z, 21.3, 2, 16));
@@ -194,7 +195,7 @@ function backplate({ W, H, span, anchor, kind }, g) {
       .extrude(7);
     plate = plate.cut(roof);
   }
-  if (kind !== 'drawer' && span >= 65 && H >= 36) {
+  if (!vertical && kind !== 'test' && kind !== 'drawer' && span >= 65 && H >= 36) {
     const relief = draw([1, 7])
       .lineTo([-0.85, 7])
       .lineTo([-0.85, H - 8])
@@ -216,6 +217,64 @@ function body({ W, H, D, kind, hooks }, p) {
   };
   const finish = (s, z) => s.chamfer(0.35, (f) => f.inPlane('XY', z));
   const pad = (z) => xy(W, d, 7, z, 0, mid, 0);
+  if (['spanner','scissors','fileRail','brushes'].includes(kind)) {
+    const t = kind === 'fileRail' ? 12 : 8;
+    let stock = pad(t);
+    row(p.count,p.space,x=>{
+      if (kind === 'spanner') {
+        const y=-D+24;
+        stock=stock.cut(box(x-p.gap/2,-D-1,-1,p.gap,25,t+2)
+          .fuse(cyl(p.gap/2,t+2,[x,y,-1])));
+      } else if (kind === 'brushes') {
+        const y=-D+7+p.hole/2;
+        stock=stock.cut(cyl(p.hole/2,t+2,[x,y,-1])
+          .fuse(box(x-p.gap/2,-D-1,-1,p.gap,8+p.hole/2,t+2)));
+      } else {
+        const radius = kind==='scissors' ? p.gap/2-0.25 : 0.8;
+        stock=stock.cut(xy(p.slot,p.gap,radius,t+2,x,-D+7+p.gap/2,-1));
+      }
+    });
+    return finish(stock,t);
+  }
+  if (kind === 'light' || kind === 'rule' || kind === 'tapeClip') {
+    // Hollow raised seats instead of solid blocks.
+    let stock=pad(4);
+    if (kind === 'light') {
+      const y=-D+6+p.hole/2;
+      stock=stock.fuse(cyl(p.hole/2+2.4,p.rise+1,[0,y,3]))
+        .cut(cyl(p.hole/2,p.rise+2,[0,y,4]))
+        .cut(cyl(3,6,[0,y,-1]));
+    } else {
+      const y=-D+6+p.gap/2;
+      stock=stock.fuse(xy(p.slot+4.8,p.gap+4.8,2.6,p.rise+1,0,y,3));
+      if (kind==='rule') stock=stock.cut(xy(p.slot,p.gap,0.6,p.rise+2,0,y,4));
+      else stock=stock.cut(xy(p.slot,p.gap,1,p.rise+6,0,y,-1));
+    }
+    return finish(stock,p.rise+4);
+  }
+  if (kind === 'punches') {
+    const last=p.hole+(p.count-1)*p.increment;
+    let stock=pad(4);
+    row(p.count,last+6,(x,n)=>{
+      const r=(p.hole+n*p.increment)/2, y=-D+6+last/2;
+      stock=stock.fuse(cyl(r+2,p.rise+1,[x,y,3])).cut(cyl(r,p.rise+2,[x,y,4]));
+    });
+    return finish(stock,p.rise+4);
+  }
+  if (kind === 'drums') {
+    let stock=pad(4);
+    row(p.count,p.hole+10,x=>{
+      const y=-D+8+p.hole/2;
+      let post=cyl(p.hole/2,p.rise+1,[x,y,3]);
+      if(p.hole>=10) post=post.cut(cyl(p.hole/2-2.4,p.rise+1,[x,y,4]));
+      stock=stock.fuse(post);
+    });
+    return finish(stock,p.rise+4);
+  }
+  if (kind === 'phones') {
+    const lip=xy(W-12,6,2,p.rise+1,0,-D+4,5);
+    return finish(pad(6).fuse(lip),6+p.rise);
+  }
   if (['bits', 'allen', 'media', 'bottles', 'deburr', 'tweezer'].includes(kind)) {
     const top = kind === 'media' ? 13 : kind === 'allen' || kind === 'tweezer' ? 8 : p.rise + 3;
     let stock = pad(top);
@@ -374,7 +433,7 @@ function body({ W, H, D, kind, hooks }, p) {
     let rail = xy(W, d, 7, p.shelf, 0, mid, 0);
     for (let n = 0; n < p.count; n++)
       rail = rail.cut(
-        cyl(p.hole / 2, p.shelf + 2, [(n - (p.count - 1) / 2) * (p.hole + p.bridge), mid - 1, -1]),
+        cyl(p.hole / 2, p.shelf + 2, [(n - (p.count - 1) / 2) * (p.hole + p.bridge), mid - 1 - p.setback/2, -1]),
       );
     return rail.chamfer(0.8, (f) => f.inPlane('XY', p.shelf));
   }
@@ -394,10 +453,10 @@ function body({ W, H, D, kind, hooks }, p) {
   if (kind === 'drill') {
     const thick = p.shelf + 3;
     let block = xy(W, d, 7, thick, 0, mid, 0);
-    const step = D - 14;
+    const step = D - 14 - p.setback;
     for (let n = 0; n < p.count; n++) {
       const radius = (p.hole + p.increment * n + p.play) / 2;
-      block = block.cut(cyl(radius, thick, [(n - (p.count - 1) / 2) * step, mid - 1, 3]));
+      block = block.cut(cyl(radius, thick, [(n - (p.count - 1) / 2) * step, mid - 1 - p.setback/2, 3]));
     }
     return block.chamfer(0.45, (f) => f.inPlane('XY', thick));
   }
@@ -408,7 +467,7 @@ function body({ W, H, D, kind, hooks }, p) {
     let comb = xy(W, d, 7, p.shelf, 0, mid, 0);
     for (let n = 0; n < p.count; n++) {
       const x = (n - (p.count - 1) / 2) * step,
-        y = cable ? mid - 1 : -10 - gap / 2;
+        y = cable ? mid - 1 - p.setback/2 : -10 - gap / 2 - p.setback;
       const mouth = box(x - gap / 2, -D - 1, -1, gap, D + y + 1, p.shelf + 2);
       const seat = cyl(gap / 2 + (cable ? 2 : 0), p.shelf + 2, [x, y, -1]);
       comb = comb.cut(mouth.fuse(seat));

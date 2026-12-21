@@ -13,6 +13,7 @@ const files = [
   'mesh',
   'render',
   'inspect',
+  'space',
   'app',
   'measures',
   'mounting',
@@ -26,7 +27,7 @@ const files = [
 const app = files.map(js).join('\n;\n'),
   html = read('src/index.html');
 const icons =
-  'chevron-down undo-2 redo-2 save download x settings-2 circle-help panels-top-left box plus mouse-pointer-2 hand minus scan ruler blocks sliders-horizontal grip-vertical layout-grid rotate-3d chevrons-up-down magnet copy trash-2 check file-plus-2 folder-open layout-template package clipboard-list printer clipboard-check paint-roller keyboard book-open mouse-pointer-click hard-drive shield-check grid-2x2 lock-keyhole move-3d triangle-alert'.split(
+  'link-2 move-vertical scan-line arrow-up-down chevron-down undo-2 redo-2 save download x settings-2 circle-help panels-top-left box plus mouse-pointer-2 hand minus scan ruler blocks sliders-horizontal grip-vertical layout-grid rotate-3d chevrons-up-down magnet copy trash-2 check file-plus-2 folder-open layout-template package clipboard-list printer clipboard-check paint-roller keyboard book-open mouse-pointer-click hard-drive shield-check grid-2x2 lock-keyhole move-3d triangle-alert'.split(
     ' ',
   );
 const ICONS = Object.fromEntries(

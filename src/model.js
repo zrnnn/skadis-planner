@@ -342,7 +342,51 @@ const makerTypes = {
     },
   },
 };
+// The setback moves the working edge away from the backplate and clip paddles.
+const setback = ['Extra reach', 0, 40, 8, 1];
+const tools15 = {
+  spanner: ['Spanner comb', 3, 'open end spanners wrench keys', {
+    count: ['Wrenches', 2, 7, 4], gap: ['Shank slot', 5, 16, 9], space: ['Head spacing', 24, 40, 30],
+  }],
+  scissors: ['Scissor rack', 2, 'shears snips blades', {
+    count: ['Pairs', 1, 3, 2], slot: ['Closed blades', 12, 30, 20], gap: ['Blade stack', 4, 12, 7],
+    space: ['Handle spacing', 50, 90, 66],
+  }],
+  fileRail: ['Needle file rail', 1, 'rasp flat files', {
+    count: ['Files', 2, 8, 5], slot: ['File width', 6, 18, 10], gap: ['File thickness', 3, 9, 5],
+    space: ['Handle spacing', 24, 36, 26],
+  }],
+  light: ['Flashlight dock', 6, 'torch inspection light', {
+    hole: ['Barrel Ø', 16, 48, 28], rise: ['Cup depth', 18, 38, 28],
+  }],
+  punches: ['Punch index', 0, 'pin punches center punch', {
+    count: ['Punches', 2, 8, 5], hole: ['First shaft Ø', 4, 12, 6], increment: ['Diameter step', 0.5, 2, 1, 0.5],
+    rise: ['Seat depth', 8, 22, 16],
+  }],
+  drums: ['Sanding drum posts', 1, 'rotary sander sleeves abrasive', {
+    count: ['Posts', 1, 6, 4], hole: ['Post Ø', 5, 24, 12], rise: ['Post height', 10, 34, 20],
+  }],
+  rule: ['Steel rule stand', 4, 'ruler straightedge scale', {
+    slot: ['Rule width', 12, 60, 32], gap: ['Slot thickness', 2, 8, 4], rise: ['Pocket depth', 18, 40, 32],
+  }],
+  tapeClip: ['Tape measure dock', 3, 'belt clip measuring tape', {
+    slot: ['Clip width', 18, 46, 30], gap: ['Clip opening', 5, 16, 10], rise: ['Rail height', 12, 35, 22],
+  }],
+  phones: ['Headphone saddle', 7, 'ear defenders earmuffs headset', {
+    width: ['Width', 2, 4, 2, 1, '×'], D: ['Reach', 58, 130, 86], rise: ['End lip', 8, 22, 14],
+  }],
+  brushes: ['Brush drying rack', 2, 'paint brushes ferrule handle', {
+    count: ['Brushes', 2, 7, 4], hole: ['Neck Ø', 6, 20, 12], gap: ['Entry width', 3, 5, 4],
+    space: ['Brush spacing', 30, 44, 34],
+  }],
+};
+for (const [k,[name,color,tags,fields]] of Object.entries(tools15)) {
+  if (fields.count) fields.count.push(1, '');
+  makerTypes[k] = {name,color,tags,params:{...fields,...(k==='phones'?{}:{setback}),height:toolHeight}};
+}
 Object.assign(types, makerTypes);
+const extended = ['rack','driver','pliers','cable','drill'];
+for (const k of extended) types[k].params.setback = ['Extra reach',0,40,0];
 const library = Object.keys(types).filter((k) => !['test', 'clip'].includes(k));
 const fitProfiles = {
   Loose: { sidePlay: 0.4, backPlay: 0.6 },
@@ -400,6 +444,32 @@ function dims(item, g) {
   if (Object.hasOwn(makerTypes, k)) {
     const gridWidth = (n) => round(Math.max(2, Math.ceil((n + 2) / g.pitch)) * g.pitch - 2);
     switch (k) {
+      case 'spanner':
+      case 'scissors':
+      case 'fileRail':
+      case 'brushes':
+        W = gridWidth(p.count * p.space + 10);
+        D = (k === 'spanner' ? 42 : k === 'brushes' ? p.hole + 26 : p.gap + 24) + p.setback;
+        break;
+      case 'light':
+        W = gridWidth(p.hole + 16);
+        D = p.hole + 22 + p.setback;
+        break;
+      case 'punches': {
+        const last = p.hole + (p.count-1)*p.increment;
+        W = gridWidth(p.count*(last+6)+10);
+        D = last + 22 + p.setback;
+        break;
+      }
+      case 'drums':
+        W = gridWidth(p.count*(p.hole+10)+10);
+        D = p.hole + 24 + p.setback;
+        break;
+      case 'rule':
+      case 'tapeClip':
+        W = gridWidth(p.slot + 18);
+        D = p.gap + 24 + p.setback;
+        break;
       case 'cordwrap':
         W = gridWidth(p.spacing + p.hole + 16);
         D = p.hole + 38;
@@ -461,6 +531,7 @@ function dims(item, g) {
     W = round(g.pitch * Math.max(2, Math.ceil((p.count * step + 12) / g.pitch)) - 2);
     if (k === 'cable') D = p.hole + 30;
   }
+  if (extended.includes(k)) D += p.setback || 0;
   if (k === 'hammer') W = round(3 * g.pitch - 2);
   if (k === 'gauge') {
     W = round(2 * g.pitch - 2);
@@ -486,8 +557,8 @@ function dims(item, g) {
       anchor: 0,
     };
   if (k === 'test') {
-    W = 32 + (p.bridgeSpan || 0);
-    H = 32;
+    W = 32 + (p.vertical ? 0 : p.bridgeSpan || 0);
+    H = 32 + (p.vertical ? p.bridgeSpan : 0);
     D = g.flat ? 3 : 5.5;
   }
   const maxWidth = k === 'cup' ? W - 22 : W - 21;
@@ -499,6 +570,7 @@ function dims(item, g) {
     span,
     anchor: k === 'drawer' ? 16 : 13,
     ...(k === 'drawer' ? { caseDepth:p.D, binGap:p.play } : {}),
+    ...(k==='test' && p.vertical ? {vertical:true} : {}),
     ...(hooks ? { hooks } : {}),
   };
 }
@@ -636,24 +708,48 @@ function completeSet() {
         result.items.push(i);
       }
   }
-  // Keep the original three groups intact. Place later designs in free slots.
-  for (const kind of library) {
-    if (used.has(kind)) continue;
-    const item = newItem(kind);
+  const parts=[...result.items, ...library.filter(k=>!used.has(k)).map(newItem)];
+  result.items=[];
+  result.boards=[];
+  const height=i=>{const a=access(i,result.grid);return dims(i,result.grid).H+a.above+a.below+a.lift;};
+  for (const item of [...parts].sort((a,b)=>height(b)-height(a))) {
     let placed;
     for (const b of result.boards) {
-      placed = nearest(item, b, b.w / 2, b.h / 2, result);
-      if (placed) break;
+      placed=freeSlot(item,b,result);
+      if(placed) break;
     }
     if (!placed) {
-      const b = { ...newBoard(), x: result.boards.length * 780 };
+      const b = { ...newBoard(), x: result.boards.length * 800 };
       result.boards.push(b);
-      placed = nearest(item, b, b.w / 2, b.h / 2, result);
+      placed=freeSlot(item,b,result);
     }
-    if (!placed) throw Error('Cannot place ' + types[kind].name);
+    if (!placed) throw Error('Cannot place '+types[item.kind].name);
     result.items.push(placed);
   }
+  const order=new Map(parts.map((i,n)=>[i.id,n]));
+  result.items.sort((a,b)=>order.get(a.id)-order.get(b.id));
   return result;
+}
+function toolWall() {
+  const p=empty();
+  p.title='Workshop essentials';
+  const b=p.boards[0];
+  const positions=[['spanner',120,80],
+    ['scissors',310,80],
+    ['fileRail',510,80],
+    ['light',680,150],
+    ['punches',315,380],
+    ['drums',505,305],
+    ['rule',695,510],
+    ['tapeClip',315,490],
+    ['phones',95,345],
+    ['brushes',510,425]];
+  for (const [kind,x,y] of positions) {
+    const item=nearest(newItem(kind),b,x,y,p);
+    if (!item) throw Error('No space for '+kind);
+    p.items.push(item);
+  }
+  return validate(p);
 }
 function drawerWall() {
   const p = empty(), b = p.boards[0] = newBoard(360,560);
@@ -771,7 +867,7 @@ function validate(P) {
   const range = (x, a, b) => Number.isFinite(x) && x >= a && x <= b;
   check(
     P &&
-      P.version === 1 &&
+      P.version === 1 && (P.links===undefined || [0,1,2].includes(P.links)) &&
       (P.printer === undefined ||
         (typeof P.printer === 'string' && Object.hasOwn(printers, P.printer))) &&
       (P.wall === undefined || (typeof P.wall === 'string' && /^#[a-f0-9]{6}$/i.test(P.wall))) &&
@@ -848,7 +944,10 @@ function validate(P) {
         Number.isFinite(i.x) &&
         Number.isFinite(i.y),
     );
+    if(i.access !== undefined) check(i.access && spaceFields.every(([k,,lo,hi])=>
+      Number.isInteger(i.access[k]) && range(i.access[k],lo,hi)), 'Invalid tool clearance');
     const spec = types[i.kind].params;
+    if (extended.includes(i.kind) && !Object.hasOwn(i.p,'setback')) i.p.setback=0;
     // Beta 6 saved single hooks and fixed pairs without bar parameters.
     if (hookKinds.includes(i.kind) && !Object.hasOwn(i.p, 'count') && !Object.hasOwn(i.p, 'spacing'))
       i.p = { count: 1, spacing: spec.spacing[3], ...i.p };
@@ -871,4 +970,80 @@ function extent(P) {
     w: Math.max(...P.boards.map((b) => b.x + b.w)) - x,
     h: Math.max(...P.boards.map((b) => b.y + b.h)) - y,
   };
+}
+
+// Access dimensions are planning estimates, independent of printable geometry.
+// Above/below and side margins are measured from the outside of the holder.
+const spaceFields = [
+  ['above','Above holder',0,800], ['below','Below holder',0,800],
+  ['side','Each side',0,300], ['lift','Lift to remove',0,600],
+  ['near','Back of tool',0,400], ['thick','Tool depth',1,500],
+];
+
+function access(i,g) {
+  if (i.access) return i.access;
+  const {D} = dims(i,g);
+  const preset = {
+    drawer:[0,0,0,0], bin:[0,0,0,50], tray:[0,0,0,40], scoop:[0,0,0,20],
+    shelf:[45,0,0,20], cup:[75,0,0,90], drill:[75,0,0,30], rack:[75,75,0,90],
+    driver:[65,95,0,115], hook:[90,80,10,35], pliers:[100,80,5,30],
+    cable:[10,90,0,10], hammer:[30,240,40,30], gauge:[20,130,15,140],
+    peg:[0,60,8,15], jhook:[0,60,8,25], slope:[0,60,8,20], twin:[0,60,8,15],
+    bits:[0,0,0,25], allen:[30,70,0,90], media:[10,0,0,25], ties:[110,0,0,70],
+    tape:[0,0,0,30], socket:[0,0,0,35], tweezer:[30,50,0,65], plates:[180,0,20,45],
+    scraper:[60,0,0,40], bottles:[50,0,0,45], deburr:[55,0,0,40], pcb:[60,0,0,35],
+    cordwrap:[10,0,8,20], spanner:[0,130,0,25], scissors:[35,105,5,125],
+    fileRail:[45,90,0,105], light:[75,0,0,40], punches:[55,0,0,40],
+    drums:[0,0,0,35], rule:[180,0,0,55], tapeClip:[0,55,10,42],
+    phones:[0,165,32,28], brushes:[20,130,0,20],
+  }[i.kind] || [0,0,0,30];
+  const [above,below,side,lift] = preset;
+  const near = 4+(i.p.setback||0);
+  return {above,below,side,lift,near,thick:Math.max(1,Math.ceil(D-near)+10)};
+}
+function footprint(i,p) {
+  const b=p.boards.find(b=>b.id===i.b), r=bounds(i,p.grid);
+  return {...r,x:b.x+r.x,y:b.y+r.y,near:0,far:dims(i,p.grid).D};
+}
+function toolSpace(i,p,r=footprint(i,p)) {
+  const {above,below,side,lift,near,thick}=access(i,p.grid);
+  return {x:r.x-side,y:r.y-above,w:r.w+2*side,h:r.h+above+below,near,far:near+thick,lift};
+}
+function clashes(p) {
+  const list=p.items.map(i=>{
+    const body=footprint(i,p), tool=toolSpace(i,p,body);
+    return {body,tool,path:{...tool,y:tool.y-tool.lift,h:tool.h+tool.lift}};
+  });
+  const hits=[];
+  const touches=(a,b)=>a.near<b.far && b.near<a.far && overlaps(a,b);
+  for(let n=0;n<list.length;n++) for(let m=n+1;m<list.length;m++) {
+    const a=list[n], b=list[m];
+    if(touches(a.tool,b.body)||touches(b.tool,a.body)||touches(a.tool,b.tool))
+      hits.push([n,m,'Storage']);
+    else {
+      if(touches(a.path,b.body)||touches(a.path,b.tool)) hits.push([n,m,'Lift']);
+      if(touches(b.path,a.body)||touches(b.path,a.tool)) hits.push([m,n,'Lift']);
+    }
+  }
+  return hits;
+}
+
+// Auto placement reserves the full swept volume, while manual placement
+// allows deliberate close packing and reports conflicts instead.
+function freeSlot(item, b, p, x=0, y=0) {
+  const g=p.grid, grid=holes(b,g);
+  const zone=(i)=>{
+    const r=toolSpace(i,p);
+    return {...r, y:r.y-r.lift, h:r.h+r.lift};
+  };
+  const existing=p.items.map(zone);
+  const {span,H,anchor}=dims(item,g);
+  const score=h=>Math.hypot(x-h.x-span/2,y-h.y-H/2+anchor);
+  const list=x||y ? [...grid.list].sort((a,b)=>score(a)-score(b)) : grid.list;
+  for (const h of list) {
+    const candidate={...item,b:b.id,x:h.x,y:h.y};
+    if (!fits(candidate,p,grid)) continue;
+    const r=zone(candidate);
+    if (!existing.some(o=>overlaps(r,o,4))) return candidate;
+  }
 }

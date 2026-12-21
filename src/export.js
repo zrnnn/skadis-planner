@@ -4,16 +4,17 @@ async function exportBridge(span) {
   const g = P.grid,
     link = newItem('test');
   link.p.bridgeSpan = span;
+  if (!bedFits({W:span+32,D:32,H:6},P.printer)) throw Error('Link is too long for this printer.');
   const mesh = await getMesh(newItem('clip'), g);
   const parts = [
-    { name: 'Alignment link ' + span + ' mm', mesh: await getMesh(link, g), group: 'Link' },
+    { name: 'Alignment link ' + span + ' mm', mesh: casePrint(await getMesh(link, g)), group: 'Link' },
   ];
   for (let n = 1; n <= 2; n++)
     parts.push({ name: lockName(g) + ' ' + fitName(g) + ' ' + n, mesh, clip: true, group: 'Link' });
   download(makeProject(parts, P.printer), 'Link-' + span + 'mm.3mf', 'model/3mf');
   modal.close();
 }
-const clipCount = (p) => p.items.reduce((n, i) => n + (dims(i, p.grid).span ? 2 : 1), 0);
+const clipCount = (p) => 2*linksFor(p).length + p.items.reduce((n, i) => n + (dims(i, p.grid).span ? 2 : 1), 0);
 function download(data, name, type = 'application/octet-stream') {
   const url = URL.createObjectURL(new Blob([data], { type })),
     a = document.createElement('a');
@@ -61,6 +62,7 @@ const notice =
 const planText =
   'Coordinates are in mm from the top left, X right and Y down. Board positions use the project origin. Anchors are slot centers relative to each board. Allow space for tools and grips.';
 function plan(p) {
+  const links=linksFor(p);
   const e = extent(p),
     g = p.grid;
   const rect = (r, fill, rx = 4, stroke = '#8e96a4') =>
@@ -170,9 +172,21 @@ function plan(p) {
           ([k, v]) => types[i.kind].params[k][0] + ' ' + fmt(v) + (types[i.kind].params[k][5] ?? ' mm'),
         )
         .join(', ') +
+      (i.access ? '<br>Tool space · '+spaceFields.map(([k,label])=>label+' '+i.access[k]).join(', ')+' mm' : '') +
       '</td><td>' +
       checks(p, i, n) +
       '</td></tr>';
+  }
+  for(const [n,i] of links.entries()) {
+    svg+=rect(i.box,'#525866',5);
+    const position=(pt,index)=>{
+      const b=p.boards[index];
+      return 'P'+(index+1)+' · '+fmt(pt.x-b.x)+' / '+fmt(pt.y-b.y);
+    };
+    for(const pt of [i.first,i.second]) svg+='<circle cx="'+pt.x+'" cy="'+pt.y+'" r="4" fill="white"/>';
+    items+='<tr><th>L'+(n+1)+'</th><td>Board link</td><td>P'+(i.a+1)+' – P'+(i.b+1)+'</td><td>'+
+      position(i.first,i.a)+'<br>'+position(i.second,i.b)+'</td><td>'+i.box.w+' × '+dims(i,g).D+' × '+i.box.h+
+      '</td><td>'+i.span+' mm centers</td><td>'+checks(p,i,n)+'</td></tr>';
   }
   return (
     '<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>' +
@@ -185,9 +199,9 @@ function plan(p) {
     machineLabel(p) +
     ' · 0.4 mm nozzle · Holders 3 walls · Clips 4 walls, 30% gyroid</p>' +
     (p.items.some(i=>i.kind==='drawer') ? '<p>Mini drawers · Print the case on its back and the bin upright. Mount the empty case with both clips before sliding in the bin. No end stop.</p>' : '') +
-    bedWarnings(p) +
+    bedWarnings(p) + accessReport(p) +
     '<div class="printBar"><strong id="doneCount"></strong><progress max="' +
-    Math.max(1, p.items.reduce((n,i)=>n+jobKeys(p,i).length,0)) +
+    Math.max(1, links.length*3+p.items.reduce((n,i)=>n+jobKeys(p,i).length,0)) +
     '"></progress><a href="#jobs">Checklist ↓</a><button id="printNow">Print / PDF</button></div>Overall size ' +
     e.w +
     ' × ' +
@@ -313,6 +327,8 @@ async function exportFiles(mode) {
         for (const [n, i] of p.items.entries())
           parts.push(...holderParts(await getMesh(i, p.grid),baseName(i,n)));
         parts.sort((a,b) => holderGroups.indexOf(a.group) - holderGroups.indexOf(b.group));
+        for(const [n,link] of linksFor(p).entries())
+          parts.push({name:linkName(link,n),group:'Links',mesh:casePrint(await getMesh(link,p.grid))});
         parts.push(...(await clipParts(p)));
       }
       download(
@@ -370,7 +386,12 @@ async function exportFiles(mode) {
       await new Promise((resolve) => setTimeout(resolve, 1));
     }
     if (!modal.open || !progress.isConnected) return;
-    if (p.items.length) files['Clips.3mf'] = makeProject(await clipParts(p), p.printer);
+    for(const [n,link] of linksFor(p).entries()) {
+      const name=linkName(link,n);
+      files['3MF/'+name+'.3mf']=make3mf(casePrint(await getMesh(link,p.grid)),name);
+      files['STEP/'+name+'.step']=await getStep(link,p.grid);
+    }
+    if (clipCount(p)) files['Clips.3mf'] = makeProject(await clipParts(p), p.printer);
     files['Calibration.3mf'] = makeProject(await calibrationParts(p.grid), p.printer);
     download(fflate.zipSync(files), name + '-Print kit.zip', 'application/zip');
     modal.close();

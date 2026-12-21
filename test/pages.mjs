@@ -25,7 +25,7 @@ try {
   await page.locator('#controlHint').waitFor({ state: 'visible', timeout: 2000 });
   await page.screenshot({ path: folder + '/page.png' });
   await button('help').click();
-  assert.equal(await page.locator('.faq summary').count(), 8);
+  assert(await page.locator('.faq summary').count() >= 11);
   await page.locator('.faq summary').last().click();
   await page.screenshot({ path: folder + '/faq.png' });
   await button('close').click();

@@ -66,7 +66,7 @@ try{
  const settings=strFromU8(f['Metadata/model_settings.config']);
  console.log('Complete set', settings.match(/<model_instance>/g).length,'objects', settings.match(/<plate>/g).length,'plates');
  await button('export');const z=unzipSync(await save('bundle','Print-Kit.zip'));
- assert.equal(Object.keys(z).filter(k=>k.endsWith('.step')).length,kinds.length+2);
+ assert.equal(Object.keys(z).filter(k=>k.endsWith('.step')).length,kinds.length+3);
  await page.goto(pathToFileURL(dir+'Complete.html').href);
  if(!isFF)await page.pdf({path:dir+'Complete.pdf',format:'A4',margin:{top:'12mm',bottom:'12mm',left:'12mm',right:'12mm'}});
  assert.deepEqual(errors,[]);

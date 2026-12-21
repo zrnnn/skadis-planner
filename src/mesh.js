@@ -9,7 +9,7 @@ function holderParts(mesh, name) {
     {mesh: mesh.bin, name: name + ' - Bin', group: 'Bins'},
   ];
 }
-const holderGroups = ['Holders', 'Cases', 'Bins'];
+const holderGroups = ['Holders', 'Cases', 'Bins', 'Links'];
 function verifyMesh({ v, f }) {
   let volume = 0;
   const edges = new Map(),

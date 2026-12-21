@@ -21,14 +21,19 @@ function wallPicker() {
   for (const b of $$('[data-wall]')) b.onclick = () => commit({ ...P, wall: b.dataset.wall });
 }
 function oversized(p) {
-  return p.items.map((i, n) => ({ i, n, d: dims(i, p.grid) })).filter(({ d }) => !bedFits(d, p.printer));
+  const parts=p.items.map((i,n)=>({i,n,d:dims(i,p.grid)}));
+  for (const [n,i] of linksFor(p).entries()) {
+    const {W,H,D}=dims(i,p.grid);
+    parts.push({i,n,d:{W,D:H,H:D}});
+  }
+  return parts.filter(({d})=>!bedFits(d,p.printer));
 }
 function bedWarnings(p) {
   const bad = oversized(p);
   return bad.length
     ? '<div class="bedAlert" role="alert"><b>Outside the usable print area</b><br>' +
         bad
-          .map(({ i, n, d }) => esc(baseName(i, n)) + ' · ' + [d.W, d.D, d.H].join(' × ') + ' mm')
+          .map(({ i, n, d }) => esc(i.kind==='test'?linkName(i,n):baseName(i, n)) + ' · ' + [d.W, d.D, d.H].join(' × ') + ' mm')
           .join('<br>') +
         '<br>Resize these parts or select a larger printer.</div>'
     : '';
@@ -87,11 +92,11 @@ function jobKeys(p, i) {
 }
 function cleanProgress(p) {
   if (!p.done?.length) return p;
-  const valid = new Set(p.items.flatMap((i) => jobKeys(p, i)));
+  const valid = new Set([...p.items,...linksFor(p)].flatMap((i) => jobKeys(p, i)));
   return { ...p, done: p.done.filter((id) => valid.has(id)) };
 }
 function checks(p, i, n) {
-  const label = j => i.kind==='drawer' ? ['Case','Bin','Clip 1','Clip 2'][j] : j ? 'Clip '+j : 'Holder';
+  const label = j => i.kind==='drawer' ? ['Case','Bin','Clip 1','Clip 2'][j] : j ? 'Clip '+j : i.kind==='test'?'Link':'Holder';
   return jobKeys(p, i)
     .map(
       (id, j) =>

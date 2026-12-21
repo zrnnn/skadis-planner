@@ -5,7 +5,17 @@ function faqContent() {
     [
       'grid-2x2',
       'How do I start a new wall?',
-      '<a href="https://github.com/zrnnn/skadis-planner/raw/refs/heads/main/examples/STEP-V3.zip" target="_blank" rel="noopener">Download the V3 STEP files</a> for 30 holders, the test seat and six clips. For a full set, choose <b>Complete library</b> from the project menu and export a Bambu Studio project. Print a fit test first. Check each plate in your slicer.<br><br>Click the project name and choose a new wall or an example. Use <b>Dimensions</b> for gaps and wall screw centers. Use <b>+ Board</b> for IKEA sizes, a custom panel or a row of boards. In Front view, drag a holder onto a free slot.',
+      '<a href="https://github.com/zrnnn/skadis-planner/raw/refs/heads/main/examples/STEP-V3.zip" target="_blank" rel="noopener">Download the V3 STEP files</a> for 41 designs, the test seat and six clips. For a full set, choose <b>Complete library</b> from the project menu and export a Bambu Studio project. Print a fit test first. Check each plate in your slicer.<br><br>Click the project name and choose a new wall or an example. Use <b>Dimensions</b> for gaps and wall screw centers. Use <b>+ Board</b> for IKEA sizes, a custom panel or a row of boards. In Front view, drag a holder onto a free slot.',
+    ],
+    [
+      'scan-line',
+      'Will my tools fit?',
+      'Select a holder and open <b>Tool clearance</b>. Enter your tool’s overhang, depth and removal travel in mm. The dashed outline shows lift space. Red boxes indicate potential conflicts with another tool or holder, even across panels. These are rectangular estimates. Check grips, neighboring tools in the same holder, clip access and load capacity separately. Use Extra reach to move the working openings outward on supported racks.',
+    ],
+    [
+      'link-2',
+      'How do I join boards?',
+      'Select the chain icon beside Wall. Choose one or two links per seam. The planner finds available aligned slots on neighboring boards, horizontally or vertically. Check the count after moving holders. Verify hole distances before printing. These links help alignment only. Mount every board independently.',
     ],
     [
       'box',

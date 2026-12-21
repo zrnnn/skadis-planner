@@ -1,10 +1,27 @@
-# Pegboard Workshop · Bibliothek 6
+# Pegboard Workshop · Halter und Passungen
 
 **Browse** öffnet die Galerie. Ein Klick aufs Modell zeigt den Halter in 3D. Über **← Library** geht es zurück zur Suche, mit **+** kommt ein Exemplar auf die aktuelle Wand. Das Seitenmenü unterstützt Drag-and-drop. Suche und Bedienelemente sind englisch.
 
-Vor dem Öffnen eines Beispielprojekts den eigenen Stand speichern. **Maker station** zeigt die zwölf neuen Konstruktionen. **Complete library** enthält alle 28 Standardmodelle genau einmal. Die drei Wände sind ein Katalog. Der Planner prüft den Platz der Halter, die eingesteckten Werkzeuge und den Entnahmeweg musst du zusätzlich berücksichtigen.
+**Complete library** enthält alle 41 Modelle auf vier Platten. **Workshop essentials** zeigt die folgenden zehn Halter. Miss die Werkzeuge an der Stelle, an der sie tatsächlich aufliegen. Die Werte für Öffnungen und Durchmesser sind Innenmaße. Druckspiel bei der Eingabe mit einrechnen.
 
-## Neue Modelle
+| Modell | Worauf es ankommt |
+|---|---|
+| Spanner comb | Der Schaft muss durch die Öffnung passen, der Kopf auf beiden Seiten aufliegen. |
+| Scissor rack | Breite und Dicke der geschlossenen Klingen und Platz für beide Griffe prüfen. |
+| Needle file rail | Schaftquerschnitt und den größten Griffdurchmesser berücksichtigen. |
+| Flashlight dock | Schalter und Gürtelclip am Lampengehäuse mitmessen. |
+| Punch index | Durchmesser und Zuwachs von links nach rechts festlegen. |
+| Sanding drum posts | Pfosten kleiner als die Innenbohrung wählen. |
+| Steel rule stand | Breite und Dicke mit Spiel eingeben. Platz zum Anheben lassen. |
+| Tape measure dock | Der Gürtelclip greift über den vorderen Steg. |
+| Headphone saddle | Die Bügelbreite bestimmt die Tiefe. Platz unter dem Halter für die Ohrmuscheln lassen. |
+| Brush drying rack | Nur Pinsel mit schmalem Hals und breiterer Auflage verwenden. |
+
+## Schubladen
+
+**Drawer cabinet** zeigt sechs Module. Pro Gehäuse zwei Clips montieren und erst dann den Einschub einsetzen. Gehäuse mit der Rückseite auf dem Druckbett drucken. Einschübe stehen auf dem Boden und lassen sich vollständig herausziehen. Zunächst ein Paar mit 0,45 mm Spiel je Seite testen.
+
+## Maker station
 
 | Bereich | Modell | Vor dem Druck prüfen |
 |---|---|---|
@@ -33,19 +50,7 @@ Die folgenden Modelle dienten der Bedarfsermittlung. Geometrie, Maße und Quellt
 | [Kabelbinder](https://polyzon.org/en/model/makerworld/mw-2624911) und [Klebeband](https://3dgo.app/models/makerworld/706399) | Über Modellindizes gefunden. Getrennte Zugriffe für verschiedene Größen. Lizenz am Original nicht geprüft. |
 | [Innensechskantschlüssel](https://3dgo.app/models/makerworld/1834163) und [Rundhalter](https://3dgo.app/models/makerworld/1446424) | Über Modellindizes gefunden. Schlüsselweiten und Durchmesser als veränderliche Größen. Lizenz am Original nicht geprüft. |
 
-## Prüfumfang und offene Punkte
-
-- 120 Varianten im Geometrietest, dazu 96 Stichproben der zwölf neuen Typen. Die Standardmodelle der neuen Serie wurden mit dem Clip in FreeCAD auf Einführen, Drehen und Anschlag geprüft.
-- Komplettset mit 28 Haltern und 53 Clips auf acht Druckplatten. Die erste 3MF-Datei ist ein Bambu-Projekt, das ZIP enthält Einzelgeometrien, STEP, Plan, Passprobe und eine Clipvorlage. Für die komplette Wand die Vorlage entsprechend der Stückliste vervielfältigen.
-- Offline-Slicing mit X1 Carbon, 0,4-mm-Düse und 0,2-mm-Schichten. Im G-Code keine Stützbahnen, einzelne Brücken. Im Protokoll des Komplettsets stehen 84 ZFiller-Meldungen, beim Maker-Set 28. Der Slicer meldete Erfolg. Die Ursache ist offen. Die Schichtvorschau vor dem Druck prüfen.
-- Der erneute Export über die Kommandozeile behielt Namen, Plattenbelegung und Dreieckszahlen bei. Das Grafikfenster konnte bei diesem automatisierten Test nicht initialisiert werden.
-- Keine physische Freigabe. Die Passprobe bleibt identisch zu Beta 4. Keine Belastung mit schweren oder empfindlichen Gegenständen vor einem mechanischen Test. Der Clip besitzt keine Rückdrehsicherung.
-
-Als nächste Erweiterungen bieten sich ein Etikettenhalter für die Fächer, eine abnehmbare Kleinteileschale und eine Aufnahme für kalte Wechsel-Hotends an. Für letztere zuerst die konkreten Hotends vermessen.
-
 ## Schrägbox und Kabelwickler
-
-Die [MakerWorld-Suche nach SKÅDIS, sortiert nach Likes](https://makerworld.com/de/search/models?keyword=skadis&orderBy=likeCount) zeigte beim Abruf [parametrische Behälter und Ablagen](https://makerworld.com/de/models/799571-ikea-skadis-add-ons-parametric-bins-and-shelves) mit rund 33.600 Likes und einen [Kabelwickler](https://makerworld.com/de/models/1462919-ergonomic-cable-winder) mit rund 13.700 Likes. Eigene CAD-Konstruktionen ohne importierte Modellgeometrie.
 
 - **Sloped parts bin** hat eine niedrige Entnahmekante und hohe Seiten am Board. Für Schrauben und Muttern die vordere Kante so wählen, dass sich das kleinste Teil gut greifen lässt.
 - **Cable winder** hat zwei hohle Trommeln mit ausgestelltem Rand. Der Trommeldurchmesser bestimmt den inneren Biegeradius des Kabels. Den Mindestbiegeradius des Kabelherstellers einhalten.
