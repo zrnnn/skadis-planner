@@ -16,9 +16,11 @@ I wanted to see how my SKÅDIS wall would look before printing a pile of holders
 
 ## Print a fit test first
 
+![Cam V5 with the screwdriver slot and rear locking wings](docs/cam-v5.jpg)
+
 Measure the board, choose **Grid & fit**, enter its thickness and click **Apply**. Download **Export → Fit test** and print at 100% in your chosen material.
 
-Try **M (Mid)** first. Hold the test seat against the board, insert the clip vertically and turn it a quarter turn by hand. If it binds, try **L (Loose)**. If the seat wobbles, try **T (Tight)**. Mid worked on my printer and Tight was perfect. Pick the easiest one that holds snugly on yours.
+Try **M (Mid)** first. Hold the test seat against the board, insert the clip vertically and turn it a quarter turn by hand. If it binds, try **L (Loose)**. If the seat wobbles, try **T (Tight)**. Cam V5 closes each V4 gap by another 0.10 mm. When upgrading, try Loose first. A small flat screwdriver can help turn the grip by hand. Never force a clip. Pick the easiest one that holds snugly on yours.
 
 Set your fit in **Grid & fit** and apply it before exporting. Already printed the holders? Use **Export → Clip plates** to replace just the clips.
 
@@ -26,9 +28,9 @@ Set your fit in **Grid & fit** and apply it before exporting. Already printed th
 
 Choose your printer, export a Bambu Studio project and slice it again with your actual printer and filament settings. Check the first holder on your wall before printing the rest. The clip plates use four walls and 30% gyroid. Use **Plan** to check off prints and **Save** for an editable JSON backup.
 
-- [Painted SKÅDIS fit test](examples/Painted-V3.3mf) · [Unpainted SKÅDIS fit test](examples/Unpainted-V3.3mf)
+- [Painted SKÅDIS fit test](examples/Painted-V5.3mf) · [Unpainted SKÅDIS fit test](examples/Unpainted-V5.3mf)
 - [Ten workshop holders](examples/Workshop.3mf) · [All 41 designs](examples/SKADIS-41.3mf) · [Editable layout](examples/Complete.json)
-- [STEP files for CAD](examples/STEP-V3.zip) · [Individual 3MF files and print plan](examples/Print-Kit-V3.zip)
+- [STEP files for CAD](examples/STEP-V5.zip) · [Individual 3MF files and print plan](examples/Print-Kit-V5.zip)
 
 The example projects use Mid clips for a 5.2 mm painted board. The designs have no tested load rating.
 

@@ -31,3 +31,18 @@ export function checkOverhang({ v, f }) {
   }
   if (area > 0.001) throw Error(JSON.stringify({ area, where }));
 }
+
+// Permit only the closed roof of the driver slot, at the exact design height.
+export function checkSlottedClip(mesh, g) {
+  const z = (g.slotW/2 - g.sidePlay)*Math.cos(Math.PI/8) + 0.7;
+  let area = 0;
+  const f = mesh.f.filter(face => {
+    const pts = face.map(i => mesh.v[i]);
+    if (!pts.every(([x,y,h]) => Math.abs(h-z)<1e-5 && Math.abs(x)<=3.20001 && y>=-5.00001 && y<=-2.99999)) return true;
+    const [a,b,c] = pts;
+    area += ((b[1]-a[1])*(c[0]-a[0])-(b[0]-a[0])*(c[1]-a[1]))/2;
+    return false;
+  });
+  if (Math.abs(area-12.8)>1e-4) throw Error('Incorrect slot roof: '+area);
+  checkOverhang({v:mesh.v,f});
+}

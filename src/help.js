@@ -5,7 +5,7 @@ function faqContent() {
     [
       'grid-2x2',
       'How do I start a new wall?',
-      '<a href="https://github.com/zrnnn/skadis-planner/raw/refs/heads/main/examples/STEP-V3.zip" target="_blank" rel="noopener">Download the V3 STEP files</a> for 41 designs, the test seat and six clips. For a full set, choose <b>Complete library</b> from the project menu and export a Bambu Studio project. Print a fit test first. Check each plate in your slicer.<br><br>Click the project name and choose a new wall or an example. Use <b>Dimensions</b> for gaps and wall screw centers. Use <b>+ Board</b> for IKEA sizes, a custom panel or a row of boards. In Front view, drag a holder onto a free slot.',
+      '<a href="https://github.com/zrnnn/skadis-planner/raw/refs/heads/main/examples/STEP-V5.zip" target="_blank" rel="noopener">Download the V5 STEP files</a> for 41 designs, the test seat and six clips. For a full set, choose <b>Complete library</b> from the project menu and export a Bambu Studio project. Print a fit test first. Check each plate in your slicer.<br><br>Click the project name and choose a new wall or an example. Use <b>Dimensions</b> for gaps and wall screw centers. Use <b>+ Board</b> for IKEA sizes, a custom panel or a row of boards. In Front view, drag a holder onto a free slot.',
     ],
     [
       'scan-line',

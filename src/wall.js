@@ -273,7 +273,7 @@ function installed(body, item, g, key = meshKey(newItem('clip'), g)) {
 function mountAt(body, clip, item, g, angle) {
   const { H, span, anchor } = dims(item, g);
   const model = { v: body.v.slice(), f: body.f.slice(), clipStart: body.v.length, bin: body.bin, clip };
-  const half = Math.max(...clip.v.map((p) => p[2])) / 2;
+  const half = (g.slotW / 2 - g.sidePlay) * Math.cos(Math.PI / 8);
   for (const dx of span ? [-span / 2, span / 2] : [0]) {
     const x = item.p.vertical ? 0 : dx;
     const base = model.v.length,

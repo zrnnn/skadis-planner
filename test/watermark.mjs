@@ -1,4 +1,4 @@
-import { checkOverhang } from './overhang.mjs';
+import { checkSlottedClip, checkOverhang } from './overhang.mjs';
 import fs from 'node:fs';
 import init from 'replicad-opencascadejs';
 import { setOC, measureVolume } from 'replicad';
@@ -25,7 +25,7 @@ for (const flat of [true, false]) {
     const solid = generate(spec),
       mesh = triangulate(solid);
     console.log(flat, kind, slotW, mesh.v.length);
-    checkOverhang(mesh);
+    if (flat && kind === 'clip') checkSlottedClip(mesh,spec.g); else checkOverhang(mesh);
     if (Math.abs(verifyMesh(mesh) / measureVolume(solid) - 1) > 0.005) throw Error('Volume');
     if (mesh.v.filter((v) => Math.abs(v[1] + 0.4) < 1e-5).length < 10) throw Error('Missing engraving');
     solid.delete();

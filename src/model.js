@@ -393,14 +393,14 @@ const fitProfiles = {
   Mid: { sidePlay: 0.3, backPlay: 0.4 },
   Tight: { sidePlay: 0.2, backPlay: 0.2 },
 };
-// Keep the V2 Tight insertion envelope. Only the two bearing lands move.
+// V5 uses a 0.10 mm larger spindle and 0.30 mm more cam lift than V3.
 const camFits = {
-  Loose: { sidePlay: 0.2, backPlay: 0.2, camLift: 0 },
-  Mid: { sidePlay: 0.2, backPlay: 0.2, camLift: 0.1 },
-  Tight: { sidePlay: 0.2, backPlay: 0.2, camLift: 0.2 },
+  Loose: { sidePlay: 0.15, backPlay: 0.2, camLift: 0 },
+  Mid: { sidePlay: 0.15, backPlay: 0.2, camLift: 0.1 },
+  Tight: { sidePlay: 0.15, backPlay: 0.2, camLift: 0.2 },
 };
 const hasCam = g => g.flat && g.boardT >= 2;
-const lockedGap = g => g.boardT + 2 + 0.6 * g.backPlay - 0.41 - (g.camLift ?? 0);
+const lockedGap = g => g.boardT + 2 + 0.6 * g.backPlay - 0.71 - (g.camLift ?? 0);
 const metalFits = {
   Loose: { sidePlay: 0.4, backPlay: 0.4 },
   Mid: { sidePlay: 0.3, backPlay: 0.3 },
@@ -551,8 +551,8 @@ function dims(item, g) {
   if (k === 'clip')
     return {
       W: hasCam(g) ? 20.2 : g.flat ? 20.09 : 17.4,
-      D: (hasCam(g) ? 10.8 : g.flat ? 10 : 13.5) + g.boardT + g.backPlay,
-      H: (g.slotW - 2 * g.sidePlay) * Math.cos(Math.PI / 8),
+      D: (hasCam(g) ? 12 : g.flat ? 10 : 13.5) + g.boardT + g.backPlay,
+      H: hasCam(g) ? Math.max(7.2, g.slotW + 1.2) : (g.slotW - 2 * g.sidePlay) * Math.cos(Math.PI / 8),
       span: 0,
       anchor: 0,
     };

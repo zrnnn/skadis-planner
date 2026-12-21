@@ -39,7 +39,7 @@ function gridDialog(g) {
         '<button type="button" data-fit="' + name + '"><b>' + name[0] + ' · ' + name +
         '</b><small>' + ({ Loose: 'More room', Mid: 'Start here', Tight: 'Less play' })[name] + '</small></button>',
       ).join('') +
-      '</div><p>Print <b>Export → Fit test</b> first. Start with <b>M</b>. Try <b>L</b> if it binds or <b>T</b> if it wobbles. The clip should tighten by hand in a quarter-turn. Never force it.</p><p id="camNote">V3 Loose matches the old V2 Tight fit. Mid and Tight close the gap by another 0.10 and 0.20 mm respectively.</p></div>' +
+      '</div><p>Print <b>Export → Fit test</b> first. Start with <b>M</b>. Try <b>L</b> if it binds or <b>T</b> if it wobbles. The clip should tighten by hand in a quarter-turn. Never force it.</p><p id="camNote">Cam V5 is 0.10 mm tighter than V4. Try Loose first when upgrading. The slot accepts a small flat blade. Never force the grip.</p></div>' +
       '<details class="gridAdvanced"><summary>Advanced grid &amp; clip settings</summary>' +
       '<label class="check"><input type="checkbox" id="flatLock" ' +
       (g.flat ? 'checked' : '') +
@@ -78,7 +78,7 @@ function gridDialog(g) {
     const active = fitName(current);
     const gap = lockedGap(current);
     $('#fitLabel').textContent = active + (!mount.flat ? ' · Compact V3' : mount.boardT >= 2 && Number.isFinite(gap)
-      ? ' · Cam V3 · ' + gap.toFixed(2) + ' mm locked gap' : '');
+      ? ' · Cam V5 · ' + gap.toFixed(2) + ' mm locked gap' : '');
     for (const b of $$('[data-fit]')) b.setAttribute('aria-pressed', String(b.dataset.fit === active));
   };
   for (const b of $$('[data-fit]'))
@@ -561,13 +561,13 @@ async function previewLock() {
     i = newItem('test');
   dialog(
     (g.flat ? 'Flat T · ' : 'Compact Twist-Lock · ') + fitName(g),
-    '<p>Insert vertically, then turn clockwise until the grip meets the stop.</p>' +
+    '<p>Insert vertically and turn clockwise to the stop. Use light hand pressure only.</p>' +
       '<canvas id="keyView" width="800" height="470" aria-label="Mount and quarter-turn grip"></canvas>' +
       '<div class="row"><label for="keyAngle">Turn angle</label><strong id="degrees">90°</strong></div>' +
       '<input type="range" id="keyAngle" min="0" max="90" value="90" style="--pct:100%">' +
       '<div class="row"><span>Insert</span><span>Locked</span></div>' +
       (g.flat
-        ? '<p>2 mm seat · 1 mm recess · ' + (hasCam(g) ? '2.8' : '2') + ' mm exposed grip.'
+        ? '<p>2 mm seat · 1 mm recess · ' + (hasCam(g) ? '4' : '2') + ' mm exposed grip.'
         : '<p>3 mm seat · 2.5 mm recess · 5 mm exposed grip.') +
       ' Prototype without a detent. Check the fit before use.</p>' +
       '<div class="error"></div>' +

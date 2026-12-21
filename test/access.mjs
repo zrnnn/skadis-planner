@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
 import { unzipSync, strFromU8 } from 'fflate';
-const dir = process.argv.includes('--firefox') ? 'work/drawers-firefox/' : 'work/b15/';
+const dir = process.argv.includes('--firefox') ? 'work/drawers-firefox/' : 'work/v5/';
 await fs.mkdir(dir, { recursive: true });
 const isFF = process.argv.includes('--firefox');
 const browser = await (isFF ? firefox : chromium).launch({

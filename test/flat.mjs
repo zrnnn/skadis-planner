@@ -1,4 +1,4 @@
-import { checkOverhang, checkDrawer } from './overhang.mjs';
+import { checkSlottedClip, checkOverhang, checkDrawer } from './overhang.mjs';
 import fs from 'node:fs';
 import init from 'replicad-opencascadejs';
 import { setOC, measureVolume } from 'replicad';
@@ -10,7 +10,7 @@ const { camFits, library, newItem, gridDefault, cadSpec, verifyMesh } = new Func
     ';return {camFits,library,newItem,gridDefault,cadSpec,verifyMesh}',
 )();
 function checkCam(mesh, fit, boardT) {
-  const gap = boardT + 2 - { Loose: 0.29, Mid: 0.39, Tight: 0.49 }[fit];
+  const gap = boardT + 2 - { Loose: 0.59, Mid: 0.69, Tight: 0.79 }[fit];
   for (const sign of [-1, 1]) {
     const land = mesh.v.filter(([x, y]) => sign * x > 2.5 && y > 2);
     if (Math.abs(Math.min(...land.map(v => v[1])) - gap) > 1e-5)
@@ -28,7 +28,7 @@ for (const k of [...Object.keys(camFits), 'test', ...library]) {
         mesh.bin = drawerMesh(spec);
         verifyMesh(mesh.bin);
         checkDrawer(mesh);
-      } else checkOverhang(mesh);
+      } else if (camFits[k]) checkSlottedClip(mesh,spec.g); else checkOverhang(mesh);
   if (camFits[k]) checkCam(mesh, k, gridDefault.boardT);
   if (Math.abs(verifyMesh(mesh) / measureVolume(solid) - 1) > 0.005) throw Error('Volume');
   console.log(k, mesh.v.length, solid.boundingBox.bounds);
@@ -51,7 +51,7 @@ for (const [k, fit] of Object.entries(metalFits)) {
 for (const [k, fit] of Object.entries(camFits)) {
   const solid = generate(cadSpec(newItem('clip'), { ...gridDefault, flat: true, boardT: 4.77, ...fit }));
   const mesh = triangulate(solid);
-  checkOverhang(mesh);
+  checkSlottedClip(mesh,{...gridDefault,...fit});
   verifyMesh(mesh);
   checkCam(mesh, k, 4.77);
   fs.writeFileSync(dir + '/raw-' + k + '-std.step', new Uint8Array(await solid.blobSTEP().arrayBuffer()));

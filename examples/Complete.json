@@ -13,7 +13,7 @@
     "slotW": 5,
     "slotH": 15,
     "boardT": 5.2,
-    "sidePlay": 0.2,
+    "sidePlay": 0.15,
     "backPlay": 0.2,
     "short": true,
     "blocked": true,
@@ -22,7 +22,7 @@
   },
   "boards": [
     {
-      "id": "lut9g8mc4",
+      "id": "r8kr9xh77",
       "w": 760,
       "h": 560,
       "x": 0,
@@ -30,7 +30,7 @@
       "tone": "white"
     },
     {
-      "id": "gn81hi6ht",
+      "id": "qquvahzev",
       "w": 760,
       "h": 560,
       "x": 800,
@@ -38,7 +38,7 @@
       "tone": "white"
     },
     {
-      "id": "71cqngdo6",
+      "id": "t23lw479i",
       "w": 760,
       "h": 560,
       "x": 1600,
@@ -46,7 +46,7 @@
       "tone": "white"
     },
     {
-      "id": "k757ddc6h",
+      "id": "clwl5zxtu",
       "w": 760,
       "h": 560,
       "x": 2400,
@@ -56,7 +56,7 @@
   ],
   "items": [
     {
-      "id": "ivktfbzfl",
+      "id": "io7ouc8l0",
       "kind": "plates",
       "p": {
         "width": 5,
@@ -66,12 +66,12 @@
         "height": 3
       },
       "color": "#90a7b3",
-      "b": "lut9g8mc4",
+      "b": "r8kr9xh77",
       "x": 420,
       "y": 440
     },
     {
-      "id": "1b1i3e37v",
+      "id": "uyr2einrg",
       "kind": "ties",
       "p": {
         "count": 3,
@@ -80,12 +80,12 @@
         "height": 3
       },
       "color": "#92a992",
-      "b": "lut9g8mc4",
+      "b": "r8kr9xh77",
       "x": 660,
       "y": 320
     },
     {
-      "id": "aa6ly8x6v",
+      "id": "lh2uddr4u",
       "kind": "tape",
       "p": {
         "count": 3,
@@ -94,12 +94,12 @@
         "height": 3
       },
       "color": "#d18464",
-      "b": "71cqngdo6",
+      "b": "t23lw479i",
       "x": 500,
       "y": 360
     },
     {
-      "id": "npx8wyvkj",
+      "id": "1zzntflm2",
       "kind": "pcb",
       "p": {
         "count": 5,
@@ -109,12 +109,12 @@
         "height": 2
       },
       "color": "#525866",
-      "b": "71cqngdo6",
+      "b": "t23lw479i",
       "x": 500,
       "y": 240
     },
     {
-      "id": "ncuoyq6ek",
+      "id": "netmontfz",
       "kind": "scraper",
       "p": {
         "gap": 60,
@@ -123,12 +123,12 @@
         "height": 3
       },
       "color": "#525866",
-      "b": "71cqngdo6",
+      "b": "t23lw479i",
       "x": 240,
       "y": 20
     },
     {
-      "id": "mi0t44tm8",
+      "id": "n9rayo6dz",
       "kind": "bottles",
       "p": {
         "count": 3,
@@ -137,12 +137,12 @@
         "height": 3
       },
       "color": "#92a992",
-      "b": "71cqngdo6",
+      "b": "t23lw479i",
       "x": 360,
       "y": 20
     },
     {
-      "id": "e62teofdf",
+      "id": "j6zldkjpx",
       "kind": "deburr",
       "p": {
         "hole": 17,
@@ -152,12 +152,12 @@
         "height": 3
       },
       "color": "#66b6a1",
-      "b": "71cqngdo6",
+      "b": "t23lw479i",
       "x": 520,
       "y": 20
     },
     {
-      "id": "65q8dizsw",
+      "id": "xzef712tl",
       "kind": "media",
       "p": {
         "usb": 4,
@@ -167,12 +167,12 @@
         "height": 2
       },
       "color": "#66b6a1",
-      "b": "71cqngdo6",
+      "b": "t23lw479i",
       "x": 360,
       "y": 380
     },
     {
-      "id": "tkcka5f3t",
+      "id": "uvl29i4lq",
       "kind": "bits",
       "p": {
         "count": 8,
@@ -183,12 +183,12 @@
         "height": 2
       },
       "color": "#90a7b3",
-      "b": "k757ddc6h",
+      "b": "clwl5zxtu",
       "x": 40,
       "y": 140
     },
     {
-      "id": "qva8e5xp6",
+      "id": "d8vzo9x6k",
       "kind": "allen",
       "p": {
         "count": 7,
@@ -198,12 +198,12 @@
         "height": 2
       },
       "color": "#dcb670",
-      "b": "gn81hi6ht",
+      "b": "qquvahzev",
       "x": 420,
       "y": 320
     },
     {
-      "id": "geu57qef6",
+      "id": "5d02sbaka",
       "kind": "socket",
       "p": {
         "count": 5,
@@ -213,12 +213,12 @@
         "height": 2
       },
       "color": "#dcb670",
-      "b": "k757ddc6h",
+      "b": "clwl5zxtu",
       "x": 320,
       "y": 20
     },
     {
-      "id": "edssmr9zl",
+      "id": "v5n593dmz",
       "kind": "tweezer",
       "p": {
         "count": 5,
@@ -227,12 +227,12 @@
         "height": 2
       },
       "color": "#d18464",
-      "b": "71cqngdo6",
+      "b": "t23lw479i",
       "x": 80,
       "y": 20
     },
     {
-      "id": "gvb7iw2kz",
+      "id": "dhd3pw3sx",
       "kind": "drill",
       "p": {
         "count": 8,
@@ -244,12 +244,12 @@
         "setback": 0
       },
       "color": "#90a7b3",
-      "b": "71cqngdo6",
+      "b": "t23lw479i",
       "x": 200,
       "y": 260
     },
     {
-      "id": "7v03wog8d",
+      "id": "rm1cslbw4",
       "kind": "cable",
       "p": {
         "count": 4,
@@ -259,12 +259,12 @@
         "setback": 0
       },
       "color": "#66b6a1",
-      "b": "71cqngdo6",
+      "b": "t23lw479i",
       "x": 40,
       "y": 180
     },
     {
-      "id": "oorkdzf98",
+      "id": "n05bdrrmg",
       "kind": "pliers",
       "p": {
         "count": 4,
@@ -275,12 +275,12 @@
         "setback": 0
       },
       "color": "#d18464",
-      "b": "lut9g8mc4",
+      "b": "r8kr9xh77",
       "x": 260,
       "y": 400
     },
     {
-      "id": "e0w77npme",
+      "id": "prrk2m6m0",
       "kind": "hammer",
       "p": {
         "gap": 34,
@@ -289,12 +289,12 @@
         "height": 2
       },
       "color": "#525866",
-      "b": "lut9g8mc4",
+      "b": "r8kr9xh77",
       "x": 80,
       "y": 20
     },
     {
-      "id": "g1pvrflea",
+      "id": "dan7bxi4k",
       "kind": "gauge",
       "p": {
         "gap": 22,
@@ -303,12 +303,12 @@
         "height": 2
       },
       "color": "#92a992",
-      "b": "lut9g8mc4",
+      "b": "r8kr9xh77",
       "x": 280,
       "y": 20
     },
     {
-      "id": "z3cuvlyhu",
+      "id": "8q6wok9tk",
       "kind": "hook",
       "p": {
         "D": 58,
@@ -318,12 +318,12 @@
         "rise": 28
       },
       "color": "#90a7b3",
-      "b": "lut9g8mc4",
+      "b": "r8kr9xh77",
       "x": 100,
       "y": 480
     },
     {
-      "id": "4jhjt7acn",
+      "id": "xxjb25neo",
       "kind": "peg",
       "p": {
         "count": 1,
@@ -333,12 +333,12 @@
         "height": 2
       },
       "color": "#dcb670",
-      "b": "lut9g8mc4",
+      "b": "r8kr9xh77",
       "x": 680,
       "y": 460
     },
     {
-      "id": "6q58uu6k8",
+      "id": "jqyysswim",
       "kind": "jhook",
       "p": {
         "count": 1,
@@ -349,12 +349,12 @@
         "rise": 24
       },
       "color": "#d18464",
-      "b": "lut9g8mc4",
+      "b": "r8kr9xh77",
       "x": 40,
       "y": 380
     },
     {
-      "id": "rc59rillq",
+      "id": "68k3y4mm9",
       "kind": "slope",
       "p": {
         "count": 1,
@@ -365,12 +365,12 @@
         "rise": 12
       },
       "color": "#90a7b3",
-      "b": "lut9g8mc4",
+      "b": "r8kr9xh77",
       "x": 200,
       "y": 380
     },
     {
-      "id": "j4dp7iorv",
+      "id": "7ayt8dmlx",
       "kind": "twin",
       "p": {
         "count": 1,
@@ -381,12 +381,12 @@
         "rise": 18
       },
       "color": "#66b6a1",
-      "b": "gn81hi6ht",
+      "b": "qquvahzev",
       "x": 620,
       "y": 480
     },
     {
-      "id": "3y7bwc5kc",
+      "id": "vdysglqhf",
       "kind": "bin",
       "p": {
         "width": 4,
@@ -396,12 +396,12 @@
         "dividers": 2
       },
       "color": "#92a992",
-      "b": "71cqngdo6",
+      "b": "t23lw479i",
       "x": 180,
       "y": 400
     },
     {
-      "id": "5ndlw6phz",
+      "id": "cwn4gb22c",
       "kind": "rack",
       "p": {
         "count": 6,
@@ -412,12 +412,12 @@
         "setback": 0
       },
       "color": "#dcb670",
-      "b": "gn81hi6ht",
+      "b": "qquvahzev",
       "x": 280,
       "y": 20
     },
     {
-      "id": "sw2e9bk0j",
+      "id": "pabn59cr7",
       "kind": "cup",
       "p": {
         "width": 2,
@@ -425,12 +425,12 @@
         "wall": 2.4
       },
       "color": "#d18464",
-      "b": "gn81hi6ht",
+      "b": "qquvahzev",
       "x": 700,
       "y": 80
     },
     {
-      "id": "z82tee64i",
+      "id": "gal35k98o",
       "kind": "tray",
       "p": {
         "width": 5,
@@ -441,12 +441,12 @@
         "wall": 4
       },
       "color": "#66b6a1",
-      "b": "k757ddc6h",
+      "b": "clwl5zxtu",
       "x": 80,
       "y": 20
     },
     {
-      "id": "k20duitxq",
+      "id": "kry6ttwjt",
       "kind": "shelf",
       "p": {
         "width": 5,
@@ -455,12 +455,12 @@
         "wall": 4
       },
       "color": "#f1f0eb",
-      "b": "k757ddc6h",
+      "b": "clwl5zxtu",
       "x": 240,
       "y": 180
     },
     {
-      "id": "6vyvkq3vt",
+      "id": "5p9sve7r0",
       "kind": "driver",
       "p": {
         "count": 5,
@@ -471,12 +471,12 @@
         "setback": 0
       },
       "color": "#525866",
-      "b": "lut9g8mc4",
+      "b": "r8kr9xh77",
       "x": 400,
       "y": 20
     },
     {
-      "id": "xgp4kx2gw",
+      "id": "5y67is6rh",
       "kind": "drawer",
       "p": {
         "width": 2,
@@ -486,12 +486,12 @@
         "dividers": 0
       },
       "color": "#86c6ed",
-      "b": "gn81hi6ht",
+      "b": "qquvahzev",
       "x": 20,
       "y": 480
     },
     {
-      "id": "bczsnfjpo",
+      "id": "167hv6l5e",
       "kind": "scoop",
       "p": {
         "width": 3,
@@ -501,12 +501,12 @@
         "wall": 1.6
       },
       "color": "#66b6a1",
-      "b": "71cqngdo6",
+      "b": "t23lw479i",
       "x": 40,
       "y": 380
     },
     {
-      "id": "b7ndbvq4f",
+      "id": "mpz8i6ub2",
       "kind": "cordwrap",
       "p": {
         "spacing": 76,
@@ -515,12 +515,12 @@
         "height": 3
       },
       "color": "#dcb670",
-      "b": "71cqngdo6",
+      "b": "t23lw479i",
       "x": 660,
       "y": 360
     },
     {
-      "id": "22nsefce5",
+      "id": "i9cs1bls1",
       "kind": "spanner",
       "p": {
         "count": 4,
@@ -530,12 +530,12 @@
         "height": 2
       },
       "color": "#dcb670",
-      "b": "gn81hi6ht",
+      "b": "qquvahzev",
       "x": 620,
       "y": 240
     },
     {
-      "id": "7h38uyv5s",
+      "id": "ojzj74jpc",
       "kind": "scissors",
       "p": {
         "count": 2,
@@ -546,12 +546,12 @@
         "height": 2
       },
       "color": "#66b6a1",
-      "b": "gn81hi6ht",
+      "b": "qquvahzev",
       "x": 80,
       "y": 20
     },
     {
-      "id": "d008323c6",
+      "id": "zftcgllm9",
       "kind": "fileRail",
       "p": {
         "count": 5,
@@ -562,12 +562,12 @@
         "height": 2
       },
       "color": "#d18464",
-      "b": "gn81hi6ht",
+      "b": "qquvahzev",
       "x": 520,
       "y": 20
     },
     {
-      "id": "rveqkybd3",
+      "id": "220g23iki",
       "kind": "light",
       "p": {
         "hole": 28,
@@ -576,12 +576,12 @@
         "height": 2
       },
       "color": "#525866",
-      "b": "71cqngdo6",
+      "b": "t23lw479i",
       "x": 680,
       "y": 60
     },
     {
-      "id": "yn4zm4zj6",
+      "id": "vc363efxn",
       "kind": "punches",
       "p": {
         "count": 5,
@@ -592,12 +592,12 @@
         "height": 2
       },
       "color": "#92a992",
-      "b": "71cqngdo6",
+      "b": "t23lw479i",
       "x": 620,
       "y": 240
     },
     {
-      "id": "0yah1ud3q",
+      "id": "79pg4h4ky",
       "kind": "drums",
       "p": {
         "count": 4,
@@ -607,12 +607,12 @@
         "height": 2
       },
       "color": "#d18464",
-      "b": "k757ddc6h",
+      "b": "clwl5zxtu",
       "x": 520,
       "y": 20
     },
     {
-      "id": "ybdyb4gm5",
+      "id": "0z3h2tm32",
       "kind": "rule",
       "p": {
         "slot": 32,
@@ -622,12 +622,12 @@
         "height": 2
       },
       "color": "#90a7b3",
-      "b": "lut9g8mc4",
+      "b": "r8kr9xh77",
       "x": 640,
       "y": 20
     },
     {
-      "id": "jhbuwx6lu",
+      "id": "wqjaylc3b",
       "kind": "tapeClip",
       "p": {
         "slot": 30,
@@ -637,12 +637,12 @@
         "height": 2
       },
       "color": "#dcb670",
-      "b": "71cqngdo6",
+      "b": "t23lw479i",
       "x": 380,
       "y": 200
     },
     {
-      "id": "6tf30asue",
+      "id": "27miid4qd",
       "kind": "phones",
       "p": {
         "width": 2,
@@ -651,12 +651,12 @@
         "height": 2
       },
       "color": "#86c6ed",
-      "b": "gn81hi6ht",
+      "b": "qquvahzev",
       "x": 280,
       "y": 220
     },
     {
-      "id": "gy9mvqs03",
+      "id": "gzj9lyyh3",
       "kind": "brushes",
       "p": {
         "count": 4,
@@ -667,7 +667,7 @@
         "height": 2
       },
       "color": "#66b6a1",
-      "b": "gn81hi6ht",
+      "b": "qquvahzev",
       "x": 40,
       "y": 260
     }

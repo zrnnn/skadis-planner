@@ -63,21 +63,21 @@ Die Ränder geben das Mindestmaß bis zur Lochmitte an. Bei 20 mm und dem vorein
 - Die einstellbaren Wandstärken von Box, Schale, Becher und Regal folgen einem 0,4-mm-Raster. Box und Becher beginnen bei 1,2 mm, Standard 2,4 mm. Trennwände sind bis zu 1,6 mm dick. Beim Öffnen alter Dateien werden Zwischenwerte auf unterstützte Stärken gerundet. Die tatsächlich erzeugten Bahnen können je nach Kontur, Schichthöhe und Slicer abweichen. Funktionsmaße von Clip und Aufnahme bleiben erhalten.
 - Die Gravur liegt 0,4 mm tief in der Rückseite. Halter, Verbinder und Testaufnahme tragen den vereinfachten Schriftzug. Der Clip trägt ein Z auf der Innenseite des Griffs. Die sichtbare L/M/T-Prägung kennzeichnet weiterhin die Passung. Lesbarkeit, Belastbarkeit und Passung sind nicht physisch getestet.
 
-## Flat T Cam V3 und BRÄNNBOLL
+## Flat T Cam V5 und BRÄNNBOLL
 
 **Grid & fit → Flat T** ist bei neuen Projekten aktiv. Bestehende Projekte ohne diese Einstellung behalten Compact V3. Für einen Wechsel Halter und Clips passend zueinander drucken. Das Profil gilt für das ganze Projekt. Bei verschiedenen Plattenstärken getrennte Projekte anlegen.
 
-**Export → Fit test** erzeugt die gemeinsame Aufnahme und drei gravierte Clips. M zuerst probieren. Bei Widerstand L, bei Spiel T testen. Senkrecht einsetzen und ohne Gewalt um 90° im Uhrzeigersinn drehen. Der abgerundete SKÅDIS-Griff ist 20,2 mm breit und 3,8 mm tief. Er steht 2,8 mm vor. Es gibt einen Anschlag, keine Rastung. Freiraum hinter der Platte mindestens 5 mm plus rückseitiges Spiel. Die Aufnahme auf der schmalen Kante gegebenenfalls mit Brim drucken.
+**Export → Fit test** erzeugt die gemeinsame Aufnahme und drei gravierte Clips. M zuerst probieren. Bei Widerstand L, bei Spiel T testen. Senkrecht einsetzen und ohne Gewalt um 90° im Uhrzeigersinn drehen. Der abgerundete SKÅDIS-Griff ist 20,2 mm breit und 5 mm tief und in der Mitte 7,2 mm hoch. Er steht 4 mm vor. Bei 5 mm Schlitzbreite beträgt der Schaftdurchmesser über die Ecken 4,70 mm. Die erhöhte Mitte verhindert das Durchrutschen durch die 5,5 mm breite Öffnung. Es gibt einen Anschlag, keine Rastung. Freiraum hinter der Platte mindestens 5 mm plus rückseitiges Spiel. Die Aufnahme auf der schmalen Kante gegebenenfalls mit Brim drucken.
 
 | Profil | Annahme für Plattendicke | Klemmspalt bei 90° L / M / T |
 |---|---:|---:|
-| SKÅDIS lackiert | 5,2 mm | 6,91 / 6,81 / 6,71 mm |
-| SKÅDIS unlackiert | 4,77 mm | 6,48 / 6,38 / 6,28 mm |
+| SKÅDIS lackiert | 5,2 mm | 6,61 / 6,51 / 6,41 mm |
+| SKÅDIS unlackiert | 4,77 mm | 6,18 / 6,08 / 5,98 mm |
 | BRÄNNBOLL | 0,9 mm | 3,3 / 3,2 / 3,1 mm |
 
-Bei SKÅDIS nehmen zwei abgeschrägte Nocken das Spiel beim Drehen auf. Die Angabe „Rear clearance“ gilt vor dem Eingriff. Der effektive Klemmspalt entspricht der eingestellten Plattendicke plus 2 mm Sitz plus 0,6 × Rear clearance minus 0,41 mm abzüglich des zusätzlichen Nockenhubs (L 0,00 mm, M 0,10 mm, T 0,20 mm). Die drei Profile ergeben 0,29 / 0,39 / 0,49 mm geometrisches Übermaß. Die tatsächliche Klemmkraft muss am Druck geprüft werden. Bei Spiel in allen drei Stufen zuerst die Plattendicke messen. Alte Flat-T-Halter mit 2-mm-Sitz können bleiben.
+Bei SKÅDIS nehmen zwei abgeschrägte Nocken das Spiel beim Drehen auf. Die Angabe „Rear clearance“ gilt vor dem Eingriff. Der effektive Klemmspalt entspricht der eingestellten Plattendicke plus 2 mm Sitz plus 0,6 × Rear clearance minus 0,71 mm abzüglich des zusätzlichen Nockenhubs (L 0,00 mm, M 0,10 mm, T 0,20 mm). Die drei Profile ergeben 0,59 / 0,69 / 0,79 mm geometrisches Übermaß. Die tatsächliche Klemmkraft muss am Druck geprüft werden. Bei Spiel in allen drei Stufen zuerst die Plattendicke messen. Alte Flat-T-Halter mit 2-mm-Sitz können bleiben.
 
-Die Referenzclips für lackierte und unlackierte Platten haben zwischen den ebenen Anlageflächen 7,55 und 7,12 mm Abstand. Der zugehörige Sitz misst 2,40 mm. V3 Loose hat die Klemmmaße von V2 Tight. Der Sitz bleibt 2,00 mm dick. In früheren Projekten können die bisherigen Werte als Custom erscheinen. Die gewünschte V3-Stufe erneut unter Grid & fit wählen und exportieren. Der Wert 4,77 mm ist aus der Differenz von 0,43 mm abgeleitet und keine bestätigte IKEA-Plattendicke.
+Die Referenzclips für lackierte und unlackierte Platten haben zwischen den ebenen Anlageflächen 7,55 und 7,12 mm Abstand. Der zugehörige Sitz misst 2,40 mm. V5 Loose hat den Klemmspalt von V4 Mid. Bei einem Wechsel zuerst V5 Loose testen. Der Schlitz (6,4 × 1,4 mm, 2 mm tief) ist für eine kleine flache Klinge vorgesehen. Nur vorsichtig von Hand drehen. Der Sitz bleibt 2,00 mm dick. In früheren Projekten können die bisherigen Werte als Custom erscheinen. Die gewünschte V5-Stufe erneut unter Grid & fit wählen und exportieren. Der Wert 4,77 mm ist aus der Differenz von 0,43 mm abgeleitet und keine bestätigte IKEA-Plattendicke.
 
 Die Plattenstärken lassen sich korrigieren. Die Einstellung ändert die Clipgeometrie. Das Projektmenü enthält separat **BRÄNNBOLL · side panel**. Die Entwurfsskizze mit 360 × 360 mm, 17 versetzten Reihen und SKÅDIS-Raster ist aus der [IKEA-Zeichnung](https://www.ikea.com/de/de/assembly_instructions/braennboll-regal-mit-rollen-weiss__AA-2426092-2-2.pdf) geschätzt. Erst die Position von Streben, nutzbaren Schlitzen und den Randabstand am Regal prüfen. Aussparungen wurden nicht modelliert. Die Annahmen folgen einem [Messbericht](https://www.reddit.com/r/3Dprinting/comments/1neln76) und der [Passreihe von OGvncnt](https://makerworld.com/en/models/2674413) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
 

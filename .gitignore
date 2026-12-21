@@ -27,3 +27,6 @@ legacy/
 *.FCBak
 examples/*-V2.3mf
 examples/Pegboard-Workshop-SKADIS-*.3mf
+
+examples/*-V3.3mf
+examples/*-V3.zip

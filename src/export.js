@@ -1,4 +1,4 @@
-const lockName = (g) => (g.flat ? (g.boardT < 2 ? 'Flat T · thin steel' : 'Flat T Cam V3') : 'Twist-Lock');
+const lockName = (g) => (g.flat ? (g.boardT < 2 ? 'Flat T · thin steel' : 'Flat T Cam V5') : 'Twist-Lock');
 async function exportBridge(span) {
   if (!(span >= 30 && span <= 160)) throw Error('Choose a distance from 30 to 160 mm.');
   const g = P.grid,
